@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="號碼班">
 <link rel="apple-touch-icon" href="number-tracker-icon.png">
+<link rel="manifest" href="number-tracker.webmanifest">
+<meta name="theme-color" content="#f7f5f1">
 <title>號碼班追蹤</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -1212,6 +1214,14 @@ boardOff=curOff();
 applyZoom();
 renderAll();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderNow()});
+</script>
+<script>
+/* PWA：離線也能開（只管 number-tracker.html，不影響其他檔案） */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw-number-tracker.js',{scope:'./number-tracker.html'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});
+  });
+}
 </script>
 </body>
 </html>
