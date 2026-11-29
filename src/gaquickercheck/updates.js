@@ -1,5 +1,23 @@
 [
   {
+    date: "2026-11-29",
+    note: "改成可安裝的 App(PWA):加到主畫面後沒網路也能打開上次載入的內容。",
+    items: [
+      { t:"Android / 電腦 Chrome 右下角會出現『安裝 App』按鈕;iPhone 請用 Safari 分享 → 加入主畫面" },
+      { t:"開過一次之後,沒有網路也能查詢;離線時畫面下方會顯示『離線中』。有網路時一樣會自動更新到最新版" }
+    ]
+  },
+  {
+    date: "2026-11-26",
+    note: "外區麻醉 4 台新增「其他文獻」重點。",
+    items: [
+      { t:"ICRT:新增全身麻醉(LMA)術後疼痛的回溯性研究,以及門診 paracervical block、口服鎮靜的替代流程", en:"ICRT" },
+      { t:"ERCP:新增深鎮靜與 ETGA 比較的統合分析(低血壓、低血氧差異屬趨勢)", en:"Endoscopic Retrograde Cholangiopancreatography (ERCP)" },
+      { t:"MRI:新增日本全國調查,鎮靜下做 MRI 的不良事件風險與監測、設備缺口", en:"Magnetic Resonance Imaging (MRI)" },
+      { t:"血管攝影/TAE:新增中風取栓全身麻醉與鎮靜比較的統合分析(再通率、功能恢復、低血壓、轉全身麻醉率)", en:"Angiography / Transarterial Embolization (TAE)" }
+    ]
+  },
+  {
     date: "2026-11-26",
     note: "腎上腺切除術:新增腫瘤切除後頑固低血壓何時考慮 hydrocortisone。",
     items: [
