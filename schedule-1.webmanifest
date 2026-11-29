@@ -1,0 +1,17 @@
+{
+  "id": "./schedule-1.html",
+  "name": "Megan Schedule",
+  "short_name": "排班",
+  "lang": "zh-TW",
+  "start_url": "./schedule-1.html",
+  "scope": "./schedule-1.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f5f1",
+  "theme_color": "#f7f5f1",
+  "icons": [
+    {"src": "schedule-1-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "schedule-1-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "schedule-1-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
