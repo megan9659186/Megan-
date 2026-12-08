@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff6f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="護理學習島">
+<link rel="manifest" href="nurseisland.webmanifest">
+<link rel="apple-touch-icon" href="nurseisland-icon-180.png">
+<link rel="icon" href="nurseisland-icon-192.png">
+<title>護理師考 學習島</title>
+<meta name="claude:search" content="護理師國考的互動式複習環境，含 110–115 年 16 場共 4,810 題歷屆試題與 1,250 題 AI 分析題，可依場次、章節或考點練習，答錯自動收進錯題本。五年考情分析以動畫呈現章節排行賽、五年熱度地圖、必考考點與趨勢解讀；各科另附依命題大綱整理的互動圖解，如氧解離曲線與胎心音減速。粉嫩柔和的圓體風格，像一本可愛的備考筆記本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫柔、鼓勵，像補習班老師手寫的可愛筆記
+   IDEA: 一本貼滿彩色索引貼的備考筆記本，每科一張索引貼
+   PICTURE: 戴護士帽的圓圓吉祥物＋八張科目索引卡
+   COLOUR and TYPE: 奶油桃底、蜜桃主色、薄荷輔色、莓果強調；粉圓體 Huninn＋思源黑體粗體
+   LAYOUT: 頂部吉祥物與總進度，下方科目卡；進入科目後以分頁切換 */
+:root{color-scheme:light dark;--bg:light-dark(#fff6f1,#2a2226);--card:light-dark(#ffffff,#3a2f34);--ink:light-dark(#4a363d,#f7e9ed);--soft:light-dark(#8a6f78,#c9b0b8);--peach:light-dark(#ffcbb8,#7a4a42);--mint:light-dark(#c8eedd,#2f5a4b);--berry:light-dark(#d9486f,#ff8fae);--line:light-dark(#f3dcd3,#4d3f45);--ok:light-dark(#2f9a6a,#7ee0b0);--bad:light-dark(#d64545,#ff9a9a)}
+:root[data-theme=light]{color-scheme:light}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#fff6f1;--card:#fff;--ink:#4a363d;--soft:#8a6f78;--peach:#ffcbb8;--mint:#c8eedd;--berry:#d9486f;--line:#f3dcd3;--ok:#2f9a6a;--bad:#d64545}}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 "Huninn","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+b,strong{font-family:"Noto Sans TC",sans-serif;font-weight:900;color:var(--berry)}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){:not(.viz *):not(.syn *):not(.flip *):not(.heart){animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,50px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0 0 18px;color:var(--soft)}
+.mascot{background:var(--peach);border-radius:40px;aspect-ratio:5/4;display:grid;place-items:center;overflow:hidden}
+.mascot svg{width:86%;height:auto}
+.bob{animation:bob 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 18px}
+.stat big{display:block;font-size:30px;font-family:"Noto Sans TC";font-weight:900;color:var(--berry);line-height:1.2}
+.stat span{font-size:15px;color:var(--soft)}
+.note{font-size:15px;color:var(--soft);background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:10px 14px;margin-top:16px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.mascot{order:-1;aspect-ratio:2/1}.mascot svg{width:60%}}
+</style>
+<header class="band" id="top">
+  <div class="hero">
+    <div>
+      <h1>護理師考 學習島</h1>
+      <p>國考五科一起顧好：先看<b>考古題重點</b>，再用<b>真題卡</b>和<b>考古題練習</b>檢驗自己。答錯的題目會自動收進錯題本。</p>
+      <div class="stats">
+        <div class="stat"><big id="stDone">0</big><span>已作答題數</span></div>
+        <div class="stat"><big id="stRate">–</big><span>答對率</span></div>
+        <div class="stat"><big id="stWrong">0</big><span>錯題本</span></div>
+      </div>
+      <div class="note">已匯入 <b>110–115 年 16 場</b>歷屆試題共 <b>4,810 題</b>（含 115 年第三次），另有 <b>1,250 題 AI 分析題</b>。答案一律以<b>考選部公告</b>為準；詳解標示為「參考說明」。</div>
+    </div>
+    <div class="mascot" aria-hidden="true">
+      <svg viewBox="0 0 320 240">
+        <ellipse cx="160" cy="214" rx="92" ry="12" fill="#000" opacity=".08"/>
+        <g class="bob">
+          <path d="M82 150c0-58 34-92 78-92s78 34 78 92c0 40-34 58-78 58s-78-18-78-58z" fill="#fff"/>
+          <path d="M98 160c6 30 30 42 62 42" stroke="#f3d6cc" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M104 78c18-26 94-26 112 0l-8 22H112z" fill="#fff" stroke="#f1c3b5" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="152" y="72" width="16" height="6" rx="2" fill="#e8587e"/><rect x="157" y="67" width="6" height="16" rx="2" fill="#e8587e"/>
+          <circle cx="132" cy="140" r="7" fill="#4a363d"/><circle cx="188" cy="140" r="7" fill="#4a363d"/>
+          <circle cx="134" cy="137" r="2.2" fill="#fff"/><circle cx="190" cy="137" r="2.2" fill="#fff"/>
+          <ellipse cx="118" cy="160" rx="11" ry="7" fill="#ffb3c2"/><ellipse cx="202" cy="160" rx="11" ry="7" fill="#ffb3c2"/>
+          <path d="M150 158q10 10 20 0" stroke="#4a363d" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M226 168c20-4 30 10 24 26" stroke="#7cc8a8" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="250" cy="198" r="10" fill="#a8e0c8" stroke="#7cc8a8" stroke-width="4"/>
+        </g>
+        <g fill="#fff" opacity=".9"><path d="M40 60l5 10 10 5-10 5-5 10-5-10-10-5 10-5z"/><path d="M276 40l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/></g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.sub{position:relative;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:20px 20px 16px;transition:transform .15s}
+.sub:hover{transform:translateY(-3px)}
+.sub .tab{position:absolute;top:-2px;right:22px;width:34px;height:20px;border-radius:0 0 10px 10px;background:var(--c)}
+.sub h3{margin:4px 0 2px;font-size:24px}
+.sub small{display:block;color:var(--soft);font-size:15px;min-height:2.6em}
+.bar{height:10px;border-radius:9px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.sub em{font-style:normal;font-size:14px;color:var(--soft)}
+h2{font-size:30px;margin:0 0 16px;line-height:1.2}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 18px;min-height:44px}
+</style>
+<style>
+#trend{border-top:2px dashed var(--line);border-bottom:2px dashed var(--line)}
+.trow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}.trow h2{margin:0}.trow p{margin:0;color:var(--soft);font-size:16px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.kp div{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:12px 16px}
+.kp big{display:block;font:900 clamp(30px,5vw,40px)/1.15 "Noto Sans TC",sans-serif;color:var(--berry)}.kp span{font-size:15px;color:var(--soft)}
+.tl{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px 16px 12px;overflow-x:auto}
+.tlin{display:grid;grid-template-columns:repeat(6,minmax(78px,1fr));min-width:480px;position:relative}
+.tlin::before{content:'';position:absolute;left:4%;right:4%;top:44px;height:6px;border-radius:6px;background:linear-gradient(90deg,#ffcbb8,#d9486f);transform-origin:left;animation:tlg 1.6s ease-out both}
+@keyframes tlg{from{transform:scaleX(0)}}
+.ty{text-align:center;position:relative}.ty b{display:block;font-size:20px;color:var(--ink)}
+.tds{display:flex;justify-content:center;align-items:center;gap:6px;height:44px;margin-top:6px}
+.td{width:var(--z);height:var(--z);border-radius:50%;background:var(--berry);border:3px solid var(--card);box-shadow:0 0 0 2px var(--berry);animation:tdp .5s cubic-bezier(.3,1.6,.5,1) both;position:relative;z-index:1}
+.td.s{background:#ffcbb8;box-shadow:0 0 0 2px #e89a86}.td.w{background:var(--card);box-shadow:0 0 0 2px var(--soft);border-style:dashed;animation-name:tdp,tdw;animation-duration:.5s,1.6s;animation-iteration-count:1,infinite}
+@keyframes tdp{from{transform:scale(0)}}@keyframes tdw{50%{opacity:.35}}
+.ty small{display:block;font-size:13px;color:var(--soft);line-height:1.4;margin-top:4px}
+.tlk{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--soft);margin-top:10px}.tlk i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:var(--berry)}.tlk i.s{background:#ffcbb8}.tlk i.w{background:none;border:2px dashed var(--soft)}
+.tsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.ts{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px 18px;transition:transform .15s;position:relative;overflow:hidden}
+.ts:hover{transform:translateY(-3px)}.ts::after{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--c);opacity:.55}
+.ts h3{margin:0 0 6px;font-size:22px;position:relative}.ts p{margin:0 0 8px;font-size:15px;color:var(--soft)}
+.tsb{display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--line)}.tsb i{display:block;height:100%;animation:grow 1.1s both}
+.ts ul{margin:8px 0 0;padding:0;list-style:none;font-size:15px}.ts li{display:flex;justify-content:space-between;gap:8px}.ts li b{color:var(--berry)}
+.ts em{font-style:normal;display:inline-block;margin-top:10px;font-size:14px;background:var(--mint);color:#2d5a49;border-radius:99px;padding:2px 12px}
+</style>
+<section class="band" id="trend">
+  <div class="trow"><h2>五年考情分析</h2><p>110–115 年・16 場考試・依歷屆試題實際統計</p></div>
+  <div class="kp">
+    <div><big data-cnt="4810">0</big><span>題歷屆試題</span></div>
+    <div><big data-cnt="16">0</big><span>場國考</span></div>
+    <div><big data-cnt="5">0</big><span>個考科</span></div>
+    <div><big data-cnt="1250">0</big><span>題 AI 分析題</span></div>
+  </div>
+  <div class="tl"><div class="tlin" id="tlin"></div>
+    <div class="tlk"><span><i></i>每科 80 題</span><span><i class="s"></i>每科 50 題</span></div>
+  </div>
+</section>
+
+<main class="band" id="home">
+  <div class="row"><h2>選一個科目開始</h2><button class="pill" id="openWrong">打開錯題本</button></div>
+  <div class="grid" id="subs"></div>
+</main>
+
+<style>
+#view{display:none;padding-top:max(76px,env(safe-area-inset-top))}
+.vhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.vhead h2{margin:0;flex:1}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tabs button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 18px;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--c);border-color:var(--c);color:#4a363d;font-weight:700}
+.hot{display:grid;gap:12px}
+.hi{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden}.hi.open{border-color:var(--c)}
+.hb{width:100%;background:none;border:0;text-align:left;padding:14px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;min-height:56px}
+.more{grid-column:2;font-size:15px;color:var(--berry)}.more::after{content:'點開看重點 ▾'}.hi.open .more::after{content:'收起 ▴'}
+.det{display:none;margin:0;padding:4px 20px 16px 40px;border-top:2px dashed var(--line);font-size:18px}.det li{margin:10px 0;line-height:1.65}.det li::marker{color:var(--berry)}.hi.open .det{display:block}
+.viz{display:none;background:var(--bg);border-radius:18px;padding:12px;margin:0 14px 6px}.hi.open .viz{display:block}
+.vt{margin:0 0 6px;font-size:14px;color:var(--soft)}.badge{font-style:normal;background:var(--mint);color:#2d5a49;border-radius:8px;padding:1px 8px;font-size:13px;margin-left:8px;white-space:nowrap}
+.viz svg{width:100%;height:auto;display:block}.vs text{font-size:13px;fill:var(--soft)}.vs .lb{fill:var(--berry);font-weight:700}.vs .lb2{fill:var(--soft)}
+.vs .grid{stroke:var(--line);stroke-dasharray:3 4}.vs .ax{stroke:var(--soft);stroke-width:1.5}.vs .mk{stroke:var(--berry);stroke-dasharray:4 4;opacity:.55}
+.vs .nc{stroke:var(--soft);stroke-dasharray:6 5;fill:none;stroke-width:2;opacity:.6}.vs .cc{stroke:var(--berry);fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.vs .dot{fill:var(--berry);stroke:var(--card);stroke-width:2}
+.vs .uc{stroke:#5fae8d;fill:none;stroke-width:3}.vs .band{fill:var(--mint);opacity:.45}
+.ctl{display:grid;gap:8px;margin-top:10px}.seg{display:grid;grid-template-columns:5.5em repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:16px}
+.seg button,.vbtn{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;font-size:15px;padding:4px 10px}.seg button.on,.vbtn.on{background:var(--c);border-color:var(--c);color:#4a363d;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.cap{margin:10px 2px 0;font-size:17px;line-height:1.7}.vn,.vn2{font-size:15px;color:var(--soft);margin:8px 2px 0}
+.rng{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:16px}.rng small{display:block;font-size:13px;color:var(--soft)}.rng b{color:var(--berry);text-align:right}
+.hi.hasv .det{display:none!important}.hi.hasv.open.txo .det{display:block!important}
+.tx{display:none;margin:4px 16px 12px;border:0;background:none;color:var(--berry);font-size:16px;min-height:40px;padding:0 4px}.hi.open .tx{display:block}
+.vs .ly{fill:#7a5a63;font-size:12px}
+.mprog{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:4px 0 12px}.mprog i{display:block;height:100%;width:0;background:var(--berry);transition:width .3s}
+.mcard{background:var(--card);border:3px solid var(--c);border-radius:20px;padding:18px;text-align:center;font-size:22px;font-weight:700;min-height:84px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.mcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.mc{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:52px;font-size:17px;position:relative}.mc em{font-style:normal;position:absolute;top:-8px;right:-6px;background:var(--berry);color:#fff;border-radius:99px;font-size:12px;padding:0 7px}
+.mc.ok{animation:okf .5s}.mc.no{animation:nof .5s}.pop{animation:pop .35s}.shake{animation:shk .4s}.fly{animation:fly .38s forwards}
+@keyframes okf{50%{background:#a8e0c8;transform:scale(1.06)}}@keyframes nof{50%{background:#ffb3b3}}@keyframes pop{from{transform:scale(.85);opacity:0}}@keyframes shk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}@keyframes fly{to{transform:translateY(60px) scale(.5);opacity:0}}
+.pr{display:grid;grid-template-columns:4.6em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch}
+.ph{text-align:center;font-weight:900;font-family:"Noto Sans TC",sans-serif;background:#ffb3c2;color:#4a363d;border-radius:14px;padding:8px 4px}.ph.b{background:#b8dcf5}
+.pl{color:var(--soft);font-size:15px;align-self:center;animation:rise .45s both}.pa{background:var(--card);border-radius:14px;padding:8px;text-align:center;font-size:17px;font-weight:700;animation:rise .45s both}.pbb{color:#2f6f9a}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.fl{display:flex;flex-direction:column;align-items:center;gap:2px}.fn{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 16px;font-size:17px;text-align:center;transition:.35s;width:min(100%,320px)}
+.fn.on{background:var(--c);border-color:var(--c);transform:scale(1.07);color:#4a363d}.fn.past{border-color:var(--c)}.ar{font-style:normal;color:var(--berry);font-size:18px;line-height:1.2}.ar.lp{font-size:15px;margin-top:4px}
+.bs .vt{margin:0 0 8px}.br{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:8px 0}.br small{display:block;font-size:12px;color:var(--soft)}.br b{text-align:right}
+.bt{background:var(--line);border-radius:11px;height:22px;overflow:hidden}.bt i{display:block;height:100%;border-radius:11px;background:var(--berry);width:var(--w);animation:grow 1s both}.bt i.nb{animation:none;transition:width .4s}
+@keyframes grow{from{width:0}}
+.gv{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}.gz{border-radius:10px;padding:2px 12px;font-weight:700;color:#4a363d;font-size:16px}
+.gb{position:relative;display:flex;height:34px;border-radius:12px}.gb span{display:flex;align-items:center;justify-content:center;font-size:13px;color:#4a363d;overflow:hidden;white-space:nowrap}.gb span:first-child{border-radius:12px 0 0 12px}.gb span:last-of-type{border-radius:0 12px 12px 0}
+.nd{position:absolute;top:-8px;width:4px;height:50px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .25s}
+.ck{display:grid;gap:8px}.cb{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;text-align:left;padding:6px 14px;font-size:17px}.cb::before{content:'○ ';color:var(--soft)}.cb[aria-pressed=true]{background:#c8eedd;border-color:#7cc8a8;color:#2d5a49}.cb[aria-pressed=true]::before{content:'✓ ';color:#2f9a6a}
+.cr{margin-top:12px;border-radius:16px;padding:12px;text-align:center;font-size:20px;font-weight:700;color:#4a363d}.cr.good{background:#a8e0c8}.cr.badr{background:#ffb3b3}
+.sr{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 8px;align-items:center;margin:8px 0}.sr small{grid-column:2;color:var(--soft);font-size:14px}.sb{display:flex;gap:6px}
+.sb button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;font-size:16px}.sb button.on{background:var(--c);border-color:var(--c);color:#4a363d;font-weight:700}
+.dl{display:grid;gap:6px;font-size:16px}.dl input{font:inherit;font-size:17px;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card);color:var(--ink)}
+.fm{display:flex;gap:10px;margin:10px 0}.fm span{background:var(--c);border-radius:12px;padding:4px 14px;font-weight:700;color:#4a363d}
+.t2{display:grid;grid-template-columns:3.5em 1fr 1fr;gap:6px;align-items:center;text-align:center;margin-bottom:10px}.t2 input{font:inherit;font-size:17px;min-height:46px;width:100%;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+
+.mc.right{background:#a8e0c8;border-color:#5fae8d;color:#2d5a49;font-weight:700}.mc.wrong{background:#ffb3b3;border-color:#e07070;color:#7a2a2a;font-weight:700}
+.mcard.right{border-color:#5fae8d;background:#e3f6ec;color:#2d5a49}.mcard.wrong{border-color:#e07070;background:#ffe3e3;color:#7a2a2a}.nx{margin-top:10px;width:100%}
+.pa{border:0;font:inherit;color:inherit}.pa.hid{color:transparent!important;position:relative;cursor:pointer}.pa.hid::after{content:'點我看答案';position:absolute;inset:0;display:grid;place-items:center;color:var(--berry);font-size:14px;font-weight:400}.hide{margin-top:12px}
+.syn .sgrid{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr);gap:12px;align-items:start}
+.bsv{width:100%;height:auto}.bdy *{fill:#ffe1d4;stroke:#e8b9a4;stroke-width:2}.bdy.glow *{stroke:var(--berry);stroke-width:4;fill:#ffd0d8}
+.hit{fill:transparent;cursor:pointer}.hlc{fill:var(--berry);opacity:.45;transform-box:fill-box;transform-origin:center;animation:pul 1.4s infinite}
+@keyframes pul{50%{transform:scale(1.35);opacity:.15}}
+.sdet{background:var(--card);border-radius:18px;padding:12px;min-height:180px}.sdet h5{margin:6px 0 8px;font-size:20px;line-height:1.3;color:var(--berry);font-family:"Noto Sans TC",sans-serif;font-weight:900}
+.stag{border-radius:8px;padding:1px 8px;font-size:13px;color:#4a363d}
+.sxs{display:flex;flex-direction:column;gap:6px}.sxs span{background:var(--bg);border-left:4px solid var(--berry);border-radius:8px;padding:4px 8px;font-size:16px;animation:rise .4s both}
+.skey{margin:10px 0 0;font-size:16px;background:#c8eedd;color:#2d5a49;border-radius:10px;padding:6px 10px}.skey b{color:#1f6f4f}
+.schips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sc,.sy{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:42px;font-size:15px}
+.sc.on{background:var(--sc,var(--c));border-color:var(--sc,var(--c));color:#4a363d;font-weight:700}.sc.rgc{background:var(--berry);color:#fff;border-color:var(--berry)}
+.sy{border-left:8px solid var(--sc)}.sy.on{background:var(--sc);color:#4a363d;font-weight:700}
+.smq .qsx{background:var(--card);border-radius:18px;padding:14px;margin-bottom:10px}.smq .mcats{grid-template-columns:1fr}
+.flip{background:none!important;border:0!important;padding:0!important;perspective:1000px;min-height:0!important;display:block!important}
+.flip .in{display:grid;transition:transform .55s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}.flip.open .in{transform:rotateY(180deg)}
+.flip .fr,.flip .bk{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:18px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:left}
+.flip .fr{background:var(--card);border:2px solid var(--line)}.flip .bk{display:block;align-content:center;line-height:1.75;transform:rotateY(180deg);background:var(--card);border:3px solid var(--c);font-size:18px}
+.fbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sxs span{display:flex;align-items:center;gap:10px}.sxs em{font-style:normal}
+.ic{width:50px;height:50px;flex:none;background:#fff;border-radius:12px;padding:2px;overflow:visible}.ic [class]{transform-box:fill-box;transform-origin:center}
+.a-up{animation:aup 1.2s ease-in-out infinite}@keyframes aup{50%{transform:translateY(-5px)}}
+.a-dn{animation:adn 1.2s ease-in-out infinite}@keyframes adn{50%{transform:translateY(5px)}}
+.a-beat{animation:abeat 1s infinite}@keyframes abeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(.95)}}
+.a-ring{animation:aring 1.6s infinite}@keyframes aring{50%{transform:scale(1.1);opacity:.55}}
+.a-br{animation:abr 1.1s ease-in-out infinite}@keyframes abr{50%{transform:scale(1.15)}}
+.a-dash{stroke-dasharray:100;animation:adash 1.8s linear infinite}@keyframes adash{from{stroke-dashoffset:100}to{stroke-dashoffset:-100}}
+.a-shrink{animation:ashr 2s ease-in-out infinite}@keyframes ashr{50%{transform:scale(.55)}}
+.a-spin{transform-box:view-box!important;transform-origin:22px 22px!important;animation:aspin 2.4s linear infinite}.a-spinv{transform-box:view-box!important;animation:aspin 3s linear infinite}@keyframes aspin{to{transform:rotate(360deg)}}
+.a-lid{animation:alid 2.2s ease-in-out infinite}@keyframes alid{50%{transform:translateY(9px)}}
+.a-shk{transform-origin:50% 100%!important;animation:ashk .18s infinite}@keyframes ashk{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.a-gear{animation:agear 2.4s steps(8) infinite}@keyframes agear{to{transform:rotate(360deg)}}
+.a-fill{transform-origin:50% 100%!important;animation:afill 2.2s ease-in-out infinite}@keyframes afill{0%{transform:scaleY(.12)}60%,100%{transform:scaleY(1)}}
+.a-ham{transform-box:view-box!important;transform-origin:38px 6px!important;animation:aham 1.2s infinite}@keyframes aham{40%{transform:rotate(-28deg)}}
+.a-flash{animation:afl .9s infinite}@keyframes afl{50%{opacity:.2;transform:scale(.85)}}
+.a-vein{animation:avein 1.2s ease-in-out infinite}@keyframes avein{50%{stroke-width:7}}
+.a-out{animation:aout 1.1s ease-in-out infinite}@keyframes aout{50%{transform:translateX(5px)}}
+.a-needle{transform-box:view-box!important;transform-origin:22px 27px!important;animation:andl 1.6s ease-in-out infinite}.a-needle2{transform-box:view-box!important;transform-origin:22px 22px!important;animation:andl 1.6s ease-in-out infinite}@keyframes andl{0%,100%{transform:rotate(-60deg)}50%{transform:rotate(40deg)}}
+.a-fall{animation:afall 1.4s ease-in infinite}@keyframes afall{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+.a-pop{animation:apop 1.6s infinite}@keyframes apop{0%{opacity:0;transform:scale(.3)}40%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.a-col{fill:#fff;animation:acol 3s infinite}@keyframes acol{0%,25%{fill:#ffffff}50%{fill:#9b7fd1}80%{fill:#e8587e}100%{fill:#ffffff}}
+.a-mag{animation:amag 2s ease-in-out infinite}@keyframes amag{50%{transform:translate(6px,4px)}}
+.a-wob{animation:awob .8s ease-in-out infinite}@keyframes awob{50%{transform:scale(1.07,.93)}}
+input[type=range]{width:100%;accent-color:var(--berry);height:36px}
+.corow{display:flex;gap:16px;align-items:center}.hs{width:96px!important;flex:none}.heart{fill:#ff8fa8;transform-box:fill-box;transform-origin:center;animation:beat .86s infinite}.hl{stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;opacity:.7}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.16)}28%{transform:scale(.96)}}
+.big{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:36px;color:var(--berry);line-height:1.15}.eq{font-size:16px}
+.ion{display:inline-block;border-radius:10px;padding:0 10px;font-size:15px;font-weight:700;color:#4a363d}.ion.in{background:#ffd8a8}.ion.out{background:#b8dcf5}.ion.pm{background:#c8eedd}
+.heat{display:flex;gap:4px}.heat i{width:14px;height:14px;border-radius:50%;background:var(--line)}.heat i.on{background:var(--berry)}
+.hot strong{font-size:21px;color:var(--ink)}
+.hot p{grid-column:2;margin:0;color:var(--soft);font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.flip{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;min-height:150px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.flip .f{font-size:19px}
+.flip .b{display:none;border-top:2px dashed var(--line);padding-top:8px;font-size:18px}
+.flip.open{border-color:var(--c)}.flip.open .b{display:block}
+.flip .hint{margin-top:auto;font-size:13px;color:var(--soft)}
+.q{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 20px;margin-bottom:14px}
+.q h4{margin:0 0 12px;font-size:20px;font-weight:400}
+.q h4 span{display:inline-block;background:var(--c);color:#4a363d;border-radius:10px;padding:0 10px;margin-right:8px;font-size:15px}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:transparent;border-radius:16px;padding:10px 14px;margin:8px 0;min-height:48px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.exp{display:none;margin-top:10px;background:var(--bg);border-radius:16px;padding:12px 14px;font-size:17px}
+.q.done .exp{display:block}
+.empty{text-align:center;background:var(--card);border:2px dashed var(--line);border-radius:26px;padding:36px 20px;color:var(--soft)}
+.empty strong{display:block;font-size:24px;color:var(--ink);margin-bottom:6px}
+.tag{font-size:14px;color:var(--soft);margin:-6px 0 14px}
+</style>
+<style>
+.scroll{overflow-x:auto;max-width:100%}
+.load{text-align:center;padding:30px;color:var(--soft)}.load b{color:var(--berry)}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.ryear{font:900 clamp(30px,6vw,44px)/1.1 "Noto Sans TC",sans-serif;color:var(--berry)}
+.ryrs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sy2{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 14px;min-height:40px;font-size:15px}.sy2.on{background:var(--c);border-color:var(--c);color:#4a363d;font-weight:700}
+.race{position:relative;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 12px;overflow:hidden}
+.rr{position:absolute;left:12px;right:12px;top:8px;height:40px;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:10px;align-items:center;transition:transform .7s cubic-bezier(.4,1.3,.5,1),opacity .5s}
+.rl{font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rl small{display:block;font-size:12px;color:var(--soft)}
+.rt{height:24px;background:var(--bg);border-radius:12px;overflow:hidden}.rt i{display:block;height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,var(--c),var(--berry));transition:width .7s ease}
+.rr b{text-align:right;font-size:16px}
+.rr:first-child .rl::before{content:''}
+.hm{display:grid;grid-template-columns:minmax(8em,1.6fr) repeat(6,minmax(44px,1fr)) 4.4em;gap:4px;min-width:560px;align-items:stretch}
+.hmh{font-size:14px;color:var(--soft);text-align:center;padding:4px 0}.hmh:first-child{text-align:left}
+.hn{border:0;background:var(--card);border-radius:12px;text-align:left;padding:6px 10px;font-size:15px;line-height:1.25;min-height:44px}.hn small{display:block;font-size:12px;color:var(--soft)}.hn:hover{outline:2px solid var(--c)}
+.hc{border-radius:10px;display:grid;place-items:center;font-size:14px;color:#4a363d;font-weight:700;animation:pop .45s both}
+.ha{display:grid;place-items:center;font-size:14px;border-radius:10px;font-weight:700}
+.ha.up{background:#ffd6de;color:#b02a4e}.ha.dn{background:#d6e9f7;color:#2f6f9a}.ha.fl{background:var(--card);color:var(--soft)}
+.ha.up span{animation:aup 1.2s ease-in-out infinite}.ha.dn span{animation:adn 1.2s ease-in-out infinite}
+.hmk{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;color:var(--soft);margin:10px 0 0}.hmk i{display:inline-block;width:60px;height:12px;border-radius:6px;background:linear-gradient(90deg,#fff3ee,#d9486f);vertical-align:-1px;margin:0 6px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start}
+.cc2{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;align-items:center;animation:rise .45s both}
+.cc2 svg{width:72px;height:72px;grid-row:span 2}.cc2 .rg{fill:none;stroke:var(--line);stroke-width:8}.cc2 .rf{fill:none;stroke:var(--berry);stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px;transition:stroke-dashoffset 1.4s cubic-bezier(.3,.9,.4,1)}
+.cc2 text{font:900 17px "Noto Sans TC",sans-serif;fill:var(--ink)}.cc2 .t2x{font:400 10px sans-serif;fill:var(--soft)}
+.cc2 strong{font-size:18px;color:var(--ink);line-height:1.3}
+.spk{display:flex;align-items:flex-end;gap:3px;height:30px}.spk i{flex:1;background:var(--c);border-radius:4px 4px 0 0;min-height:3px;transform-origin:bottom;animation:spk .8s both}
+@keyframes spk{from{transform:scaleY(0)}}
+.cc2 .tp{grid-column:1/-1;margin:6px 0 0;font-size:16px;background:var(--bg);border-radius:12px;padding:8px 12px;line-height:1.6}
+.cc2 .cb2{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.cc2 .cb2 button{flex:1}
+.sum{display:grid;gap:14px}
+.bub{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;animation:rise .5s both}
+.bub>svg{width:64px;height:64px}
+.bub>div{background:var(--card);border:2px solid var(--line);border-radius:4px 22px 22px 22px;padding:12px 16px}
+.bub h4{margin:0 0 6px;font-size:19px}.bub p,.bub li{font-size:17px;margin:4px 0}.bub ul{margin:0;padding-left:1.2em}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pills span{background:var(--c);border-radius:99px;padding:2px 12px;font-size:15px;color:#4a363d}
+.dn2{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;align-items:center}
+.dn2 svg{width:100%;max-width:200px}.dn2 .sg{fill:none;stroke-width:26;transition:stroke-dasharray 1.2s ease}
+.lg{display:grid;gap:4px;font-size:15px}.lg span{display:flex;gap:8px;align-items:center}.lg i{width:14px;height:14px;border-radius:4px;flex:none}
+@media(max-width:560px){.dn2{grid-template-columns:1fr}.dn2 svg{margin:0 auto}}
+.lau h4{margin:16px 0 8px;font-size:19px}.lau .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:6px 14px;min-height:44px;font-size:16px;text-align:left}.chip:hover{border-color:var(--c)}
+.chip small{color:var(--soft);font-size:13px;margin-left:6px}.chip.big{background:var(--c);border-color:var(--c);color:#4a363d;font-weight:700}
+.qz{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px 18px}
+.qzt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:15px;color:var(--soft)}
+.qzt .tg{background:var(--c);color:#4a363d;border-radius:10px;padding:1px 10px}
+.qz h4{font-size:21px;font-weight:400;margin:10px 0 12px;line-height:1.65}
+.qz .opt{font-size:19px}.qz .exp{display:block;font-size:18px}.qz .gift{display:inline-block;background:#ffe7a0;color:#7e6222;border-radius:8px;padding:0 8px;font-size:14px;margin-bottom:6px}
+.qzn{display:flex;gap:8px;margin-top:12px}.qzn button{flex:1}
+.qcard{animation:rise .35s both}
+.res{text-align:center;padding:10px}.res svg{width:150px;height:150px}.res .rf{fill:none;stroke:var(--berry);stroke-width:14;stroke-linecap:round;transform:rotate(-90deg);transform-origin:75px 75px;transition:stroke-dashoffset 1.4s ease}
+.res .rg{fill:none;stroke:var(--line);stroke-width:14}.res text{font:900 30px "Noto Sans TC",sans-serif;fill:var(--ink)}
+.star{position:absolute;pointer-events:none;font-size:22px;color:#f2c14e;animation:stf 1.2s ease-out forwards}
+@keyframes stf{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+.wbk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:16px}
+</style>
+
+<style>
+.kl{display:grid;gap:10px}
+.ki{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;animation:rise .4s both}.ki.open{border-color:var(--c)}
+.kh{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:64px}
+.kn{width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center;font:900 18px "Noto Sans TC",sans-serif;color:#4a363d}
+.ki:nth-child(-n+3) .kn{background:var(--berry);color:#fff}
+.kt strong{display:block;font-size:20px;color:var(--ink);line-height:1.3}.kt small{display:block;font-size:14px;color:var(--soft)}
+.kb{display:block;height:10px;border-radius:6px;background:var(--bg);margin-top:6px;overflow:hidden}.kb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c),var(--berry));animation:grow 1s both}
+.kp2{text-align:right;font:900 20px "Noto Sans TC",sans-serif;color:var(--berry)}.kp2 em{display:block;font:700 13px sans-serif;font-style:normal;border-radius:8px;padding:0 6px;margin-top:2px}
+.kp2 .up{background:#ffd6de;color:#b02a4e}.kp2 .dn{background:#d6e9f7;color:#2f6f9a}
+.kd{display:none;padding:0 16px 16px;border-top:2px dashed var(--line)}.ki.open .kd{display:block}
+.ky{display:flex;gap:8px;align-items:flex-end;height:110px;margin:14px 0 6px}
+.ky span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.ky i{display:block;width:70%;max-width:46px;background:var(--c);border-radius:8px 8px 0 0;transform-origin:bottom;animation:spk .7s both}
+.ky b{font-size:13px}.ky small{font-size:13px;color:var(--soft)}
+.kq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.kq>.vbtn{width:40px;min-height:40px;padding:0;font-size:22px}
+
+.kc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding:4px 0 10px;align-items:start}
+.qk{background:var(--bg);border-radius:18px;padding:14px;animation:rise .45s both}
+.qkh{display:flex;justify-content:space-between;gap:6px;font-size:14px;color:var(--soft);margin-bottom:4px}
+.qks{font-size:18px;line-height:1.65;margin:0 0 8px}
+.qko{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px;margin:6px 0;min-height:44px;font-size:17px}
+.qko.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}.qko.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.qka{margin-top:8px;background:var(--card);border-radius:14px;padding:10px 12px;font-size:16px}.qka p{margin:0 0 4px}
+.qka summary{cursor:pointer;color:var(--berry);font-size:15px;min-height:32px}
+.sub .tsb{margin-top:10px}.sub ul{margin:8px 0 6px;padding:0;list-style:none;font-size:15px}.sub li{display:flex;justify-content:space-between;gap:8px}.sub li b{color:var(--berry)}
+.cc2 .rq{grid-column:1/-1;margin:6px 0 0;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.6}.cc2 .rq small{display:block;color:var(--soft);font-size:13px}
+</style>
+
+<style>
+.srcb{grid-column:2;justify-self:start;font-size:13px;background:var(--mint);color:#2d5a49;border-radius:8px;padding:0 8px}.srcb.o{background:var(--line);color:var(--soft)}
+.pbx{display:none;padding:0 16px 14px}.hi.open .pbx{display:block}
+.flip .opts{font-size:15px;color:var(--soft);line-height:1.55}
+.ab{margin:8px 0 14px}.ab .gb{margin-top:4px}
+@keyframes dl{to{stroke-dashoffset:0}}
+.sub.flash{animation:sfl 1.6s ease}@keyframes sfl{0%,60%{box-shadow:0 0 0 6px var(--c);transform:translateY(-4px)}100%{box-shadow:none}}
+</style>
+<style>
+.sgw{max-width:620px;margin:0 auto}.sgv text{font-size:13px}
+.stag2{display:inline-block;background:var(--c);color:#4a363d;border-radius:10px;padding:0 10px;font-weight:700}
+.sgP{animation:sgp 3.6s ease-in-out infinite}
+@keyframes sgp{0%,12%{transform:translateY(-12px)}30%,85%{transform:translateY(0)}100%{transform:translateY(-12px)}}
+.sgO{transform-box:fill-box;transform-origin:center;animation:sgo 3.6s infinite}
+@keyframes sgo{0%,45%{opacity:0;transform:scale(.3)}55%,85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}
+.sgB{animation:sgb 3.6s ease-out infinite}@keyframes sgb{0%,10%{transform:scale(1)}48%,85%{transform:scale(1.14)}100%{transform:scale(1)}}
+.sgF{opacity:0;animation:sgf 3.6s infinite}@keyframes sgf{0%,20%{opacity:0}55%,90%{opacity:.8}100%{opacity:0}}
+.sgD{animation:sgd 1s linear infinite}@keyframes sgd{to{stroke-dashoffset:-22}}
+.sgT{animation:sgt 1.6s infinite}@keyframes sgt{0%,10%,40%,100%{transform:translate(0,0)}20%{transform:translate(-10px,4px)}}
+.sgW{animation:sgw 1.6s infinite}@keyframes sgw{0%,22%,45%,100%{transform:rotate(0)}28%{transform:rotate(-14deg)}34%{transform:rotate(6deg)}}
+.sgC{animation:sgc 4s ease-in-out infinite}@keyframes sgc{0%,8%{transform:scale(1)}35%,85%{transform:scale(1.12,1.3)}100%{transform:scale(1)}}
+.sgH1{animation:sgh1 4s infinite}.sgH2{opacity:0;animation:sgh2 4s infinite}
+@keyframes sgh1{0%,45%{opacity:1}55%,88%{opacity:0}100%{opacity:1}}@keyframes sgh2{0%,45%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+.sgK{animation:sgk 3.6s ease-in-out infinite}@keyframes sgk{0%,12%{transform:rotate(0)}50%,85%{transform:rotate(-42deg)}100%{transform:rotate(0)}}
+.sgN{animation:sgn 3.6s ease-in-out infinite}@keyframes sgn{0%,8%{transform:rotate(0)}30%,85%{transform:rotate(32deg)}100%{transform:rotate(0)}}
+.sgL{animation:sgl 3.6s ease-in-out infinite}@keyframes sgl{0%,30%{transform:rotate(0)}52%,85%{transform:rotate(-38deg)}100%{transform:rotate(0)}}
+.sgS{animation:sgs 3.6s ease-in-out infinite}@keyframes sgs{0%,30%{transform:rotate(0)}52%,85%{transform:rotate(76deg)}100%{transform:rotate(0)}}
+.sgK2{animation:sgk2 3.6s ease-in-out infinite}@keyframes sgk2{0%,15%{transform:rotate(0)}45%,85%{transform:rotate(-24deg)}100%{transform:rotate(0)}}
+</style>
+<section class="band" id="view" aria-live="polite">
+  <div class="vhead"><button class="pill" id="back">← 回科目</button><h2 id="vTitle"></h2></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="pane"></div>
+</section>
+
+<script>
+{
+const S=[
+{id:'med',name:'基礎醫學',sub:'解剖・微生物・病理・藥理・免疫',c:'#ffc4c4',
+hot:[['藥理：抗凝血與強心劑',3,'Heparin／Warfarin 監測值與解毒劑、Digoxin 中毒'],['免疫：四型過敏反應',3,'各型代表疾病與機轉'],['微生物：傳染途徑與消毒滅菌',2,'肝炎病毒分型、高壓蒸氣滅菌'],['藥理：抗生素副作用',2,'Aminoglycoside 腎、耳毒性'],['病理：發炎與腫瘤',2,'良性與惡性腫瘤的區別']],
+keys:[['Heparin 監測什麼？解藥是？','監測 <b>aPTT</b>，解藥 <b>Protamine sulfate</b>'],['Warfarin 監測什麼？解藥是？','監測 <b>PT / INR</b>，解藥 <b>Vitamin K</b>'],['Digoxin 中毒的危險因子與症狀','<b>低血鉀</b>會增加毒性；噁心嘔吐、<b>黃綠視覺</b>、心律不整。給藥前測心尖脈，成人 <b>&lt;60 次/分</b>先暫停'],['Aminoglycoside（如 gentamicin）兩大毒性','<b>腎毒性</b>與<b>耳毒性</b>'],['四型過敏反應代表例','I 型 IgE：<b>過敏性休克</b>；II 型：<b>輸血反應</b>；III 型免疫複合體：<b>SLE</b>；IV 型延遲型：<b>結核菌素試驗</b>'],['A 肝與 B 肝傳染途徑','A 肝：<b>糞口</b>；B 肝：<b>血液、體液、垂直傳染</b>']],
+qs:[{q:'病人使用 heparin 後出血不止，應準備哪一種拮抗劑？',o:['Vitamin K','Protamine sulfate','Naloxone','Flumazenil'],a:1,e:'Heparin 的拮抗劑是 <b>Protamine sulfate</b>；Vitamin K 是 warfarin 的解藥。'},
+{q:'結核菌素皮膚試驗（PPD）屬於哪一型過敏反應？',o:['第 I 型','第 II 型','第 III 型','第 IV 型'],a:3,e:'PPD 是 T 細胞媒介的<b>第 IV 型延遲型過敏</b>，約 48–72 小時判讀。'},
+{q:'下列哪一項電解質異常最容易誘發 digoxin 中毒？',o:['高血鈉','低血鉀','高血鉀','低血鈉'],a:1,e:'<b>低血鉀</b>會使 digoxin 與心肌 Na⁺/K⁺-ATPase 結合增加，提高中毒風險；常與排鉀利尿劑併用時發生。'}]},
+{id:'phy',name:'生理學',sub:'心血管・呼吸・腎臟・內分泌・神經',c:'#ffd8a8',
+hot:[['呼吸：氧解離曲線',3,'右移／左移的影響因子'],['內分泌：ADH 與 Aldosterone',3,'分泌部位、作用、對水電解質的影響'],['心血管：心輸出量調節',2,'心輸出量 = 心跳 × 心搏量；Frank-Starling'],['神經：動作電位',2,'靜止膜電位、去極化與再極化的離子'],['胰臟內分泌',1,'α 細胞升糖素、β 細胞胰島素']],
+keys:[['氧解離曲線「右移」的原因','<b>溫度↑、CO₂↑、H⁺↑（pH↓）、2,3-DPG↑</b> → 血紅素較易釋出氧'],['ADH 在哪裡製造、在哪裡釋放？','<b>下視丘</b>製造，<b>腦下垂體後葉</b>釋放；促進集尿管再吸收水'],['Aldosterone 的作用','<b>保鈉、排鉀</b>，間接保水、升血壓'],['心輸出量公式','心輸出量 = <b>心跳速率 × 心搏量</b>'],['去極化與再極化','去極化：<b>Na⁺ 內流</b>；再極化：<b>K⁺ 外流</b>；靜止膜電位約 <b>−70 mV</b>'],['胰島細胞分工','<b>α 細胞</b>分泌升糖素，<b>β 細胞</b>分泌胰島素']],
+qs:[{q:'下列何者會使氧解離曲線向右移？',o:['體溫下降','血液 pH 下降','CO₂ 濃度下降','2,3-DPG 減少'],a:1,e:'pH 下降（H⁺ 增加）即 <b>Bohr effect</b>，使曲線右移、組織更易取得氧。'},
+{q:'抗利尿激素（ADH）由何處釋放進入血液？',o:['腦下垂體前葉','腦下垂體後葉','腎上腺皮質','甲狀腺'],a:1,e:'ADH 由下視丘合成，經軸突運送後由<b>腦下垂體後葉</b>釋放。'},
+{q:'神經細胞動作電位的去極化期，主要是哪一種離子移動造成？',o:['K⁺ 外流','Cl⁻ 內流','Na⁺ 內流','Ca²⁺ 外流'],a:2,e:'電壓門控鈉通道打開，<b>Na⁺ 快速內流</b>造成去極化。'}]},
+{id:'fun',name:'基礎護理學',sub:'生命徵象・給藥・感染控制・皮膚照護',c:'#c8eedd',
+hot:[['感染控制與隔離',3,'空氣、飛沫、接觸隔離的對象與防護'],['給藥原則與注射部位',3,'三讀五對、肌肉注射部位選擇'],['壓力性損傷分級',3,'各級表現與預防'],['鼻胃管灌食',2,'位置確認、灌食姿勢'],['生命徵象正常值',2,'成人脈搏、呼吸、血壓判讀']],
+keys:[['給藥「五對」','對<b>病人、藥名、劑量、途徑、時間</b>（三讀：取藥、備藥、歸位時各讀一次）'],['最安全的肌肉注射部位','<b>腹臀肌</b>（ventrogluteal），遠離坐骨神經與大血管'],['肺結核、流感、MRSA 各用哪種隔離？','開放性肺結核：<b>空氣隔離＋N95</b>；流感：<b>飛沫隔離</b>；MRSA：<b>接觸隔離</b>'],['壓力性損傷第 1 級','皮膚完整、<b>指壓不褪色的紅斑</b>'],['鼻胃管灌食前後','先確認管路位置（反抽胃內容物）；灌食時<b>床頭抬高 30–45 度</b>，灌食後維持半坐臥'],['成人脈搏與呼吸正常值','脈搏 <b>60–100 次/分</b>；呼吸 <b>12–20 次/分</b>']],
+qs:[{q:'成人肌肉注射時，下列哪一個部位最不易傷及坐骨神經？',o:['背臀肌','腹臀肌','股外側肌上緣近臀部處','臀部正中央'],a:1,e:'<b>腹臀肌</b>沒有主要神經與大血管經過，是最安全的肌肉注射部位。'},
+{q:'照護開放性肺結核病人，最合適的防護措施是？',o:['一般外科口罩即可','接觸隔離與手套','負壓病房與 N95 口罩','飛沫隔離與面罩'],a:2,e:'結核菌經<b>空氣</b>傳染，需空氣隔離（負壓病房）與 <b>N95</b> 口罩。'},
+{q:'壓力性損傷第 1 級的特徵是？',o:['皮膚完整、指壓不褪色的紅斑','部分皮層缺損、淺層潰瘍','全皮層缺損、可見皮下脂肪','可見骨頭或肌腱'],a:0,e:'第 1 級：<b>皮膚完整，指壓不褪色紅斑</b>；第 2 級才有部分皮層缺損。'}]},
+{id:'ms',name:'內外科護理學',sub:'心臟・內分泌・電解質・術後照護',c:'#b8dcf5',
+hot:[['電解質失衡',3,'高血鉀 ECG、低血鈣徵象與處置'],['糖尿病急症',3,'低血糖處理、DKA 表現'],['甲狀腺術後照護',3,'低血鈣、喉返神經損傷、出血'],['顱內壓升高',2,'Cushing triad、意識評估'],['胸腔引流與 COPD 給氧',2,'水封瓶觀察、低流量給氧']],
+keys:[['高血鉀的心電圖特徵','<b>T 波高尖</b>；急救用 <b>calcium gluconate</b> 穩定心肌，<b>insulin＋glucose</b> 使鉀進入細胞'],['低血糖處理（15-15 原則）','給 <b>15 g 快速糖</b>，<b>15 分鐘後</b>復測血糖'],['DKA 典型表現','<b>Kussmaul 呼吸</b>、呼氣<b>水果味</b>、高血糖、酸中毒'],['甲狀腺切除術後的低血鈣徵象','<b>Chvostek</b>（敲臉頰肌肉抽動）、<b>Trousseau</b>（綁壓脈帶手部痙攣）；床邊備 calcium gluconate'],['Cushing triad','<b>收縮壓上升（脈搏壓變寬）、心跳變慢、呼吸不規則</b> → 顱內壓升高'],['胸腔引流水封瓶','水柱<b>隨呼吸上下波動</b>為正常；持續冒泡表示<b>漏氣</b>']],
+qs:[{q:'甲狀腺全切除術後第一天，病人主訴口周與手指發麻，綁血壓帶後手部痙攣。應優先準備？',o:['Potassium chloride','Calcium gluconate','Levothyroxine','Sodium bicarbonate'],a:1,e:'這是<b>低血鈣</b>（Trousseau 徵象陽性），可能為副甲狀腺受損，需備 <b>calcium gluconate</b>。'},
+{q:'下列何者屬於 Cushing triad？',o:['血壓下降、心跳加快、呼吸加快','收縮壓上升、心跳變慢、呼吸不規則','發燒、寒顫、低血壓','血壓上升、心跳加快、呼吸規則'],a:1,e:'Cushing triad 是<b>顱內壓升高</b>的晚期徵象：<b>高血壓（脈搏壓變寬）、心搏過緩、呼吸不規則</b>。'},
+{q:'意識清楚的糖尿病病人血糖 52 mg/dL，首要處置為？',o:['立即注射短效胰島素','給予 15 g 快速吸收糖，15 分鐘後復測','先觀察 1 小時','給予高蛋白點心'],a:1,e:'意識清楚可口服：<b>15 g 快速糖、15 分鐘後復測</b>，未回升再重複。'}]},
+{id:'ob',name:'產科護理學',sub:'產前・產程・胎心監測・產後',c:'#ffc8e0',
+hot:[['胎心音監測判讀',3,'早期、晚期、變異性減速的原因與處置'],['妊娠高血壓與子癲前症',3,'MgSO₄ 中毒徵象與解藥'],['預產期計算',2,'Naegele 法則'],['產後子宮復舊與惡露',2,'子宮底下降速度、惡露分期'],['新生兒 Apgar 評分',2,'五項評估內容']],
+keys:[['Naegele 法則','最後一次月經 <b>月份 +9（或 −3）、日期 +7</b>'],['胎心音正常範圍','<b>110–160 次/分</b>'],['三種減速的原因','早期減速：<b>胎頭受壓</b>（良性）；晚期減速：<b>子宮胎盤功能不足</b>；變異性減速：<b>臍帶受壓</b>'],['晚期減速的處置','<b>左側臥</b>、給氧、<b>停止 oxytocin</b>、加快點滴、通知醫師'],['MgSO₄ 中毒徵象與解藥','<b>膝反射消失、呼吸 &lt;12 次/分、尿量 &lt;30 mL/hr</b>；解藥 <b>calcium gluconate</b>'],['Apgar 五項','<b>心跳、呼吸、肌肉張力、反射、膚色</b>；7–10 分為正常']],
+qs:[{q:'孕婦最後一次月經第一天為 3 月 10 日，依 Naegele 法則預產期為？',o:['12 月 3 日','12 月 17 日','11 月 17 日','1 月 17 日'],a:1,e:'月份 3+9=12，日期 10+7=17 → <b>12 月 17 日</b>。'},
+{q:'待產時胎心監測出現晚期減速，首要措施為？',o:['讓產婦平躺','協助產婦左側臥','增加 oxytocin 滴速','鼓勵用力'],a:1,e:'晚期減速代表<b>子宮胎盤灌流不足</b>，<b>左側臥</b>可減少下腔靜脈壓迫、增加胎盤血流；同時應停止 oxytocin。'},
+{q:'子癲前症產婦使用 MgSO₄，下列哪一項應立即停藥並通知醫師？',o:['膝反射消失','血壓 138/88 mmHg','尿量 60 mL/hr','呼吸 18 次/分'],a:0,e:'<b>膝反射消失</b>是鎂中毒的早期徵象；解藥為 calcium gluconate。'}]},
+{id:'ped',name:'兒科護理學',sub:'生長發展・先天心臟病・腸胃問題',c:'#e0d4f5',
+hot:[['生長發展',3,'體重、囟門、Erikson 發展任務'],['先天性心臟病',3,'法洛四重症組成與缺氧發作處理'],['腸胃道疾病',3,'腸套疊、幽門狹窄典型表現'],['川崎氏症',2,'診斷要點與治療'],['兒童脫水評估',2,'前囟門、尿量、皮膚彈性']],
+keys:[['嬰兒體重何時加倍？何時三倍？','約 <b>5 個月加倍</b>，<b>1 歲三倍</b>'],['前、後囟門閉合時間','後囟門約 <b>2 個月</b>；前囟門約 <b>12–18 個月</b>'],['Erikson：學齡前與學齡期','學齡前：<b>主動 vs 罪惡感</b>；學齡期：<b>勤勉 vs 自卑</b>'],['法洛四重症四個缺陷','<b>肺動脈狹窄、心室中隔缺損、主動脈跨位、右心室肥厚</b>；缺氧發作時採<b>膝胸臥位</b>'],['腸套疊 vs 幽門狹窄','腸套疊：<b>果醬樣便</b>、香腸狀腫塊；幽門狹窄：<b>噴射性嘔吐</b>、橄欖狀腫塊'],['川崎氏症','<b>發燒 ≥5 天</b>、草莓舌、手足紅腫脫皮；最大併發症<b>冠狀動脈瘤</b>；治療 IVIG＋aspirin']],
+qs:[{q:'法洛四重症病童哭鬧後出現發紺加劇（缺氧發作），應立即採取何種姿勢？',o:['平躺','膝胸臥位','垂頭仰臥','右側臥'],a:1,e:'<b>膝胸臥位</b>增加體循環阻力，使更多血液流向肺部，減少右向左分流。'},
+{q:'10 個月大嬰兒陣發性哭鬧、腹部摸到香腸狀腫塊，最可能出現哪種糞便？',o:['灰白色便','果醬樣便','米湯樣便','柏油便'],a:1,e:'典型<b>腸套疊</b>：陣發性腹痛、香腸狀腫塊、<b>果醬樣（紅醬狀）血便</b>。'},
+{q:'依 Erikson 理論，學齡期兒童的發展任務是？',o:['信任 vs 不信任','自主 vs 羞愧懷疑','勤勉 vs 自卑','認同 vs 角色混淆'],a:2,e:'學齡期（約 6–12 歲）：<b>勤勉 vs 自卑</b>。'}]},
+{id:'ph',name:'公共衛生',sub:'流行病學・三段五級・健康行為・傳染病',c:'#d6eeb8',
+hot:[['三段五級預防',3,'各級措施的歸類'],['流行病學指標',3,'發生率、盛行率、敏感度、特異度'],['健康信念模式',2,'各構面的定義'],['法定傳染病通報',2,'分類與通報時限'],['家庭發展階段',1,'Duvall 家庭發展任務']],
+keys:[['三段五級','初段：<b>健康促進、特殊保護</b>（如預防注射）；次段：<b>早期診斷、早期治療</b>（篩檢）；三段：<b>限制殘障、復健</b>'],['發生率 vs 盛行率','發生率：<b>新病例 ÷ 危險人口</b>；盛行率：<b>所有病例 ÷ 總人口</b>；盛行率 ≈ 發生率 × 病程'],['敏感度公式','<b>真陽性 ÷（真陽性＋偽陰性）</b>：有病的人被測出來的比例'],['特異度公式','<b>真陰性 ÷（真陰性＋偽陽性）</b>：沒病的人被正確排除的比例'],['健康信念模式構面','<b>自覺罹患性、自覺嚴重性、自覺行動利益、自覺行動障礙、行動線索</b>、自我效能'],['法定傳染病通報時限','第一、二類：<b>24 小時內</b>；第三類：<b>一週內</b>']],
+qs:[{q:'社區衛生護理師推廣子宮頸抹片檢查，屬於哪一段預防？',o:['初段：健康促進','初段：特殊保護','次段：早期診斷早期治療','三段：復健'],a:2,e:'篩檢是為了<b>早期發現</b>，屬<b>次段預防</b>。'},
+{q:'某篩檢工具：真陽性 80、偽陰性 20、偽陽性 30、真陰性 170。其敏感度為？',o:['80%','85%','72.7%','89.5%'],a:0,e:'敏感度 = 80 ÷（80＋20）= <b>80%</b>。（特異度 = 170 ÷ 200 = 85%）'},
+{q:'為幼兒施打預防注射，屬於三段五級中的哪一級？',o:['健康促進','特殊保護','早期診斷','限制殘障'],a:1,e:'針對特定疾病的預防措施（疫苗）屬<b>初段：特殊保護</b>。'}]},
+{id:'psy',name:'精神科護理學',sub:'防衛機轉・精神藥物・治療性溝通',c:'#ffe7a0',
+hot:[['精神藥物副作用',3,'Lithium 濃度、EPS、NMS、MAOI 飲食'],['防衛機轉',3,'情境題判斷'],['治療性溝通',3,'適當與不適當的回應'],['自殺評估與照護',2,'直接詢問、環境安全'],['物質戒斷',2,'酒精戒斷譫妄、補充 thiamine']],
+keys:[['Lithium 照護重點','治療濃度約 <b>0.6–1.2 mEq/L</b>；<b>低鈉、脫水會增加毒性</b>，應維持正常鹽分與水分攝取'],['MAOI 飲食禁忌','避免含 <b>tyramine</b> 食物（陳年起司、醃燻肉、紅酒）→ 防<b>高血壓危象</b>'],['錐體外徑症候群（EPS）','急性肌張力不全、靜坐不能、類巴金森、<b>遲發性運動異常</b>'],['抗精神病藥惡性症候群（NMS）','<b>高燒、肌肉僵硬、意識改變、CK 上升</b>，需立即停藥'],['常考防衛機轉','合理化：<b>吃不到葡萄說葡萄酸</b>；投射：把自己的想法<b>歸到別人身上</b>；昇華：轉為社會接受的形式'],['治療性溝通','使用<b>反映、澄清、沉默</b>；避免追問「為什麼」、避免給保證或說教']],
+qs:[{q:'服用 lithium 的病人，下列衛教何者正確？',o:['應採低鹽飲食','維持正常鹽分及水分攝取','大量流汗不必補充水分','可自行調整劑量'],a:1,e:'鈉不足或脫水會使腎臟回收更多 lithium，<b>提高中毒風險</b>。'},
+{q:'服用 MAOI 類抗憂鬱劑的病人應避免哪一種食物？',o:['新鮮蘋果','陳年起司','白米飯','清蒸魚'],a:1,e:'陳年起司含大量 <b>tyramine</b>，與 MAOI 併用可能引發<b>高血壓危象</b>。'},
+{q:'考試落榜後說：「那間學校本來就不好，沒上也好。」這屬於哪一種防衛機轉？',o:['投射','合理化','昇華','退化'],a:1,e:'找一個聽起來合理的理由減輕失落，就是<b>合理化</b>（像吃不到葡萄說葡萄酸）。'}]}
+];
+
+const D={
+med:[
+['Heparin：經 antithrombin III 抑制凝血，作用快；監測 <b>aPTT</b>；過量給 <b>Protamine sulfate</b>','Heparin 副作用要注意 <b>HIT（肝素引起的血小板低下）</b>','Warfarin：拮抗 <b>Vitamin K 依賴性凝血因子（II、VII、IX、X）</b>，口服、需數天起效；監測 <b>PT／INR</b>；過量給 <b>Vitamin K</b>','Warfarin 衛教：深綠色蔬菜<b>不要突然大量增減</b>；用軟毛牙刷、電動刮鬍刀','Digoxin：增強心肌收縮、減慢心跳；給藥前量<b>心尖脈一整分鐘</b>，成人 <b>&lt;60 次/分</b>暫停','Digoxin 中毒：噁心嘔吐、<b>黃綠視覺</b>、心律不整；<b>低血鉀、低血鎂、高血鈣</b>會增加毒性'],
+['<b>I 型（立即型，IgE）</b>：過敏性休克、氣喘、蕁麻疹；過敏性休克首選 <b>epinephrine</b>','<b>II 型（細胞毒性）</b>：<b>ABO 血型不合輸血反應</b>、新生兒溶血症','<b>III 型（免疫複合體）</b>：<b>SLE</b>、血清病、鏈球菌感染後腎絲球腎炎','<b>IV 型（延遲型，T 細胞）</b>：<b>結核菌素試驗</b>、接觸性皮膚炎'],
+['A、E 型肝炎：<b>糞口傳染</b>；B、C、D 型：<b>血液、體液</b>（B 肝也會<b>垂直傳染</b>）','D 型肝炎必須<b>與 B 肝同時存在</b>才能感染','<b>滅菌</b>：殺死所有微生物，<b>包含孢子</b>；<b>消毒</b>：不一定能殺死孢子','高壓蒸氣滅菌常用 <b>121°C、約 15–20 分鐘</b>','不耐熱器械可用 <b>環氧乙烷（EO）氣體滅菌</b>'],
+['Aminoglycoside（gentamicin、amikacin）：<b>腎毒性、耳毒性</b>，監測腎功能與血中濃度','Vancomycin 滴太快 → <b>紅人症候群</b>，應<b>緩慢滴注（至少 60 分鐘）</b>','Penicillin：最需注意<b>過敏性休克</b>，用藥前一定要問過敏史','Tetracycline：造成<b>牙齒變色</b>，孕婦及 8 歲以下兒童避免；不要與<b>牛奶、制酸劑</b>同時服用'],
+['急性發炎五徵象：<b>紅、腫、熱、痛、功能喪失</b>','急性發炎主要細胞：<b>嗜中性球</b>；慢性發炎：<b>淋巴球、巨噬細胞</b>','良性腫瘤：長得慢、<b>有包膜</b>、分化好、<b>不轉移</b>','惡性腫瘤：長得快、會<b>浸潤周圍組織</b>、分化差、<b>會轉移</b>','命名：上皮來源的惡性腫瘤叫<b>癌（carcinoma）</b>，結締組織來源叫<b>肉瘤（sarcoma）</b>']],
+phy:[
+['右移：<b>溫度↑、CO₂↑、H⁺↑（pH↓）、2,3-DPG↑</b> → 血紅素對氧親和力下降，<b>組織更容易拿到氧</b>','左移：情況相反；另外<b>胎兒血紅素、一氧化碳</b>也使曲線左移，氧不易釋出','記法：運動中的肌肉「<b>又熱、又酸、CO₂ 又多</b>」→ 右移，剛好多放氧','血中的氧大多<b>與血紅素結合</b>運送，溶在血漿的很少'],
+['ADH：<b>下視丘製造、腦下垂體後葉釋放</b>，作用在<b>集尿管</b>再吸收水 → 尿液變濃','血漿滲透壓上升、血量下降會刺激 ADH；<b>酒精抑制 ADH</b>，所以喝酒尿多','ADH 不足：<b>尿崩症</b>（大量稀釋尿）；ADH 過多：<b>SIADH</b>（水滯留、低血鈉）','Aldosterone：<b>腎上腺皮質</b>分泌，<b>保鈉、排鉀</b>、間接保水','Aldosterone 受<b>腎素—血管張力素系統</b>與<b>血鉀升高</b>刺激分泌'],
+['心輸出量 = <b>心跳速率 × 心搏量</b>，成人靜止約 <b>5 L/min</b>','心搏量三大影響因素：<b>前負荷、後負荷、心肌收縮力</b>','Frank-Starling：回心血量增加 → 心肌被拉長 → <b>收縮力增加</b>（生理範圍內）','交感神經：心跳快、收縮強；副交感（<b>迷走神經</b>）：<b>心跳變慢</b>'],
+['靜止膜電位約 <b>−70 mV</b>，靠 <b>Na⁺/K⁺ 幫浦</b>（送出 3 個 Na⁺、送入 2 個 K⁺）維持','去極化：<b>Na⁺ 內流</b>；再極化：<b>K⁺ 外流</b>','<b>全有全無律</b>：刺激達到閾值才會產生完整的動作電位','有髓鞘神經採<b>跳躍式傳導</b>，速度比較快'],
+['α 細胞：<b>升糖素</b> → 肝醣分解、糖質新生，血糖上升','β 細胞：<b>胰島素</b> → 細胞攝取葡萄糖，血糖下降（<b>唯一降血糖的激素</b>）','δ 細胞：<b>體抑素</b>，抑制胰島素與升糖素分泌','其他升血糖激素：<b>腎上腺素、皮質醇、生長激素</b>']],
+fun:[
+['空氣傳染（<b>肺結核、麻疹、水痘</b>）：<b>負壓隔離病房＋N95</b>','飛沫傳染（<b>流感、德國麻疹、腮腺炎</b>）：<b>外科口罩</b>、保持距離','接觸傳染（<b>MRSA、困難梭菌、疥瘡</b>）：<b>手套＋隔離衣</b>','洗手五時機：<b>接觸病人前、無菌操作前、暴露體液風險後、接觸病人後、接觸病人周遭環境後</b>','脫防護裝備：一般<b>先脫手套</b>，口罩最後脫，<b>脫完立刻洗手</b>'],
+['三讀：<b>取藥時、備藥時、藥物放回時</b>各核對一次','五對：<b>病人、藥名、劑量、途徑、時間</b>','肌肉注射：成人<b>腹臀肌最安全</b>；背臀肌只能打<b>外上四分之一</b>；嬰兒首選<b>股外側肌</b>','注射角度：皮內 <b>10–15°</b>、皮下 <b>45–90°</b>、肌肉 <b>90°</b>','Heparin 皮下注射：<b>不回抽、不按摩</b>，避免皮下血腫'],
+['第 1 級：皮膚完整，<b>指壓不褪色紅斑</b>','第 2 級：<b>部分皮層缺損</b>，淺層傷口或水泡','第 3 級：<b>全皮層缺損</b>，可見皮下脂肪，看不到骨頭或肌腱','第 4 級：可看到或摸到<b>骨頭、肌腱、肌肉</b>','預防：至少<b>每 2 小時翻身</b>、床頭盡量不超過 30 度減少剪力、保持乾燥、加強營養'],
+['插管長度量法：<b>鼻尖 → 耳垂 → 劍突</b>','確認位置：<b>反抽胃內容物並測 pH（酸性）</b>；最準確是 <b>X 光</b>','灌食時<b>床頭抬高 30–45 度</b>，灌食後維持 <b>30–60 分鐘</b>，預防吸入性肺炎','灌食前後用溫開水<b>沖管</b>，預防阻塞；反抽量過多依單位規範暫停並通報'],
+['成人正常值：脈搏 <b>60–100</b>、呼吸 <b>12–20</b> 次/分；理想血壓 <b>&lt;120/80 mmHg</b>','心尖脈位置：<b>左鎖骨中線第 5 肋間</b>','脈搏短絀：<b>兩人同時</b>測心尖脈與橈動脈<b>一分鐘</b>','體溫：<b>肛溫最高、腋溫最低</b>','剛活動、吸菸、喝冷熱飲後要<b>休息一段時間</b>再測']],
+ms:[
+['正常值：血鉀 <b>3.5–5.0</b>、血鈉 <b>135–145 mEq/L</b>','高血鉀：<b>T 波高尖</b>、QRS 變寬；處置 <b>calcium gluconate、insulin＋glucose</b>、降鉀樹脂、透析','低血鉀：<b>T 波平坦、出現 U 波</b>、肌肉無力；KCl <b>絕對不可 IV push</b>','補鉀前先確認<b>尿量足夠</b>','低血鈣：<b>Chvostek、Trousseau</b> 陽性、手足抽搐'],
+['低血糖：<b>&lt;70 mg/dL</b>，冒冷汗、心悸、顫抖、意識改變','意識清楚：<b>15 g 快速糖，15 分鐘後復測</b>；意識不清：<b>IV 50% 葡萄糖</b>或 glucagon','DKA：多見於<b>第 1 型</b>；<b>Kussmaul 呼吸、水果味</b>、酮酸中毒','DKA 治療：<b>大量輸液＋IV 胰島素</b>；治療中<b>血鉀會下降</b>，要監測補充','HHS：多見於<b>第 2 型</b>，血糖極高、嚴重脫水，<b>沒有明顯酮酸</b>'],
+['床邊準備：<b>氣切包、抽吸設備、calcium gluconate</b>','出血：檢查<b>頸部後側敷料</b>、頸部腫脹、呼吸困難','喉返神經損傷：<b>聲音沙啞</b>，術後請病人說話評估','副甲狀腺受損 → <b>低血鈣</b>（口周麻、Chvostek、Trousseau）','姿勢：半坐臥，<b>支托頸部</b>，避免過度伸展'],
+['最早、最敏感的徵象：<b>意識程度改變</b>','Cushing triad（晚期）：<b>收縮壓上升（脈搏壓變寬）、心跳變慢、呼吸不規則</b>','護理：床頭抬高 <b>30 度</b>、頭頸保持<b>正中</b>、避免用力解便和劇烈咳嗽','GCS：<b>睜眼 4、語言 5、運動 6</b>，滿分 15；<b>≤8 分</b>屬重度'],
+['水封瓶水柱<b>隨呼吸上下波動</b>是正常的；不波動可能是<b>肺已擴張</b>或<b>管路阻塞</b>','水封瓶<b>持續冒泡</b> → 漏氣','引流瓶要<b>低於胸部</b>，不可任意夾管','胸管意外滑脫：立即用<b>無菌敷料蓋住（三邊黏貼）</b>並通知醫師','COPD 給氧：<b>低流量 1–2 L/min</b>；教導<b>噘嘴式呼吸</b>']],
+ob:[
+['正常胎心率基準：<b>110–160 次/分</b>','早期減速：與宮縮<b>同步</b>，<b>胎頭受壓</b>，屬良性','晚期減速：宮縮高峰<b>之後</b>才下降，<b>子宮胎盤功能不足</b>','變異性減速：形狀不一、突然下降，<b>臍帶受壓</b> → 先<b>改變姿勢</b>','晚期減速處置：<b>左側臥、給氧、停 oxytocin、加快點滴、通知醫師</b>'],
+['定義：懷孕 <b>20 週後</b>出現高血壓（<b>≥140/90 mmHg</b>）合併蛋白尿或器官受損','嚴重徵象：<b>頭痛、視力模糊、上腹痛</b>、少尿','MgSO₄ 的目的：<b>預防抽搐</b>','給藥前確認：<b>膝反射存在、呼吸 ≥12 次/分、尿量 ≥30 mL/hr</b>','解藥 <b>calcium gluconate</b>；病室保持<b>安靜、光線柔和</b>','HELLP 症候群：<b>溶血、肝指數上升、血小板低下</b>'],
+['Naegele：最後一次月經第一天 <b>月份 +9（或 −3）、日期 +7</b>','用「月份 −3」算時，年份要 <b>+1</b>','足月：<b>滿 37 週到 42 週前</b>','子宮底：約 <b>20 週到肚臍</b>，<b>36 週</b>接近劍突下','初產婦約 <b>18–20 週</b>開始感覺胎動'],
+['產後當天子宮底約在<b>肚臍</b>，之後每天下降約 <b>1 指幅（1 cm）</b>，約 <b>10 天</b>降入骨盆腔','惡露：<b>紅色（1–3 天）→ 漿液性（4–10 天）→ 白色（10 天後）</b>','產後出血最常見原因：<b>子宮收縮不良</b>；子宮鬆軟先<b>按摩子宮</b>','<b>膀胱脹</b>會使子宮<b>升高並偏向右側</b>，要先協助排尿'],
+['五項：<b>心跳、呼吸、肌肉張力、反射、膚色</b>，各 0–2 分','評估時間：出生後 <b>1 分鐘與 5 分鐘</b>','<b>7–10 分</b>正常；<b>4–6 分</b>中度抑制；<b>0–3 分</b>重度，需立即急救','軀幹紅潤、<b>四肢發紺</b>：膚色得 <b>1 分</b>','心跳 <b>&gt;100 得 2 分</b>、&lt;100 得 1 分、無心跳 0 分']],
+ped:[
+['體重：約 <b>5 個月加倍、1 歲三倍</b>；身高 1 歲約為出生時 <b>1.5 倍</b>','囟門：後囟約 <b>2 個月</b>、前囟 <b>12–18 個月</b>閉合','第一顆乳牙約 <b>6 個月</b>，<b>2–2.5 歲</b>長齊 20 顆','Erikson：嬰兒<b>信任vs不信任</b>→幼兒<b>自主vs羞愧懷疑</b>→學齡前<b>主動vs罪惡感</b>→學齡<b>勤勉vs自卑</b>→青少年<b>認同vs角色混淆</b>','Piaget：<b>感覺動作期</b>（0–2 歲）→<b>運思前期</b>（2–7 歲，自我中心）→<b>具體運思期</b>（7–11 歲，保留概念）→<b>形式運思期</b>'],
+['非發紺型（左向右分流）：<b>VSD（最常見）、ASD、PDA</b>','發紺型（右向左分流）：<b>法洛四重症</b>最常見','法洛四重症：<b>肺動脈狹窄、心室中隔缺損、主動脈跨位、右心室肥厚</b>','缺氧發作：<b>膝胸臥位</b>、給氧、保持安靜；大孩子會自己<b>蹲踞</b>','長期缺氧：<b>杵狀指</b>、紅血球增多症'],
+['腸套疊：<b>陣發性腹痛、果醬樣便、香腸狀腫塊</b>，可用灌腸復位','幽門狹窄：<b>噴射性嘔吐（不含膽汁）</b>、右上腹<b>橄欖狀腫塊</b>、代謝性鹼中毒','巨結腸症：新生兒<b>胎便延遲排出</b>、腹脹','唇裂術後：<b>手肘約束</b>，避免趴睡、避免碰觸傷口'],
+['好發於 <b>5 歲以下</b>幼兒','診斷：<b>發燒 ≥5 天</b>＋結膜充血、<b>草莓舌</b>／嘴唇紅裂、手足紅腫後<b>脫皮</b>、皮疹、頸部淋巴結腫大','最嚴重併發症：<b>冠狀動脈瘤</b>','治療：<b>IVIG＋aspirin</b>','服用 aspirin 期間接觸<b>流感、水痘</b>要通知醫師，預防<b>雷氏症候群</b>'],
+['嬰兒脫水表現：<b>前囟門凹陷</b>、哭時無淚、黏膜乾燥、尿量減少、皮膚彈性差','嬰兒體重減少：輕度 <b>&lt;5%</b>、中度 <b>5–10%</b>、重度 <b>&gt;10%</b>','最可靠的評估指標：<b>體重變化</b>','輕、中度脫水可用<b>口服電解質液（ORS）</b>','補鉀前確認<b>有排尿</b>']],
+ph:[
+['初段一級：<b>健康促進</b>（衛教、營養、運動）','初段二級：<b>特殊保護</b>（預防接種、戴安全帽、職業防護）','次段三級：<b>早期診斷、早期治療</b>（篩檢、健康檢查）','三段四級：<b>限制殘障</b>；三段五級：<b>復健</b>','判斷技巧：看措施發生在<b>發病前、發病早期、還是發病後</b>'],
+['發生率 = <b>某期間新病例 ÷ 同期危險人口</b>（重點是「新」）','盛行率 = <b>某時間點所有病例 ÷ 總人口</b>（重點是「全部」）','慢性病病程長 → <b>盛行率高</b>','敏感度高 → <b>偽陰性少</b>，適合篩檢；特異度高 → <b>偽陽性少</b>，適合確診','陽性預測值 = <b>真陽性 ÷（真陽性＋偽陽性）</b>'],
+['自覺罹患性：覺得自己<b>會不會得</b>','自覺嚴重性：覺得得了<b>有多嚴重</b>','自覺行動利益／障礙：做了<b>有什麼好處／有什麼困難</b>','行動線索：促使行動的<b>提醒或事件</b>（例如親友罹病、看到宣導）','自我效能：相信<b>自己做得到</b>','跨理論模式：<b>無意圖期→意圖期→準備期→行動期→維持期</b>'],
+['依《<b>傳染病防治法</b>》分為<b>第一至第五類</b>','第一、二類：<b>24 小時內</b>通報；第三類：<b>1 週內</b>通報','第一類例：<b>天花、鼠疫、狂犬病</b>','第二類例：<b>登革熱、霍亂、麻疹</b>；第三類例：<b>結核病</b>'],
+['Duvall 八階段：<b>新婚→育嬰→學齡前→學齡→青少年→子女離家→中年→老年</b>','<b>家系圖</b>：三代以上成員與疾病史','<b>家庭生態圖</b>：家庭與外界資源的關係','<b>家庭 APGAR</b>：適應、合作、成長、情感、融洽']],
+psy:[
+['Lithium 治療濃度約 <b>0.6–1.2 mEq/L</b>；<b>&gt;1.5</b> 可能中毒（嘔吐、腹瀉、粗大顫抖、意識混亂）','Lithium 期間維持<b>正常鹽分與水分</b>；大量流汗、腹瀉時特別注意','EPS：<b>急性肌張力不全、靜坐不能、類巴金森、遲發性運動異常</b>；前三者可用抗膽鹼藥（如 biperiden）','NMS：<b>高燒、肌肉僵硬、自主神經不穩、CK 上升</b> → 立即停藥','Clozapine：<b>顆粒性白血球缺乏</b>，需定期抽血','MAOI 避免 <b>tyramine</b>；與 SSRI 併用 → <b>血清素症候群</b>'],
+['否認：<b>拒絕承認</b>事實（「我才沒有生病」）','投射：把自己不被接受的想法<b>歸到別人身上</b>','合理化：找<b>看似合理的理由</b>（酸葡萄）','轉移（置換）：把情緒<b>發洩在較安全的對象</b>（被主管罵，回家罵小孩）','反向作用：表現出與真實感受<b>相反</b>的行為','昇華：轉成<b>社會接受</b>的方式；退化：退回<b>較早期階段</b>的行為'],
+['好用技巧：<b>傾聽、沉默、反映、澄清、摘要、開放式問句</b>','避免：<b>給保證</b>（「不會有事的」）、<b>說教／給建議</b>、問「為什麼」、轉移話題','面對幻聽：<b>不爭辯也不附和</b>，例如「我沒聽到，但我知道你聽到了，這讓你很害怕」','面對妄想：<b>不與之爭辯</b>，把話題帶回<b>現實與感受</b>'],
+['<b>直接詢問</b>自殺意念<b>不會</b>增加自殺風險','計畫、方法、取得工具的可能性<b>越具體，風險越高</b>','憂鬱症病人<b>情緒突然好轉</b>時要提高警覺','環境安全：移除危險物品、<b>密切觀察</b>','台灣<b>安心專線 1925</b>（24 小時）'],
+['酒精戒斷：停酒後約 <b>6–24 小時</b>出現；震顫性譫妄多在 <b>48–72 小時</b>','震顫性譫妄：<b>意識混亂、幻覺（常為視幻覺）、發燒、自主神經亢進</b>','治療戒斷：<b>Benzodiazepine</b>','補充 <b>thiamine（維生素 B1）</b>，預防 <b>Wernicke 腦病變</b>（意識混亂、眼肌麻痺、步態不穩）','鴉片類過量：<b>針尖瞳孔、呼吸抑制</b>；解藥 <b>naloxone</b>']]
+};
+
+const NS=(t,a)=>`<${t} ${Object.entries(a).map(([k,v])=>`${k}="${v}"`).join(' ')}/>`;
+const txt=(x,y,s,a='')=>`<text x="${x}" y="${y}" ${a}>${s}</text>`;
+const VZ={
+o2(el){
+  const F=['體溫','CO₂','H⁺（酸）','2,3-DPG'];
+  el.insertAdjacentHTML('beforeend',`<svg class="vs" viewBox="0 0 360 236"></svg><div class="ctl">${F.map((f,i)=>`<div class="seg"><span>${f}</span>${['下降','正常','上升'].map((l,j)=>`<button data-f="${i}" data-x="${j-1}" class="${j==1?'on':''}">${l}</button>`).join('')}</div>`).join('')}<div class="btns"><button class="vbtn" data-fetal="1">胎兒血紅素</button><button class="vbtn" data-reset="1">全部恢復正常</button></div></div><p class="cap"></p>`);
+  const sv=el.querySelector('svg'),cap=el.querySelector('.cap');let s=[0,0,0,0],fetal=false,c=26.8,T=26.8,run=false;
+  const sat=(p,P)=>100*p**2.7/(p**2.7+P**2.7),X=p=>40+p*3,Y=v=>200-v*1.8;
+  const path=P=>{let d='';for(let p=0;p<=100;p+=2)d+=(p?'L':'M')+X(p).toFixed(1)+' '+Y(sat(p,P)).toFixed(1);return d};
+  function draw(){
+    let g='';for(const v of [0,25,50,75,100])g+=NS('line',{x1:40,x2:340,y1:Y(v),y2:Y(v),class:'grid'})+txt(34,Y(v)+4,v,'text-anchor="end"');
+    for(const p of [0,20,40,60,80,100])g+=txt(X(p),216,p,'text-anchor="middle"');
+    g+=txt(190,232,'PO₂（mmHg）','text-anchor="middle"')+txt(6,12,'血氧飽和度 %');
+    g+=NS('line',{x1:X(40),x2:X(40),y1:20,y2:200,class:'mk'})+txt(X(40)+4,30,'組織 40','class="lb"');
+    g+=NS('line',{x1:X(100),x2:X(100),y1:20,y2:200,class:'mk'})+txt(X(100)-4,30,'肺部 100','class="lb" text-anchor="end"');
+    g+=NS('line',{x1:40,x2:X(c),y1:Y(50),y2:Y(50),class:'mk'})+txt(X(c)+6,Y(50)+14,'P50','class="lb"');
+    g+=NS('path',{d:path(26.8),class:'nc'})+NS('path',{d:path(c),class:'cc'});
+    g+=NS('circle',{cx:X(40),cy:Y(sat(40,c)),r:6,class:'dot'})+NS('circle',{cx:X(c),cy:Y(50),r:4,class:'dot'});
+    g+=txt(336,194,'虛線＝正常曲線','class="lb2" text-anchor="end"');
+    sv.innerHTML=g;
+    const d=sat(40,26.8)-sat(40,c),dir=T>27.4?'右移':T<26.2?'左移':'在正常位置';
+    cap.innerHTML=`<b>曲線${dir}</b>（P50 ≈ ${c.toFixed(1)} mmHg）<br>在組織（PO₂ 40）血氧飽和度約 <b>${sat(40,c).toFixed(0)}%</b>`+(Math.abs(d)>1?`，比正常<b>${d>0?'多':'少'}釋放約 ${Math.abs(d).toFixed(0)}%</b> 的氧。`:'。')+(dir=='右移'?'<br>血紅素把氧「<b>放手</b>」，組織拿到更多氧。':dir=='左移'?'<br>血紅素把氧「<b>抓緊</b>」，比較不容易交給組織。':'');
+  }
+  function go(){T=26.8+3.2*s.reduce((a,b)=>a+b,0)+(fetal?-7:0);if(run)return;run=true;(function f(){c+=(T-c)*.12;if(Math.abs(T-c)<.05){c=T;run=false;draw();return}draw();requestAnimationFrame(f)})()}
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.f){s[+b.dataset.f]=+b.dataset.x;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+    if(b.dataset.fetal){fetal=!fetal;b.classList.toggle('on',fetal)}
+    if(b.dataset.reset){s=[0,0,0,0];fetal=false;el.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x.dataset.x==='0'));el.querySelector('[data-fetal]').classList.remove('on')}
+    go()});
+  draw();
+},
+co(el){
+  const P=[['靜止',70,50,1,'正常約 <b>5 L/min</b>'],['運動',150,75,2,'<b>交感神經</b>：心跳快、收縮強'],['大出血',125,15,1,'前負荷↓ → 心搏量↓，<b>心跳代償加快</b>'],['心衰竭',100,80,0,'<b>收縮力弱</b>，前負荷高也打不出去'],['迷走神經刺激',45,50,1,'<b>心跳變慢</b> → 輸出量↓']];
+  el.insertAdjacentHTML('beforeend',`<div class="corow"><svg viewBox="0 0 120 110" class="hs"><path class="heart" d="M60 100C10 65 5 35 25 20 40 8 55 15 60 28 65 15 80 8 95 20 115 35 110 65 60 100Z"/><path class="hl" d="M28 34q8-12 20-8"/></svg><div><div class="big"></div><div class="eq"></div></div></div>
+  <div class="btns">${P.map((p,i)=>`<button class="vbtn${i?'':' on'}" data-p="${i}">${p[0]}</button>`).join('')}</div>
+  <div class="ctl"><div class="rng"><span>心跳</span><input type="range" min="40" max="180" value="70" data-k="hr" aria-label="心跳"><b data-o="hr"></b></div>
+  <div class="rng"><span>前負荷<small>（回心血量）</small></span><input type="range" min="5" max="100" value="50" data-k="pre" aria-label="前負荷"><b data-o="pre"></b></div>
+  <div class="seg"><span>收縮力</span>${['減弱','正常','增強'].map((l,j)=>`<button data-ct="${j}" class="${j==1?'on':''}">${l}</button>`).join('')}</div></div>
+  <svg class="vs" viewBox="0 0 360 210"></svg><p class="cap"></p>`);
+  const q=s=>el.querySelector(s),sv=el.querySelectorAll('svg')[1];let hr=70,pre=50,ct=1,note=P[0][4];
+  const SM=[50,95,125],svf=(p,k)=>SM[k]*(1-Math.exp(-p/37.5)),X=p=>40+p*3,Y=v=>182-v*1.15;
+  function draw(){
+    const sv_=svf(pre,ct),co=hr*sv_/1000;
+    q('.big').textContent=co.toFixed(1)+' L/min';
+    q('.eq').innerHTML=`心輸出量 = 心跳 <b>${hr}</b> × 心搏量 <b>${sv_.toFixed(0)} mL</b>`;
+    q('[data-o=hr]').textContent=hr;q('[data-o=pre]').textContent=pre;
+    q('.heart').style.animationDuration=(60/hr).toFixed(2)+'s';
+    let g='';for(const v of [0,40,80,120])g+=NS('line',{x1:40,x2:340,y1:Y(v),y2:Y(v),class:'grid'})+txt(34,Y(v)+4,v,'text-anchor="end"');
+    g+=txt(190,204,'前負荷（回心血量）→','text-anchor="middle"')+txt(6,14,'心搏量 mL');
+    ['減弱','正常','增強'].forEach((l,k)=>{let d='';for(let p=0;p<=100;p+=2)d+=(p?'L':'M')+X(p)+' '+Y(svf(p,k)).toFixed(1);g+=NS('path',{d,class:k==ct?'cc':'nc'})+txt(344,Y(svf(100,k))+4,l,`class="${k==ct?'lb':'lb2'}" text-anchor="end" dy="-8"`)});
+    g+=NS('circle',{cx:X(pre),cy:Y(sv_),r:7,class:'dot'});
+    sv.innerHTML=g;
+    q('.cap').innerHTML=note||'點往右＝回心血量多 → 收縮更有力（<b>Frank-Starling</b>）';
+  }
+  el.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(k=='hr')hr=+e.target.value;else pre=+e.target.value;note='';el.querySelectorAll('[data-p]').forEach(b=>b.classList.remove('on'));draw()});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ct){ct=+b.dataset.ct;note='';el.querySelectorAll('[data-p]').forEach(x=>x.classList.remove('on'))}
+    if(b.dataset.p){const p=P[+b.dataset.p];[hr,pre,ct,note]=[p[1],p[2],p[3],p[4]];q('[data-k=hr]').value=hr;q('[data-k=pre]').value=pre;el.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b))}
+    el.querySelectorAll('[data-ct]').forEach(x=>x.classList.toggle('on',+x.dataset.ct===ct));draw()});
+  draw();
+},
+ap(el){
+  const K=[[0,-70],[50,-70],[58,-62],[64,-55],[70,0],[76,30],[84,10],[100,-40],[114,-75],[124,-82],[150,-74],[180,-70],[200,-70]];
+  const mv=t=>{for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[a,b]=[K[i-1],K[i]];return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return -70};
+  const PH=[[50,'靜止期','膜電位約 <b>−70 mV</b>，由 <b>Na⁺/K⁺ 幫浦</b>維持（送出 3 Na⁺、送入 2 K⁺）','pump'],[64,'受刺激','膜電位上升到<b>閾值（約 −55 mV）</b>；沒達閾值就不會發生（<b>全有全無律</b>）',''],[76,'去極化','<b>Na⁺ 通道打開，Na⁺ 大量內流</b>，膜電位衝到正值','na'],[114,'再極化','Na⁺ 通道關閉，<b>K⁺ 通道打開，K⁺ 外流</b>，膜電位回降','k'],[150,'過極化','K⁺ 通道關得慢，<b>K⁺ 流出太多</b>，比靜止電位更負','k'],[201,'回到靜止','<b>Na⁺/K⁺ 幫浦</b>把離子送回原位，準備下一次','pump']];
+  const ION={na:'<span class="ion in">Na⁺ → 流入細胞</span>',k:'<span class="ion out">K⁺ → 流出細胞</span>',pump:'<span class="ion pm">Na⁺/K⁺ 幫浦運作</span>','':''};
+  el.insertAdjacentHTML('beforeend',`<svg class="vs" viewBox="0 0 360 222"></svg><div class="ctl"><div class="rng"><button class="vbtn on" data-play="1">▶ 播放</button><input type="range" min="0" max="200" value="200" aria-label="時間"><b></b></div></div><p class="cap"></p>`);
+  const sv=el.querySelector('svg'),rg=el.querySelector('input'),X=t=>40+t*1.5,Y=v=>20+(40-v)*180/130;let t=200,raf=0;
+  function draw(){
+    let g='';for(const v of [30,0,-70])g+=NS('line',{x1:40,x2:340,y1:Y(v),y2:Y(v),class:'grid'})+txt(34,Y(v)+4,v,'text-anchor="end"');
+    g+=NS('line',{x1:40,x2:340,y1:Y(-55),y2:Y(-55),class:'mk'})+txt(340,Y(-55)-6,'閾值 −55','class="lb" text-anchor="end"')+txt(6,12,'膜電位 mV')+txt(190,216,'時間 →','text-anchor="middle"');
+    let d='';for(let s=0;s<=200;s+=2)d+=(s?'L':'M')+X(s)+' '+Y(mv(s)).toFixed(1);g+=NS('path',{d,class:'nc'});
+    d='';for(let s=0;s<=t;s+=1)d+=(s?'L':'M')+X(s)+' '+Y(mv(s)).toFixed(1);g+=NS('path',{d,class:'cc'})+NS('circle',{cx:X(t),cy:Y(mv(t)),r:7,class:'dot'});
+    sv.innerHTML=g;rg.value=t;el.querySelector('.rng b').textContent=Math.round(mv(t))+' mV';
+    const p=PH.find(x=>t<x[0])||PH[5];el.querySelector('.cap').innerHTML=`<b>${p[1]}</b>　${ION[p[3]]}<br>${p[2]}`;
+  }
+  let ms=0;const toT=m=>m<1500?m/30:m<11500?50+(m-1500)/100:Math.min(200,150+(m-11500)/30),toM=x=>x<50?x*30:x<150?1500+(x-50)*100:11500+(x-150)*30;
+  const pl=mkPlay(el,el.querySelector('[data-play]'),13000,m=>{ms=m;t=toT(m);draw()},()=>ms);
+  el.addEventListener('input',e=>{pl.stop();t=+rg.value;ms=toM(t);draw();pl.lab()});
+  t=0;draw();
+},
+fhr(el){
+  const M=[['正常','<b>正常</b>：基準胎心率 <b>110–160 次/分</b>，有正常變異性，宮縮時胎心率沒有下降。'],['早期減速','<b>早期減速</b>：與宮縮<b>同時開始、同時結束</b>，最低點對齊宮縮高峰（像鏡子）。<br>原因：<b>胎頭受壓</b>，屬良性，持續觀察即可。'],['晚期減速','<b>晚期減速</b>：宮縮高峰<b>之後</b>才降到最低，宮縮結束後才慢慢恢復。<br>原因：<b>子宮胎盤功能不足</b>。處置：<b>左側臥、給氧、停 oxytocin、加快點滴、通知醫師</b>。'],['變異性減速','<b>變異性減速</b>：呈 V 或 U 形，<b>突然下降、突然回升</b>，時間不一定配合宮縮。<br>原因：<b>臍帶受壓</b>。處置：先<b>改變產婦姿勢</b>，必要時給氧，並排除臍帶脫垂。']];
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${M.map((m,i)=>`<button class="vbtn${i==1?' on':''}" data-m="${i}">${m[0]}</button>`).join('')}</div><svg class="vs" viewBox="0 0 360 236"></svg><p class="cap"></p><p class="vn">記法 <b>VEAL CHOP</b>：Variable→Cord 臍帶、Early→Head 胎頭、Accel→OK、Late→Placenta 胎盤</p>`);
+  const sv=el.querySelector('svg'),X=t=>40+t,YF=b=>20+(180-b)*1.1,YU=u=>214-u*58;let m=1,raf=0;
+  const uc=t=>t>90&&t<210?Math.sin(Math.PI*(t-90)/120)**2:0,bs=t=>140+2.5*Math.sin(t*.23)+1.5*Math.sin(t*.61);
+  const vf=t=>t<118?0:t<126?(t-118)/8:t<145?1:t<160?1-(t-145)/15:0;
+  const fh=t=>m==1?bs(t)-25*uc(t):m==2?bs(t)-22*uc(t-45):m==3?bs(t)-55*vf(t):bs(t);
+  function draw(e){
+    let g=NS('rect',{x:40,width:300,y:YF(160),height:YF(110)-YF(160),class:'band'});
+    for(const b of [160,110])g+=txt(34,YF(b)+4,b,'text-anchor="end"');
+    g+=txt(6,12,'胎心率（次/分）')+txt(6,148,'子宮收縮')+NS('line',{x1:40,x2:340,y1:YU(0),y2:YU(0),class:'ax'});
+    g+=NS('line',{x1:X(150),x2:X(150),y1:20,y2:214,class:'mk'})+txt(X(150)+4,160,'宮縮高峰','class="lb"');
+    let a='',b='';for(let t=0;t<=e;t+=2){a+=(t?'L':'M')+X(t)+' '+YF(fh(t)).toFixed(1);b+=(t?'L':'M')+X(t)+' '+YU(uc(t)).toFixed(1)}
+    g+=NS('path',{d:b,class:'uc'})+NS('path',{d:a,class:'cc'});
+    sv.innerHTML=g;el.querySelector('.cap').innerHTML=M[m][1];
+  }
+  function play(){cancelAnimationFrame(raf);const t0=performance.now();(function f(n){const e=Math.min(300,(n-t0)/16);draw(e);if(e<300)raf=requestAnimationFrame(f)})(t0)}
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;m=+b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));play()});
+  play();
+}};
+const V={
+'med-0':[['pair',{a:'Heparin',b:'Warfarin',r:[['途徑','IV／SC','口服'],['起效','快','慢（數天）'],['監測','aPTT','PT／INR'],['解藥','Protamine','Vitamin K']]}]],
+'med-1':[['match',{c:['I 型','II 型','III 型','IV 型'],i:[['過敏性休克',0],['氣喘',0],['ABO 輸血反應',1],['新生兒溶血',1],['SLE',2],['血清病',2],['結核菌素試驗',3],['接觸性皮膚炎',3]]}]],
+'med-2':[['match',{c:['糞口傳染','血液體液'],i:[['A 型肝炎',0],['E 型肝炎',0],['B 型肝炎',1],['C 型肝炎',1],['D 型肝炎',1]]}]],
+'med-3':[['match',{c:['腎＋耳毒性','紅人症候群','過敏性休克','牙齒變色'],i:[['Gentamicin',0],['Amikacin',0],['Vancomycin',1],['Penicillin',2],['Tetracycline',3]]}]],
+'med-4':[['pair',{a:'良性',b:'惡性',r:[['生長','慢','快'],['包膜','有','無'],['分化','好','差'],['轉移','不會','會']]}]],
+'phy-0':[['o2']],
+'phy-1':[['flow',{n:['血量↓／滲透壓↑','下視丘偵測','後葉釋放 <b>ADH</b>','集尿管<b>再吸收水</b>','尿少、尿濃']}]],
+'phy-2':[['co']],'phy-3':[['ap']],
+'phy-4':[['pair',{a:'α 細胞',b:'β 細胞',r:[['激素','升糖素','胰島素'],['血糖','↑','↓'],['作用','肝醣分解','細胞攝糖']]}]],
+'fun-0':[['match',{c:['空氣','飛沫','接觸'],i:[['肺結核',0],['麻疹',0],['水痘',0],['流感',1],['德國麻疹',1],['腮腺炎',1],['MRSA',2],['疥瘡',2],['困難梭菌',2]]}]],
+'fun-1':[['needle']],'fun-2':[['skin']],
+'fun-3':[['flow',{n:['量長度：鼻尖→耳垂→劍突','插管','反抽、測 <b>pH</b>','床頭 <b>30–45°</b>','灌後維持 <b>30–60 分</b>']}]],
+'fun-4':[['gauge',{t:'成人脈搏',u:'次/分',min:30,max:160,v:72,z:[[30,60,'過慢','y'],[60,100,'正常','g'],[100,160,'過快','y']]}]],
+'ms-0':[['ecg']],
+'ms-1':[['flow',{n:['血糖 <b>&lt;70</b>','吃 <b>15 g</b> 快速糖','等 <b>15 分鐘</b>','復測血糖'],loop:'↺ 仍偏低就再一次'}]],
+'ms-2':[['match',{c:['低血鈣','喉返神經損傷','出血'],i:[['口周發麻',0],['Trousseau 陽性',0],['Chvostek 陽性',0],['聲音沙啞',1],['頸部腫脹',2],['頸後敷料滲血',2]]}]],
+'ms-3':[['score',{t:'GCS',b:1,init:[3,4,5],r:[['睜眼 E',['無','痛才睜','叫才睜','自己睜']],['語言 V',['無','只有聲音','不當字詞','混亂','正確']],['運動 M',['無','伸直','異常屈曲','縮回','定位疼痛','遵從指令']]],z:t=>t<=8?['重度・考慮插管','r']:t<=12?['中度','y']:['輕度','g']}]],
+'ms-4':[['ws']],
+'ob-0':[['fhr']],
+'ob-1':[['check',{i:['膝反射存在','呼吸 ≥ 12 次/分','尿量 ≥ 30 mL/hr'],on:[1,1,1],rule:s=>s.every(Boolean)?[1,'可以繼續給 MgSO₄']:[0,'停藥・通知醫師・備 calcium gluconate']}]],
+'ob-2':[['edc']],'ob-3':[['ut']],
+'ob-4':[['score',{t:'Apgar',b:0,init:[2,2,2,2,1],r:[['心跳',['無','<100','>100']],['呼吸',['無','弱、不規則','哭聲宏亮']],['肌張力',['軟弱','稍屈曲','活動好']],['反射',['無','皺眉','大哭']],['膚色',['發紺蒼白','四肢發紺','全身紅潤']]],z:t=>t>=7?['正常','g']:t>=4?['中度抑制','y']:['重度・立即急救','r']}]],
+'ped-0':[['bars',{t:'嬰兒體重是出生時的幾倍',max:3,r:[['出生',1,'1 倍'],['5 個月',2,'2 倍'],['1 歲',3,'3 倍']]}],['flow',{n:['0–1 歲｜<b>信任</b> vs 不信任','1–3 歲｜<b>自主</b> vs 羞愧懷疑','3–6 歲｜<b>主動</b> vs 罪惡感','6–12 歲｜<b>勤勉</b> vs 自卑','青少年｜<b>認同</b> vs 角色混淆']}]],
+'ped-1':[['pair',{a:'非發紺型',b:'發紺型',r:[['分流','左 → 右','右 → 左'],['代表','VSD、ASD、PDA','法洛四重症'],['外觀','不發紺','發紺、杵狀指'],['缺氧發作','—','膝胸臥位']]}]],
+'ped-2':[['match',{c:['腸套疊','幽門狹窄','巨結腸症'],i:[['果醬樣便',0],['香腸狀腫塊',0],['噴射性嘔吐',1],['橄欖狀腫塊',1],['代謝性鹼中毒',1],['胎便延遲排出',2]]}]],
+'ped-3':[['check',{i:['發燒 ≥ 5 天（必要）','結膜充血','草莓舌／唇紅裂','手足紅腫／脫皮','多形性皮疹','頸部淋巴結腫大'],on:[1],rule:s=>{const n=s.slice(1).filter(Boolean).length;return s[0]&&n>=4?[1,'符合典型川崎氏症']:[0,`尚未符合（發燒＋其餘 ${n}/4 項）`]}}]],
+'ped-4':[['gauge',{t:'嬰兒體重減少',u:'%',min:0,max:15,v:3,z:[[0,5,'輕度','g'],[5,10,'中度','y'],[10,15,'重度','r']]}]],
+'ph-0':[['match',{c:['初段','次段','三段'],i:[['衛教講座',0],['預防接種',0],['騎車戴安全帽',0],['子宮頸抹片',1],['乳房攝影',1],['中風復健',2],['糖尿病足照護防截肢',2]]}]],
+'ph-1':[['tt']],
+'ph-2':[['match',{c:['罹患性','嚴重性','行動障礙','行動線索'],i:[['「我家有人得過，我也可能會」',0],['「得了會很嚴重」',1],['「篩檢要請假，太麻煩」',2],['「朋友罹癌，決定去檢查」',3]]}]],
+'ph-3':[['match',{c:['第一類','第二類','第三類'],i:[['天花',0],['鼠疫',0],['狂犬病',0],['登革熱',1],['霍亂',1],['麻疹',1],['結核病',2]]}]],
+'ph-4':[['flow',{n:['新婚','養育嬰幼兒','學齡前','學齡','青少年','子女離家','中年','老年']}]],
+'psy-0':[['gauge',{t:'Lithium 血中濃度',u:'mEq/L',min:0,max:2.5,step:.1,v:.9,z:[[0,.6,'不足','y'],[.6,1.2,'治療範圍','g'],[1.2,1.5,'偏高','y'],[1.5,2.5,'中毒','r']]}]],
+'psy-1':[['match',{c:['否認','投射','合理化','轉移','昇華'],i:[['「我才沒有生病」',0],['自己討厭對方，卻說「是他討厭我」',1],['吃不到葡萄說葡萄酸',2],['被主管罵，回家罵小孩',3],['把怒氣用在拳擊練習',4]]}]],
+'psy-2':[['match',{c:['合適 ✓','不合適 ✗'],i:[['「你看起來很難過。」',0],['「可以多說一點嗎？」',0],['安靜陪伴',0],['「一切都會沒事的。」',1],['「你為什麼要這樣做？」',1],['「你應該想開一點。」',1]]}]],
+'psy-3':[['flow',{n:['<b>直接詢問</b>自殺意念','有沒有計畫','方法與工具','移除危險物品','<b>密切觀察</b>']}]],
+'psy-4':[['range',{max:96,tk:[0,24,48,72,96],r:[[6,24,'戒斷症狀'],[48,72,'震顫性譫妄']]}]]
+};
+const mkPlay=(el,btn,total,setT,getT)=>{let raf=0,on=false,last=0;
+  const lab=()=>{btn.textContent=on?'❚❚ 暫停':getT()>=total?'↻ 重播':getT()>0?'▶ 繼續':'▶ 播放';btn.classList.toggle('on',on)};
+  const step=n=>{if(!on||!el.isConnected)return;let t=getT()+(n-last);last=n;if(t>=total){t=total;on=false}setT(t);lab();if(on)raf=requestAnimationFrame(step)};
+  btn.addEventListener('click',()=>{if(on){on=false;cancelAnimationFrame(raf);return lab()}if(getT()>=total)setT(0);on=true;last=performance.now();lab();raf=requestAnimationFrame(step)});
+  lab();return{stop(){on=false;cancelAnimationFrame(raf);lab()},lab}};
+const ZC={g:'#a8e0c8',y:'#ffd8a8',r:'#ff9a9a'};
+const LY=[['表皮',60,72,'#ffe1d4'],['真皮',72,100,'#ffc9b8'],['皮下脂肪',100,140,'#fff1bd'],['肌肉',140,192,'#f5b0b0'],['骨',192,214,'#ece6df']];
+const layers=()=>LY.map(([n,a,b,f])=>`<rect x="0" y="${a}" width="360" height="${b-a}" fill="${f}"/><text x="352" y="${(a+b)/2+5}" text-anchor="end" class="ly">${n}</text>`).join('');
+const live=(el,f)=>{let r;(function l(n){if(!el.isConnected)return;f(n);r=requestAnimationFrame(l)})(performance.now())};
+Object.assign(VZ,{
+match(el,c){
+  el.insertAdjacentHTML('beforeend',`<div class="mprog"><i></i></div><div class="mcard"></div><div class="mcats">${c.c.map((x,j)=>`<button class="mc" data-c="${j}">${x}</button>`).join('')}</div><button class="vbtn nx" hidden>下一題 →</button>`);
+  const card=el.querySelector('.mcard'),bar=el.querySelector('.mprog i'),nx=el.querySelector('.nx'),bs=[...el.querySelectorAll('.mc')];let it,ix,ok,done;
+  const fx=(b,k)=>{b.classList.remove('pop','shake');void b.offsetWidth;b.classList.add(k)};
+  function show(){bs.forEach(b=>b.classList.remove('right','wrong'));card.classList.remove('right','wrong');nx.hidden=true;done=false;bar.style.width=ix/it.length*100+'%';
+    if(ix>=it.length){done=true;card.innerHTML=`<b>答對 ${ok} / ${it.length}</b> <button class="vbtn" data-again="1">再玩一次</button>`;fx(card,'pop');return}
+    card.textContent=it[ix][0];fx(card,'pop')}
+  function start(){it=c.i.slice().sort(()=>Math.random()-.5);ix=0;ok=0;show()}
+  el.addEventListener('click',e=>{if(e.target.closest('[data-again]'))return start();if(e.target.closest('.nx')){ix++;return show()}
+    const b=e.target.closest('.mc');if(!b||done)return;done=true;const a=it[ix][1];
+    bs[a].classList.add('right');
+    if(+b.dataset.c===a){ok++;card.classList.add('right');setTimeout(()=>{ix++;show()},900)}
+    else{b.classList.add('wrong');card.classList.add('wrong');fx(card,'shake');nx.hidden=false}});
+  start();
+},
+pair(el,c){
+  el.insertAdjacentHTML('beforeend',`<div class="pr"><span></span><div class="ph">${c.a}</div><div class="ph b">${c.b}</div>${c.r.map((r,i)=>`<div class="pl" style="animation-delay:${i*.4}s">${r[0]}</div><button class="pa" style="animation-delay:${i*.4+.15}s">${r[1]}</button><button class="pa pbb" style="animation-delay:${i*.4+.3}s">${r[2]}</button>`).join('')}</div><button class="vbtn hide">遮住答案，自我測驗</button>`);
+  const hb=el.querySelector('.hide');let h=false;
+  el.addEventListener('click',e=>{if(e.target.closest('.hide')){h=!h;el.querySelectorAll('.pa').forEach(x=>x.classList.toggle('hid',h));hb.textContent=h?'全部顯示':'遮住答案，自我測驗';return}
+    const p=e.target.closest('.pa.hid');if(p){p.classList.remove('hid');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}});
+},
+bars(el,c){
+  const draw=()=>{el.querySelector('.bs')?.remove();el.insertAdjacentHTML('afterbegin',`<div class="bs"><p class="vt">${c.t}</p>${c.r.map(([l,v,t],i)=>`<div class="br"><span>${l}</span><div class="bt"><i style="--w:${v/c.max*100}%;animation-delay:${i*.45}s"></i></div><b>${t}</b></div>`).join('')}</div>`)};
+  draw();el.insertAdjacentHTML('beforeend','<button class="vbtn rp">↻ 再播一次</button>');el.addEventListener('click',e=>{if(e.target.closest('.rp'))draw()});
+},
+range(el,c){
+  el.insertAdjacentHTML('beforeend',`<svg class="vs" viewBox="0 0 360 120"></svg>${c.st?'':'<button class="vbtn rp">↻ 再播一次</button>'}`);
+  const sv=el.querySelector('svg'),X=h=>30+h*310/c.max;let t0=c.st?-1e9:performance.now();
+  live(el,n=>{const p=Math.min(1,(n-t0)/2200)*c.r.length;let g=NS('line',{x1:30,x2:340,y1:86,y2:86,class:'ax'});
+    for(const h of c.tk)g+=NS('line',{x1:X(h),x2:X(h),y1:82,y2:90,class:'ax'})+txt(X(h),108,h+' h','text-anchor="middle"');
+    c.r.forEach(([a,b,l],i)=>{const q=Math.max(0,Math.min(1,p-i));g+=NS('rect',{x:X(a),y:50,height:28,rx:10,width:(X(b)-X(a))*q,fill:i?'#ff9a9a':'#ffd8a8'});if(q>.4)g+=txt((X(a)+X(b))/2,40,l,'class="lb" text-anchor="middle"')+txt((X(a)+X(b))/2,69,a+'–'+b+' h','text-anchor="middle" class="ly"')});
+    g+=txt(6,14,c.lab||'停酒後時間');sv.innerHTML=g});
+  el.addEventListener('click',e=>{if(e.target.closest('.rp'))t0=performance.now()});
+},
+gauge(el,c){
+  const w=v=>(v-c.min)/(c.max-c.min)*100;
+  el.insertAdjacentHTML('beforeend',`<p class="vt">${c.t}</p><div class="gv"><span class="big"></span><span class="gz"></span></div><div class="gb">${c.z.map(([a,b,l,k])=>`<span style="width:${w(b)-w(a)}%;background:${ZC[k]}">${l}</span>`).join('')}<i class="nd"></i></div><input type="range" min="${c.min}" max="${c.max}" step="${c.step||1}" value="${c.v}" aria-label="${c.t}">`);
+  const r=el.querySelector('input');const up=()=>{const v=+r.value,z=c.z.find(x=>v<x[1])||c.z[c.z.length-1];el.querySelector('.big').textContent=(c.step?v.toFixed(1):v)+' '+c.u;const g=el.querySelector('.gz');g.textContent=z[2];g.style.background=ZC[z[3]];el.querySelector('.nd').style.left=w(v)+'%'};
+  r.addEventListener('input',up);up();
+},
+check(el,c){
+  const s=c.i.map((_,j)=>!!(c.on&&c.on[j]));
+  el.insertAdjacentHTML('beforeend',`<div class="ck">${c.i.map((x,j)=>`<button class="cb" data-ck="${j}" aria-pressed="${s[j]}">${x}</button>`).join('')}</div><div class="cr"></div>`);
+  const up=()=>{const[ok,t]=c.rule(s),r=el.querySelector('.cr');r.className='cr '+(ok?'good':'badr');r.textContent=t;r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop')};
+  el.addEventListener('click',e=>{const b=e.target.closest('.cb');if(!b)return;const j=+b.dataset.ck;s[j]=!s[j];b.setAttribute('aria-pressed',s[j]);up()});up();
+},
+score(el,c){
+  const s=c.init.slice();
+  el.insertAdjacentHTML('beforeend',`<div class="gv"><span class="big"></span><span class="gz"></span></div>${c.r.map(([l,o],i)=>`<div class="sr"><span>${l}</span><div class="sb">${o.map((_,j)=>`<button data-sr="${i}" data-sv="${j}">${j+c.b}</button>`).join('')}</div><small></small></div>`).join('')}`);
+  const up=()=>{let t=0;el.querySelectorAll('.sr').forEach((r,i)=>{t+=s[i]+c.b;r.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===s[i]));r.querySelector('small').textContent=c.r[i][1][s[i]]});
+    const[z,k]=c.z(t);el.querySelector('.big').textContent=c.t+' '+t;const g=el.querySelector('.gz');g.textContent=z;g.style.background=ZC[k]};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(!b)return;s[+b.dataset.sr]=+b.dataset.sv;up()});up();
+},
+needle(el){
+  const N=[['皮內','10–15°',15,84,'真皮'],['皮下','45–90°',45,120,'皮下脂肪'],['肌肉','90°',90,166,'肌肉']];
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${N.map((n,i)=>`<button class="vbtn${i?'':' on'}" data-nd="${i}">${n[0]}</button>`).join('')}</div><svg class="vs" viewBox="0 0 360 220"></svg><p class="cap"></p>`);
+  const sv=el.querySelector('svg');let k=0,t0=performance.now();
+  live(el,n=>{const[nm,lab,a,dp,ly]=N[k],r=a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),L=(dp-60)/dy,l=L*Math.min(1,(n-t0)/900),E=[170-(a==90?0:30),60],tx=E[0]+l*dx,ty=E[1]+l*dy,bx=tx-95*dx,by=ty-95*dy;
+    sv.innerHTML=layers()+NS('line',{x1:tx,y1:ty,x2:bx,y2:by,stroke:'#8b9bb0','stroke-width':3,'stroke-linecap':'round'})+NS('line',{x1:bx,y1:by,x2:bx-70*dx,y2:by-70*dy,stroke:'#bfe0f5','stroke-width':16,'stroke-linecap':'round'})+txt(16,34,lab,'class="lb" style="font-size:26px"')});
+  const cap=()=>el.querySelector('.cap').innerHTML=`<b>${N[k][0]}</b>：${N[k][1]}，打到<b>${N[k][4]}</b>`;cap();
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-nd]');if(!b)return;k=+b.dataset.nd;t0=performance.now();el.querySelectorAll('[data-nd]').forEach(x=>x.classList.toggle('on',x===b));cap()});
+},
+skin(el){
+  const S2=['皮膚完整，<b>指壓不褪色紅斑</b>','<b>部分皮層</b>缺損，淺粉紅色傷口床','<b>全皮層</b>缺損，看得到<b>黃色脂肪</b>','深達<b>骨頭、肌腱</b>'];
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${S2.map((s,i)=>`<button class="vbtn${i?'':' on'}" data-sk="${i}">第 ${i+1} 級</button>`).join('')}</div><p class="vt">上：從表面看　下：剖面</p><svg class="vs skv" viewBox="0 0 360 290"></svg><p class="cap"></p>`);
+  const sv=el.querySelector('svg');let k=0;
+  const blob=(cx,cy,R,a=.12,s=1)=>{let d='';for(let i=0;i<=48;i++){const t=i/48*Math.PI*2,r=R*(1+a*Math.sin(3*t+s)+a*.6*Math.sin(5*t+2*s)+a*.4*Math.sin(7*t+s));d+=(i?'L':'M')+(cx+r*Math.cos(t)*1.35).toFixed(1)+' '+(cy+r*Math.sin(t)*.8).toFixed(1)}return d+'Z'};
+  const dots=(n,cx,cy,rx,ry,col,rr,seed)=>{let g='';for(let i=0;i<n;i++){const a=i*2.399+seed,r=Math.sqrt((i+.5)/n);g+=`<circle cx="${(cx+Math.cos(a)*r*rx).toFixed(1)}" cy="${(cy+Math.sin(a)*r*ry).toFixed(1)}" r="${rr+(i%3)*.8}" fill="${col}"/>`}return g};
+  const defs=`<defs><radialGradient id="skS"><stop offset="0" stop-color="#f3cdb2"/><stop offset="1" stop-color="#e3ad8e"/></radialGradient><radialGradient id="skE"><stop offset="0" stop-color="#b8324a" stop-opacity=".85"/><stop offset=".7" stop-color="#cf5a62" stop-opacity=".55"/><stop offset="1" stop-color="#e3ad8e" stop-opacity="0"/></radialGradient><radialGradient id="skB"><stop offset="0" stop-color="#f58c92"/><stop offset="1" stop-color="#d9545f"/></radialGradient><radialGradient id="skD"><stop offset="0" stop-color="#a3202f"/><stop offset="1" stop-color="#6e1520"/></radialGradient></defs>`;
+  function draw(){
+    let g=defs+`<rect x="20" y="4" width="320" height="118" rx="22" fill="url(#skS)"/>`;const cx=180,cy=63;
+    if(k==0)g+=`<ellipse cx="${cx}" cy="${cy}" rx="78" ry="44" fill="url(#skE)"/><ellipse cx="${cx-14}" cy="${cy-12}" rx="22" ry="7" fill="#fff" opacity=".25"/>`;
+    if(k==1)g+=`<path d="${blob(cx,cy,40,.1,1)}" fill="#e07a78"/><path d="${blob(cx,cy,33,.12,2)}" fill="url(#skB)"/>${dots(7,cx-6,cy-6,28,14,'#fff',1.6,1).replace(/fill="#fff"/g,'fill="#fff" opacity=".55"')}<path d="${blob(cx+52,cy+22,9,.05,0)}" fill="#fbe7dc" opacity=".75" stroke="#e8b9a4"/>`;
+    if(k==2)g+=`<path d="${blob(cx,cy,46,.14,1)}" fill="#a8484c"/><path d="${blob(cx,cy,38,.15,3)}" fill="#b52a3a"/>${dots(30,cx,cy,40,22,'#c83c4b',2.2,.5)}${dots(14,cx+4,cy+2,22,11,'#f2cf5b',3,2)}<path d="${blob(cx-26,cy-8,9,.2,4)}" fill="#e9dbb0" opacity=".9"/>`;
+    if(k==3)g+=`<path d="${blob(cx,cy,50,.16,1)}" fill="#7b2f33"/><path d="${blob(cx,cy,42,.16,3)}" fill="url(#skD)"/>${dots(30,cx,cy,44,24,'#9e2433',2.2,.5)}<path d="${blob(cx+2,cy+2,15,.18,5)}" fill="#efe6d2" stroke="#d6c8a6" stroke-width="2"/><path d="M${cx-30} ${cy-14}q22 6 44 -2" stroke="#f4eee0" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    const L=[['表皮',150,160,'#f3cdb2'],['真皮',160,186,'#f0b5a3'],['皮下脂肪',186,224,'#f7e08a'],['肌肉',224,264,'#d97b7b'],['骨',264,288,'#efe6d2']];
+    g+=L.map(([n,a,b,f])=>`<rect x="20" y="${a}" width="320" height="${b-a}" fill="${f}"/><text x="334" y="${(a+b)/2+5}" text-anchor="end" class="ly">${n}</text>`).join('');
+    g+=dots(18,90,205,60,12,'#f2cf5b',4,1)+dots(8,248,205,26,10,'#f2cf5b',4,3);
+    const D=[0,180,222,270][k];
+    if(k==0)g+=`<rect x="110" y="150" width="140" height="36" fill="#c9455a" opacity=".45"/>`;
+    else{const w=60+k*6,bw=w-18-k*6;g+=`<path d="M${180-w} 150 C${180-w+10} 156 ${180-bw-6} ${D-14} ${180-bw} ${D} Q180 ${D+6} ${180+bw} ${D} C${180+bw+8} ${D-16} ${180+w-12} 158 ${180+w} 150Z" fill="${['','#ee7c84','#b52a3a','#7d1f2b'][k]}"/>`;
+      if(k==2)g+=dots(8,180,D-6,bw-6,4,'#f2cf5b',3,2);
+      if(k==3)g+=`<ellipse cx="180" cy="${D-2}" rx="${bw-10}" ry="6" fill="#efe6d2"/>`;}
+    sv.innerHTML=g;sv.classList.remove('pop');void sv.offsetWidth;sv.classList.add('pop');el.querySelector('.cap').innerHTML=`<b>第 ${k+1} 級</b>：${S2[k]}`;
+  }
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;k=+b.dataset.sk;el.querySelectorAll('[data-sk]').forEach(x=>x.classList.toggle('on',x===b));draw()});draw();
+},
+ecg(el){
+  el.insertAdjacentHTML('beforeend',`<div class="gv"><span class="big"></span><span class="gz"></span></div><svg class="vs" viewBox="0 0 360 170"></svg><div class="rng"><span>血鉀</span><input type="range" min="2" max="7.5" step="0.1" value="4.2" aria-label="血鉀"><b>mEq/L</b></div>`);
+  const sv=el.querySelector('svg'),r=el.querySelector('input'),G=(x,m,s)=>Math.exp(-((x-m)**2)/(2*s*s));let K=4.2,d='';
+  const f=x=>{const w=K>6.5?1+(K-6.5)*.9:1,th=K>5?22+(K-5)*16:K<3.5?Math.max(4,22*(K-2)/2.2):22,tw=K>5.5?Math.max(4.5,8-(K-5.5)*1.6):8,uh=K<3.5?(3.5-K)*14:0;return 10*G(x,20,5)-6*G(x,37,1.6)+55*G(x,42,2*w)-14*G(x,47+w,2*w)+th*G(x,72,tw)+uh*G(x,93,4)};
+  const yy=x=>110-f(((x-10)%115+115)%115);
+  const up=()=>{K=+r.value;d='';for(let x=10;x<=350;x++)d+=(x>10?'L':'M')+x+' '+yy(x).toFixed(1);el.querySelector('.big').textContent='K⁺ '+K.toFixed(1);const z=K<3.5?['低血鉀：T 波平、出現 U 波','y']:K>5?[K>6.5?'高血鉀：T 波高尖、QRS 變寬':'高血鉀：T 波高尖','r']:['正常 3.5–5.0','g'];const g=el.querySelector('.gz');g.textContent=z[0];g.style.background=ZC[z[1]]};
+  r.addEventListener('input',up);up();
+  live(el,n=>{const x=10+((n/6)%340);let g='';for(let i=0;i<8;i++)g+=NS('line',{x1:10,x2:350,y1:20+i*20,y2:20+i*20,class:'grid'});sv.innerHTML=g+NS('path',{d,class:'cc'})+NS('circle',{cx:x,cy:yy(x),r:6,class:'dot'})});
+},
+ws(el){
+  const M=[['正常','水柱<b>隨呼吸上下波動</b>'],['漏氣','<b>持續冒泡</b> → 檢查漏氣'],['不波動','肺已擴張，或<b>管路阻塞</b>']];
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${M.map((m,i)=>`<button class="vbtn${i?'':' on'}" data-wm="${i}">${m[0]}</button>`).join('')}</div><svg class="vs" viewBox="0 0 360 220"></svg><p class="cap"></p>`);
+  const sv=el.querySelector('svg');let k=0;
+  live(el,n=>{const t=n/1000,h=k==0?14+12*Math.sin(t*2.1):k==1?3:14;let g=`<rect x="110" y="60" width="140" height="145" rx="22" fill="none" stroke="var(--soft)" stroke-width="3"/><rect x="113" y="140" width="134" height="62" rx="18" fill="#a8e0c8" opacity=".8"/>`;
+    g+=NS('line',{x1:180,x2:180,y1:8,y2:178,stroke:'var(--soft)','stroke-width':10,'stroke-linecap':'round'})+`<rect x="177" y="${140-h}" width="6" height="${38+h}" fill="#5fae8d"/>`;
+    if(k==1)for(let i=0;i<6;i++){const y=176-((t*45+i*9)%40);g+=NS('circle',{cx:180+6*Math.sin(t*5+i),cy:y,r:3+i%2*2,fill:'#fff',stroke:'#5fae8d'})}
+    g+=txt(192,22,'← 接胸管','class="lb"')+txt(262,170,'水封瓶')+txt(262,190,'放在低於胸部');sv.innerHTML=g});
+  const cap=()=>el.querySelector('.cap').innerHTML=M[k][1];cap();
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(!b)return;k=+b.dataset.wm;el.querySelectorAll('[data-wm]').forEach(x=>x.classList.toggle('on',x===b));cap()});
+},
+edc(el){
+  el.insertAdjacentHTML('beforeend',`<label class="dl">最後一次月經第一天<input type="date" value="2026-03-10"></label><div class="fm"><span>月 +9</span><span>日 +7</span></div><div class="gv"><span class="big"></span></div><p class="cap"></p>`);
+  const i=el.querySelector('input');const up=()=>{if(!i.value)return;const[y,m,d]=i.value.split('-').map(Number),l=new Date(y,m-1,d),e=new Date(y,m-1+9,d+7),nw=new Date(),td=new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()),days=Math.round((td-l)/864e5);
+    el.querySelector('.big').textContent='預產期 '+e.getFullYear()+'/'+(e.getMonth()+1)+'/'+e.getDate();el.querySelector('.cap').textContent=days>=0&&days<=300?`今天是第 ${Math.floor(days/7)} 週又 ${days%7} 天`:'';el.querySelectorAll('.fm span').forEach(s=>{s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')})};
+  i.addEventListener('change',up);i.addEventListener('input',up);up();
+},
+ut(el){
+  el.insertAdjacentHTML('beforeend',`<svg class="vs" viewBox="0 0 360 230"></svg><div class="rng"><button class="vbtn" data-up="1">▶ 播放</button><input type="range" min="0" max="14" value="0" aria-label="產後天數"><b></b></div><p class="cap"></p>`);
+  const sv=el.querySelector('svg'),r=el.querySelector('input');let raf=0;
+  const draw=()=>{const d=+r.value,y=d<10?80+d*11:180,w=44-d*1.6,lc=d<=3?['#c0392b','紅色惡露']:d<=10?['#d99a86','漿液性惡露']:['#efe2c4','白色惡露'];
+    let g=`<path d="M70 20Q60 120 90 215H270Q300 120 290 20" fill="none" stroke="var(--line)" stroke-width="4"/>`;
+    g+=`<path d="M${180-w} ${y+34}Q${180-w} ${y} 180 ${y}Q${180+w} ${y} ${180+w} ${y+34}L${180+w*.45} 212Q180 220 ${180-w*.45} 212Z" fill="#ffb3c2" opacity="${d<10?.95:.45}"/>`;
+    g+=NS('circle',{cx:180,cy:80,r:5,fill:'none',stroke:'var(--soft)','stroke-width':2.5})+txt(100,84,'肚臍','text-anchor="end"')+NS('line',{x1:140,x2:220,y1:192,y2:192,stroke:'var(--soft)','stroke-width':4})+txt(100,196,'恥骨','text-anchor="end"');
+    if(d<10)g+=NS('line',{x1:120,x2:240,y1:y,y2:y,class:'mk'})+txt(246,y+5,d?`臍下 ${d} 指`:'約平臍','class="lb"');
+    g+=`<path d="M318 150q-14 22 0 30q14-8 0-30z" fill="${lc[0]}" stroke="#c9a" stroke-width="1"/>`+txt(318,200,lc[1],'text-anchor="middle"');
+    sv.innerHTML=g;el.querySelector('.rng b').textContent='第 '+d+' 天';el.querySelector('.cap').innerHTML=d>=10?'<b>約 10 天降入骨盆腔</b>，摸不到子宮底':`每天下降約 <b>1 指幅</b>`};
+  let ms=0;const pl=mkPlay(el,el.querySelector('[data-up]'),14*700,m=>{ms=m;r.value=Math.min(14,Math.floor(m/700));draw()},()=>ms);
+  r.addEventListener('input',()=>{pl.stop();ms=+r.value*700;draw();pl.lab()});
+  draw();
+},
+tt(el){
+  el.insertAdjacentHTML('beforeend',`<div class="t2"><span></span><b>有病</b><b>沒病</b><b>陽性</b><input type="number" min="0" value="80" data-q="a" aria-label="真陽性"><input type="number" min="0" value="30" data-q="b" aria-label="偽陽性"><b>陰性</b><input type="number" min="0" value="20" data-q="c" aria-label="偽陰性"><input type="number" min="0" value="170" data-q="d" aria-label="真陰性"></div><div class="bs2"></div>`);
+  const q=k=>Math.max(0,+el.querySelector(`[data-q=${k}]`).value||0),P=(x,y)=>y?x/y*100:0;
+  const up=()=>{const a=q('a'),b=q('b'),c=q('c'),d=q('d'),R=[['敏感度',P(a,a+c),'a ÷ (a+c)'],['特異度',P(d,b+d),'d ÷ (b+d)'],['陽性預測值',P(a,a+b),'a ÷ (a+b)'],['陰性預測值',P(d,c+d),'d ÷ (c+d)']];
+    el.querySelector('.bs2').innerHTML=R.map(([l,v,f])=>`<div class="br"><span>${l}<small>${f}</small></span><div class="bt"><i class="nb" style="width:${v}%"></i></div><b>${v.toFixed(0)}%</b></div>`).join('')};
+  el.addEventListener('input',up);up();
+}});
+const SYS={n:['神經','#c9b8f0'],c:['心血管','#ffb3c2'],r:['呼吸','#b8dcf5'],e:['內分泌','#ffd8a8'],g:['腸胃肝膽','#d6eeb8'],k:['腎泌尿','#a8e0c8'],h:['血液免疫・全身','#ffc4c4'],m:['骨骼肌肉・外傷','#f0d9b5']};
+const SY=[
+['Cushing triad（顱內壓↑）','n',['head'],['收縮壓↑、脈搏壓變寬','心跳變慢','呼吸不規則'],'最早徵象是<b>意識改變</b>；床頭抬高 30°'],
+['Guillain-Barré 症候群','n',['legs','arms','chest'],['由下往上對稱性無力','深部肌腱反射消失','可能呼吸衰竭'],'密切監測<b>肺活量</b>與呼吸'],
+['重症肌無力','n',['eyes','face'],['眼瞼下垂、複視','活動後、午後加重','吞嚥困難'],'藥物：<b>抗膽鹼酯酶</b>（pyridostigmine）'],
+['巴金森氏症','n',['arms','legs'],['靜止型震顫（搓藥丸）','齒輪樣僵直','動作遲緩、小碎步'],'藥物 <b>Levodopa</b>；預防跌倒'],
+['自主神經反射異常','n',['head','pelvis'],['T6 以上脊髓損傷','嚴重高血壓、心跳慢','損傷平面以上潮紅、冒汗'],'立即<b>坐起</b>，找原因（最常見<b>膀胱脹</b>）'],
+['腦膜刺激徵象','n',['neck','legs'],['頸部僵硬','Kernig 徵象','Brudzinski 徵象'],'見於<b>腦膜炎</b>'],
+['心包填塞（Beck triad）','c',['heart','neck'],['低血壓','頸靜脈怒張','心音遙遠','奇脈'],'緊急<b>心包膜穿刺</b>'],
+['左心衰竭','c',['chest'],['呼吸困難、端坐呼吸','肺部囉音','粉紅色泡沫痰'],'<b>左</b>心衰 → <b>肺</b>鬱血'],
+['右心衰竭','c',['neck','abdomen','legs'],['頸靜脈怒張','肝腫大、腹水','下肢凹陷性水腫'],'<b>右</b>心衰 → <b>全身</b>鬱血'],
+['急性心肌梗塞','c',['heart','arms','face'],['胸痛 >20 分鐘，休息不緩解','痛放射到左肩、下顎','冒冷汗、噁心'],'<b>Troponin</b> 上升；MONA'],
+['主動脈剝離','c',['chest','abdomen'],['撕裂樣胸背痛','兩臂血壓差異大','脈搏可能消失'],'嚴格<b>控制血壓</b>，準備手術'],
+['深部靜脈栓塞','c',['legs'],['單側小腿腫、痛、熱','Homans 徵象（參考）','可能併發肺栓塞'],'<b>不可按摩</b>患肢；抗凝治療'],
+['雷諾氏現象','c',['arms'],['手指 白 → 紫 → 紅','遇冷或壓力誘發'],'<b>保暖</b>、戒菸'],
+['張力性氣胸','r',['chest','neck'],['氣管偏向健側','患側呼吸音消失','低血壓、頸靜脈怒張'],'立即<b>針刺減壓</b>'],
+['ARDS','r',['chest'],['嚴重呼吸窘迫','給氧仍然低血氧','雙側肺浸潤'],'常需<b>呼吸器＋PEEP</b>'],
+['肺栓塞','r',['chest','legs'],['突發呼吸困難','胸痛、心跳快','常來自下肢 DVT'],'<b>半坐臥</b>、給氧、抗凝'],
+['COPD','r',['chest'],['桶狀胸','噘嘴式呼吸','慢性咳嗽、痰多'],'低流量給氧 <b>1–2 L/min</b>'],
+['庫欣氏症候群','e',['face','chest','abdomen'],['月亮臉、水牛肩','向心性肥胖、腹部紫紋','高血糖、高血壓'],'<b>皮質醇過多</b>；易感染、骨質疏鬆'],
+['愛迪生氏症','e',['skin','abdomen'],['皮膚古銅色沉著','低血壓、低血糖','低血鈉、高血鉀'],'<b>皮質醇不足</b>；需補充類固醇'],
+['甲狀腺功能亢進','e',['eyes','neck','heart'],['突眼、甲狀腺腫','怕熱、體重減輕','心悸、手抖'],'警覺<b>甲狀腺風暴</b>：高燒、心跳極快'],
+['甲狀腺功能低下','e',['skin','neck'],['怕冷、體重增加','便秘、反應變慢','黏液水腫'],'嚴重時<b>黏液水腫昏迷</b>'],
+['SIADH','e',['head'],['低血鈉','尿少、尿濃','體重增加但無水腫'],'<b>限制水分</b>'],
+['尿崩症','e',['head','pelvis'],['大量稀釋尿','尿比重低','口渴、高血鈉'],'給 <b>desmopressin</b>；記輸出入量'],
+['嗜鉻細胞瘤','e',['abdomen','heart'],['陣發性高血壓','頭痛、心悸、冒汗'],'避免<b>觸壓腹部</b>'],
+['糖尿病酮酸中毒 DKA','e',['chest','abdomen'],['Kussmaul 呼吸','呼氣水果味','高血糖、酮酸中毒'],'輸液＋<b>IV 胰島素</b>，注意血鉀'],
+['低血鈣（手足抽搐）','e',['face','arms'],['Chvostek 徵象','Trousseau 徵象','口周、手指發麻'],'備 <b>calcium gluconate</b>'],
+['肝硬化／門脈高壓','g',['abdomen','RUQ','chest'],['腹水、海蛇頭','食道靜脈曲張出血','蜘蛛痣、黃疸'],'監測<b>腹圍、體重</b>'],
+['肝性腦病變','g',['head','arms'],['撲翼性震顫','意識混亂','血氨上升'],'給 <b>lactulose</b> 降血氨'],
+['急性闌尾炎','g',['RLQ'],['McBurney 點壓痛','反彈痛','臍周痛轉移到右下腹'],'<b>禁止熱敷、灌腸</b>'],
+['急性膽囊炎','g',['RUQ'],['Murphy 徵象','右上腹痛放射右肩','吃油膩食物後發作'],'<b>低脂</b>飲食'],
+['急性胰臟炎','g',['abdomen','flank'],['上腹痛放射到背','Cullen 徵象（臍周瘀青）','Grey Turner 徵象（腰側瘀青）'],'<b>禁食</b>；身體前傾可減痛'],
+['腹膜炎','g',['abdomen'],['板狀腹','反彈痛','發燒、腸蠕動減少'],'禁食、<b>半坐臥</b>'],
+['傾倒症候群','g',['abdomen'],['胃切除術後','餐後頭暈、心悸、冒汗','腹瀉'],'少量多餐、<b>餐中不喝水</b>、餐後平躺'],
+['腎病症候群','k',['flank','face','legs'],['大量蛋白尿','低白蛋白血症','全身水腫（眼瞼明顯）','高血脂'],'記錄<b>體重、輸出入量</b>'],
+['急性腎絲球腎炎','k',['flank','face'],['可樂色血尿','高血壓','水腫、少尿'],'常見於<b>鏈球菌感染後</b>'],
+['腎結石','k',['flank','pelvis'],['腎絞痛放射到鼠蹊','血尿'],'<b>多喝水</b>、過濾尿液'],
+['DIC','h',['skin'],['同時出血與血栓','PT／aPTT 延長','血小板↓、D-dimer↑'],'治療<b>原發病因</b>'],
+['腫瘤溶解症候群','h',['flank'],['高血鉀、高血磷','高尿酸','低血鈣'],'化療前<b>充足水分</b>＋allopurinol'],
+['上腔靜脈症候群','h',['face','neck','arms'],['臉、頸、上肢水腫','頸胸靜脈怒張','呼吸困難'],'抬高床頭；<b>避免上肢打針、量血壓</b>'],
+['SIRS／敗血症','h',['skin'],['體溫 >38 或 <36°C','心跳 >90 次/分','呼吸 >20 次/分','WBC >12,000 或 <4,000'],'及早<b>抗生素＋輸液</b>'],
+['紅斑性狼瘡 SLE','h',['face','skin','flank'],['蝴蝶斑','光敏感','關節痛、腎炎'],'<b>避免日曬</b>'],
+['腔室症候群','m',['legs','arms'],['被動伸展劇痛（最早）','蒼白、無脈','感覺異常、麻痺'],'患肢<b>維持心臟高度、勿抬高</b>，鬆開石膏、通知醫師'],
+['脂肪栓塞','m',['legs','chest','head'],['長骨骨折後 24–72 小時','呼吸困難、意識改變','胸前點狀出血'],'骨折<b>早期固定</b>'],
+['惡性高熱','m',['skin'],['麻醉中體溫急升','肌肉僵硬','EtCO₂ 上升'],'解藥 <b>dantrolene</b>']];
+const RG={head:[[100,34,22]],eyes:[[100,38,12]],face:[[100,46,14]],neck:[[100,74,9]],chest:[[100,112,24]],heart:[[110,116,12]],abdomen:[[100,170,22]],RUQ:[[84,152,11]],RLQ:[[84,190,11]],flank:[[70,172,9],[130,172,9]],pelvis:[[100,208,13]],arms:[[44,150,12],[156,150,12]],legs:[[82,290,14],[118,290,14]]};
+const CO={head:'head',eyes:'head',face:'head',neck:'neck',chest:'chest',heart:'chest',abdomen:'abdomen',RUQ:'abdomen',RLQ:'abdomen',flank:'abdomen',pelvis:'abdomen',arms:'limbs',legs:'limbs',skin:'skin'};
+const RN={head:'頭臉',neck:'頸',chest:'胸',abdomen:'腹・腰',limbs:'四肢',skin:'全身'};
+const HP='M22 37C8 27 5 18 10 12c4-5 10-3 12 2 2-5 8-7 12-2 5 6 2 15-12 25z',LG='M20 10v14c-2 8-6 12-11 11-4-1-4-8-2-14 2-7 7-11 13-11z',RG2='M24 10v14c2 8 6 12 11 11 4-1 4-8 2-14-2-7-7-11-13-11z',DR='M22 6c-8 11-12 17-12 23a12 12 0 0 0 24 0c0-6-4-12-12-23z',SD='M22 6c-4 6-6 9-6 12a6 6 0 0 0 12 0c0-3-2-6-6-12z';
+const IC={
+up:`<g class="a-up"><path d="M22 36V10M12 20l10-10 10 10" fill="none" stroke="#e8587e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+down:`<g class="a-dn"><path d="M22 8v26M12 24l10 10 10-10" fill="none" stroke="#5b9bd5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+heartSlow:`<path class="a-beat" style="animation-duration:1.9s" d="${HP}" fill="#e8587e"/>`,
+heartFast:`<path class="a-beat" style="animation-duration:.4s" d="${HP}" fill="#e8587e"/>`,
+muffle:`<circle class="a-ring" cx="22" cy="23" r="17" fill="#bfe0f5" stroke="#6aa9d8" stroke-width="3"/><svg x="11" y="11" width="22" height="22" viewBox="0 0 44 44"><path class="a-beat" d="${HP}" fill="#e8587e"/></svg>`,
+breath:`<g class="a-br"><path d="${LG}" fill="#ffb3c2"/><path d="${RG2}" fill="#ffb3c2"/></g><path d="M22 3v14" stroke="#c98a8a" stroke-width="3"/>`,
+breathIrr:`<polyline class="a-dash" pathLength="100" points="2,22 8,14 12,30 16,20 20,22 26,8 30,34 34,22 42,22" fill="none" stroke="#9b7fd1" stroke-width="3.5" stroke-linejoin="round"/>`,
+lung:`<path d="${LG}" fill="#ffb3c2"/><g class="a-shrink"><path d="${RG2}" fill="#ffb3c2"/></g><path d="M22 3v14" stroke="#c98a8a" stroke-width="3"/>`,
+brain:`<path d="M12 27c-5 0-6-8-1-9 0-6 7-8 10-5 3-4 10-2 10 3 5 0 6 8 1 10 0 5-7 6-9 3-3 3-10 2-11-2z" fill="#c9b8f0"/><g class="a-spin"><circle cx="22" cy="5" r="2.6" fill="#f2c14e"/><circle cx="37" cy="31" r="2.6" fill="#f2c14e"/><circle cx="7" cy="31" r="2.6" fill="#f2c14e"/></g>`,
+eye:`<ellipse cx="22" cy="25" rx="16" ry="10" fill="#fff" stroke="#8a6f78" stroke-width="2"/><circle cx="22" cy="25" r="6" fill="#6a4a3a"/><rect class="a-lid" x="4" y="3" width="36" height="15" rx="6" fill="#ffd0b8"/>`,
+eyeb:`<g class="a-beat" style="animation-duration:1.5s"><ellipse cx="22" cy="22" rx="17" ry="13" fill="#fff" stroke="#8a6f78" stroke-width="2"/><circle cx="22" cy="22" r="8" fill="#6a4a3a"/><circle cx="25" cy="19" r="2.5" fill="#fff"/></g>`,
+tremor:`<g class="a-shk"><rect x="13" y="18" width="18" height="21" rx="6" fill="#ffd9c7" stroke="#e3a98c" stroke-width="2"/><path d="M15 18V9M20 18V6M25 18V7M30 19V11" stroke="#e3a98c" stroke-width="4" stroke-linecap="round"/></g>`,
+stiff:`<g class="a-gear"><circle cx="22" cy="22" r="12" fill="none" stroke="#8a6f78" stroke-width="7" stroke-dasharray="5 4"/><circle cx="22" cy="22" r="5" fill="#8a6f78"/></g>`,
+weak:`<rect x="11" y="5" width="22" height="35" rx="7" fill="#ece6f7"/><rect class="a-fill" x="11" y="5" width="22" height="35" rx="7" fill="#c9b8f0"/><path d="M22 34V13M15 20l7-7 7 7" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
+reflex:`<path d="M12 6v18l10 15" stroke="#e3a98c" stroke-width="6" fill="none" stroke-linecap="round"/><g class="a-ham"><path d="M38 6L27 20" stroke="#8a6f78" stroke-width="3"/><circle cx="26" cy="21" r="4" fill="#8a6f78"/></g><path class="a-flash" d="M30 30l8 8M38 30l-8 8" stroke="#e8587e" stroke-width="3.5" stroke-linecap="round"/>`,
+vein:`<rect x="12" y="3" width="20" height="38" rx="8" fill="#ffd9c7"/><path class="a-vein" d="M22 4c-4 6 4 10 0 16s4 10 0 20" fill="none" stroke="#5b7fd5" stroke-width="3" stroke-linecap="round"/>`,
+fluid:`<rect x="9" y="5" width="26" height="35" rx="8" fill="none" stroke="#8ab8d8" stroke-width="3"/><rect class="a-fill" x="12" y="8" width="20" height="29" rx="5" fill="#9fd0ef"/>`,
+pain:`<path class="a-flash" d="M25 3L11 25h10l-3 16 15-23H22z" fill="#f2c14e" stroke="#d99a1e" stroke-width="1.5"/>`,
+radiate:`<path d="M19 6L8 24h8l-2 13 11-18h-8z" fill="#f2c14e" stroke="#d99a1e" stroke-width="1"/><g class="a-out"><path d="M29 22h11M35 16l6 6-6 6" stroke="#e8587e" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`,
+hot:`<rect x="18" y="3" width="8" height="30" rx="4" fill="#fff" stroke="#c9a" stroke-width="2"/><circle cx="22" cy="35" r="7" fill="#e8587e"/><rect class="a-fill" x="20" y="9" width="4" height="24" fill="#e8587e"/>`,
+cold:`<rect x="14" y="3" width="8" height="30" rx="4" fill="#fff" stroke="#c9a" stroke-width="2"/><circle cx="18" cy="35" r="7" fill="#5b9bd5"/><rect x="16" y="25" width="4" height="8" fill="#5b9bd5"/><path class="a-spinv" style="transform-origin:35px 11px" d="M35 4v14M28 11h14M30 6l10 10M40 6L30 16" stroke="#5b9bd5" stroke-width="2.2" stroke-linecap="round"/>`,
+weight:`<rect x="5" y="27" width="34" height="12" rx="4" fill="#d6eeb8"/><path d="M8 27a14 14 0 0 1 28 0z" fill="#fff" stroke="#8a6f78" stroke-width="2"/><path class="a-needle" d="M22 27V14" stroke="#e8587e" stroke-width="3" stroke-linecap="round"/>`,
+ucolor:`<path class="a-beat" style="animation-duration:1.5s" d="${DR}" fill="#7a2e22"/><ellipse cx="18" cy="27" rx="3" ry="5" fill="#fff" opacity=".35"/>`,
+uless:`<path class="a-fall" style="animation-duration:2.6s" d="${SD}" fill="#f2c14e"/><rect x="10" y="38" width="24" height="4" rx="2" fill="#c9a"/>`,
+umore:`<g transform="translate(-9 0)"><path class="a-fall" style="animation-duration:.9s" d="${SD}" fill="#f5e6a0"/></g><path class="a-fall" style="animation-duration:.9s;animation-delay:.3s" d="${SD}" fill="#f5e6a0"/><g transform="translate(9 0)"><path class="a-fall" style="animation-duration:.9s;animation-delay:.6s" d="${SD}" fill="#f5e6a0"/></g><rect x="6" y="38" width="32" height="4" rx="2" fill="#c9a"/>`,
+skin:`<circle cx="22" cy="22" r="18" fill="#ffd9c7"/><circle class="a-pop" cx="15" cy="16" r="4.5" fill="#c04a6a"/><circle class="a-pop" style="animation-delay:.5s" cx="29" cy="19" r="3.5" fill="#9b5fb0"/><circle class="a-pop" style="animation-delay:1s" cx="20" cy="29" r="5" fill="#c04a6a"/>`,
+sweat:`<circle cx="19" cy="22" r="15" fill="#ffd9c7"/><path d="M12 20h3M23 20h3M15 28q4 3 8 0" stroke="#8a6f78" stroke-width="2" fill="none" stroke-linecap="round"/><path class="a-fall" d="M36 6c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z" fill="#8fd0f0"/><path class="a-fall" style="animation-delay:.7s" d="M33 20c-2 3-3 4-3 6a3 3 0 0 0 6 0c0-2-1-3-3-6z" fill="#8fd0f0"/>`,
+fingers:`<rect class="a-col" x="6" y="12" width="9" height="28" rx="4.5" stroke="#c9a" stroke-width="1.5"/><rect class="a-col" style="animation-delay:.2s" x="17.5" y="4" width="9" height="36" rx="4.5" stroke="#c9a" stroke-width="1.5"/><rect class="a-col" style="animation-delay:.4s" x="29" y="8" width="9" height="32" rx="4.5" stroke="#c9a" stroke-width="1.5"/>`,
+bleed:`<path class="a-fall" style="animation-duration:1.6s" d="M22 4c-6 8-9 12-9 16a9 9 0 0 0 18 0c0-4-3-8-9-16z" fill="#d6324e"/><ellipse class="a-ring" cx="22" cy="39" rx="13" ry="3.5" fill="#d6324e" opacity=".45"/>`,
+tingle:`<path class="a-pop" d="M12 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c14e"/><path class="a-pop" style="animation-delay:.5s" d="M31 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c14e"/><path class="a-pop" style="animation-delay:1s" d="M17 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#f2c14e"/>`,
+sign:`<g class="a-mag"><circle cx="18" cy="18" r="10" fill="#fff" stroke="#8a6f78" stroke-width="3.5"/><path d="M25 25l10 10" stroke="#8a6f78" stroke-width="5" stroke-linecap="round"/></g>`,
+gut:`<path class="a-wob" d="M14 6c0 8 4 8 4 14 0 8-6 8-6 14 0 4 6 6 14 4 10-2 14-10 12-18-2-7-8-8-12-6-3 2-4-2-4-8z" fill="#ffb3a0" stroke="#e38a74" stroke-width="1.5"/>`,
+flat:`<polyline class="a-dash" pathLength="100" points="2,24 10,24 13,10 16,36 19,24 42,24" fill="none" stroke="#5fae8d" stroke-width="3.5" stroke-linejoin="round"/>`,
+spine:`${[4,14,24,34].map((y,i)=>`<rect ${i==1?'class="a-flash" ':''}x="14" y="${y}" width="16" height="8" rx="3" fill="${i==1?'#e8587e':'#efe6d2'}" stroke="#c9b89a"/>`).join('')}`,
+bone:`<path d="M9 14a4 4 0 1 1 6-5l15 15a4 4 0 1 1 5 6 4 4 0 1 1-6 5L14 20a4 4 0 1 1-5-6z" fill="#f4eee0" stroke="#c9b89a" stroke-width="2"/><path class="a-flash" d="M19 17l4 3-3 2 4 4" stroke="#e8587e" stroke-width="2.5" fill="none"/>`,
+cut:`<g class="a-out"><path d="M5 35L28 12l6 6-23 23z" fill="#d3dde6" stroke="#9aa9b6"/><path d="M28 12l7-7 6 6-7 7z" fill="#8a6f78"/></g>`,
+clock:`<circle cx="22" cy="22" r="17" fill="#fff" stroke="#8a6f78" stroke-width="3"/><path class="a-spin" d="M22 22V9" stroke="#e8587e" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="22" r="2.5" fill="#8a6f78"/>`,
+bp:`<circle cx="22" cy="22" r="17" fill="#fff" stroke="#8a6f78" stroke-width="3"/><path class="a-needle2" d="M22 22l9-9" stroke="#e8587e" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="22" r="2.5" fill="#8a6f78"/>`,
+mix:`<g class="a-up"><path d="M14 34V10M6 18l8-8 8 8" fill="none" stroke="#e8587e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g><g class="a-dn"><path d="M30 10v24M22 26l8 8 8-8" fill="none" stroke="#5b9bd5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+dot:`<circle class="a-beat" cx="22" cy="22" r="9" fill="#e8587e"/>`};
+const IR=[[/脊髓/,'spine'],[/骨折/,'bone'],[/發燒|體溫|怕熱|高燒/,'hot'],[/怕冷|遇冷/,'cold'],[/麻醉|術後/,'cut'],[/放射/,'radiate'],[/痛/,'pain'],[/震顫|手抖|顫抖/,'tremor'],[/突眼/,'eyeb'],[/體重/,'weight'],[/血尿|蛋白尿|可樂/,'ucolor'],[/尿少|少尿/,'uless'],[/稀釋尿|尿比重|多尿/,'umore'],[/水腫|腹水|囉音|泡沫|腫大|甲狀腺腫|浸潤/,'fluid'],[/眼瞼|複視/,'eye'],[/僵直|僵硬|板狀/,'stiff'],[/往上|無力|遲緩|碎步/,'weak'],[/反射消失/,'reflex'],[/怒張|海蛇頭|曲張/,'vein'],[/呼吸音消失|偏向/,'lung'],[/呼吸不規則/,'breathIrr'],[/呼吸|Kussmaul|噘嘴|桶狀胸|咳嗽|窘迫|低血氧/,'breath'],[/心音遙遠|奇脈/,'muffle'],[/心跳變慢|心跳慢/,'heartSlow'],[/心悸|心跳快|心跳 >|心跳極快/,'heartFast'],[/脈搏.*消失|無脈/,'flat'],[/白 → 紫/,'fingers'],[/瘀青|點狀出血|蜘蛛痣|蝴蝶斑|紫紋|黃疸|色素|古銅|潮紅|光敏感|月亮臉|水牛肩|肥胖/,'skin'],[/冒汗|冷汗/,'sweat'],[/出血|血栓|栓塞|DVT|PT|D-dimer|血小板/,'bleed'],[/意識|混亂|反應/,'brain'],[/發麻|感覺異常|麻痺/,'tingle'],[/徵象/,'sign'],[/噁心|嘔吐|腹瀉|餐後|油膩|吞嚥|水果味|腸蠕動|食物|便秘/,'gut'],[/兩臂血壓/,'bp'],[/午後|小時|分鐘/,'clock'],[/低.*高|高.*低|>.*</,'mix'],[/↑|上升|高|>/,'up'],[/↓|低|<|下降/,'down']];
+const icon=t=>`<svg class="ic" viewBox="0 0 44 44" aria-hidden="true">${IC[(IR.find(([r])=>r.test(t))||[0,'dot'])[1]]}</svg>`;
+
+function synMap(el){
+  const body=`<g class="bdy"><circle cx="100" cy="40" r="26"/><rect x="92" y="62" width="16" height="16"/><path d="M64 82Q100 74 136 82L140 200Q100 222 60 200Z"/><path d="M64 86L50 92 30 200 42 204 62 122Z"/><path d="M136 86L150 92 170 200 158 204 138 122Z"/><path d="M66 205L96 214 94 340 74 340Z"/><path d="M134 205L104 214 106 340 126 340Z"/></g><g class="hls"></g>`+
+    [['head',100,40,30],['neck',100,72,12],['chest',100,115,30],['abdomen',100,180,32],['limbs',40,150,18],['limbs',160,150,18],['limbs',85,285,20],['limbs',115,285,20]].map(([r,x,y,rr])=>`<circle class="hit" data-rg="${r}" cx="${x}" cy="${y}" r="${rr}"/>`).join('');
+  el.innerHTML=`<div class="btns"><button class="vbtn on" data-sm="m">人體地圖</button><button class="vbtn" data-sm="q">猜猜看</button></div>
+  <div class="smm"><div class="sgrid"><svg viewBox="0 0 200 350" class="bsv">${body}</svg><div class="sdet"><p class="vt">點身體部位，或點下方的症候群</p></div></div>
+  <div class="schips sysc"><button class="sc on" data-sc="">全部</button>${Object.entries(SYS).map(([k,[n,c]])=>`<button class="sc" data-sc="${k}" style="--sc:${c}">${n}</button>`).join('')}<button class="sc rgc" data-sc="" hidden></button></div>
+  <div class="schips lst"></div></div>
+  <div class="smq" hidden><div class="mprog"><i></i></div><div class="qsx"></div><button class="vbtn qh">再給一個提示</button><div class="mcats qop"></div><button class="vbtn nx qn" hidden>下一題 →</button></div>`;
+  let fs='',fr='',sel=-1;const q=s=>el.querySelector(s);
+  const hl=rs=>{q('.bdy').classList.toggle('glow',rs.includes('skin'));q('.hls').innerHTML=rs.flatMap(r=>(RG[r]||[]).map(([x,y,rr])=>`<circle cx="${x}" cy="${y}" r="${rr}" class="hlc"/>`)).join('')};
+  function list(){const L=SY.map((s,i)=>[s,i]).filter(([s])=>(!fs||s[1]===fs)&&(!fr||s[2].some(r=>CO[r]===fr)));
+    q('.lst').innerHTML=L.map(([s,i])=>`<button class="sy${i===sel?' on':''}" data-sy="${i}" style="--sc:${SYS[s[1]][1]}">${s[0]}</button>`).join('')||'<p class="vt">這個組合沒有症候群</p>';
+    const rb=q('.rgc');rb.hidden=!fr;rb.textContent=fr?'部位：'+RN[fr]+' ✕':''}
+  function det(i){sel=i;const s=SY[i];hl(s[2]);q('.sdet').innerHTML=`<span class="stag" style="background:${SYS[s[1]][1]}">${SYS[s[1]][0]}</span><h5>${s[0]}</h5><div class="sxs">${s[3].map((x,j)=>`<span style="animation-delay:${j*.25}s">${icon(x)}<em>${x}</em></span>`).join('')}</div><p class="skey">${s[4]}</p>`;list()}
+  // quiz
+  let it,ix,ok,shown,ans;const qb=q('.qop');
+  function qs(){if(ix>=it.length){q('.qsx').innerHTML=`<b>答對 ${ok} / ${it.length}</b>`;qb.innerHTML='<button class="vbtn" data-qa="1">再玩一次</button>';q('.qh').hidden=true;q('.qn').hidden=true;return}
+    const t=it[ix],o=[t,...SY.map((_,i)=>i).filter(i=>i!==t).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);shown=2;ans=false;q('.mprog i').style.width=ix/it.length*100+'%';
+    qb.innerHTML=o.map(i=>`<button class="mc" data-qo="${i}">${SY[i][0]}</button>`).join('');q('.qn').hidden=true;sx()}
+  function sx(){const s=SY[it[ix]][3];q('.qsx').innerHTML='<p class="vt">這是哪一個？</p><div class="sxs">'+s.slice(0,shown).map(x=>`<span>${icon(x)}<em>${x}</em></span>`).join('')+'</div>';q('.qh').hidden=shown>=s.length||ans}
+  function qstart(){it=SY.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);ix=0;ok=0;qs()}
+  el.addEventListener('click',e=>{const b=e.target.closest('button,.hit');if(!b)return;const d=b.dataset;
+    if(d.sm){el.querySelectorAll('[data-sm]').forEach(x=>x.classList.toggle('on',x===b));q('.smm').hidden=d.sm!=='m';q('.smq').hidden=d.sm!=='q';if(d.sm==='q'&&!it)qstart();return}
+    if(d.rg){fr=fr===d.rg?'':d.rg;sel=-1;hl(fr?Object.keys(CO).filter(k=>CO[k]===fr):[]);q('.sdet').innerHTML=`<p class="vt">${fr?RN[fr]+'相關的症候群在下方':'點身體部位，或點下方的症候群'}</p>`;return list()}
+    if('sc' in d){if(b.classList.contains('rgc')){fr='';hl([]);return list()}fs=d.sc;el.querySelectorAll('.sysc .sc:not(.rgc)').forEach(x=>x.classList.toggle('on',x===b));return list()}
+    if(d.sy)return det(+d.sy);
+    if(b.classList.contains('qh')){shown++;return sx()}
+    if(d.qa)return qstart();
+    if(b.classList.contains('qn')){ix++;return qs()}
+    if(d.qo&&!ans){ans=true;const r=+d.qo===it[ix];qb.querySelector(`[data-qo="${it[ix]}"]`).classList.add('right');if(r)ok++;else b.classList.add('wrong');shown=SY[it[ix]][3].length;sx();q('.qsx').insertAdjacentHTML('beforeend',`<p class="skey">${SY[it[ix]][4]}</p>`);q('.qn').hidden=false}});
+  list();
+}
+
+function initViz(el){if(el.dataset.i)return;el.dataset.i=1;try{const[t,c]=V[el.dataset.k][+el.dataset.n];VZ[t](el,c||{})}catch(e){el.remove()}}
+
+
+const AN={"exams":[{"y":"110","s":1,"n":{"基礎醫學":80,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"110","s":2,"n":{"基礎醫學":80,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"111","s":1,"n":{"基礎醫學":80,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"111","s":2,"n":{"基礎醫學":50,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"112","s":1,"n":{"基礎醫學":50,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"112","s":2,"n":{"基礎醫學":50,"基本護理學":80,"內外科":80,"產兒科":80,"精神與社區":80}},{"y":"112","s":3,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"113","s":1,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"113","s":2,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"113","s":3,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"114","s":1,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"114","s":2,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"114","s":3,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"115","s":1,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"115","s":2,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}},{"y":"115","s":3,"n":{"基礎醫學":50,"基本護理學":50,"內外科":50,"產兒科":50,"精神與社區":50}}],"years":["110","111","112","113","114","115"],"total":4810,"ai":1250,"subjects":[{"name":"基礎醫學","short":"基礎醫學","n":890,"ny":[160,130,150,150,150,150],"secs":[{"sec":"解剖學","pct":20.0},{"sec":"生理學","pct":20.0},{"sec":"病理學","pct":20.0},{"sec":"藥理學","pct":20.0},{"sec":"微生物與免疫","pct":20.0}],"chs":[{"sec":"微生物與免疫","ch":"免疫學","n":58,"pct":6.5,"share":[6.2,5.4,6.7,6.0,6.7,8.0],"d":0.8,"ex":16},{"sec":"微生物與免疫","ch":"細菌","n":58,"pct":6.5,"share":[5.6,6.2,5.3,6.7,7.3,8.0],"d":1.7,"ex":16},{"sec":"病理學","ch":"腫瘤","n":50,"pct":5.6,"share":[6.2,5.4,4.0,6.0,6.7,5.3],"d":0.8,"ex":15},{"sec":"藥理學","ch":"中樞神經藥","n":36,"pct":4.0,"share":[4.4,3.8,4.0,4.7,3.3,4.0],"d":-0.1,"ex":14},{"sec":"微生物與免疫","ch":"病毒","n":34,"pct":3.8,"share":[3.1,3.8,6.0,5.3,3.3,1.3],"d":-1.0,"ex":15},{"sec":"解剖學","ch":"神經系統","n":33,"pct":3.7,"share":[3.1,2.3,4.0,4.0,2.7,6.0],"d":1.0,"ex":16},{"sec":"藥理學","ch":"止痛抗發炎與其他","n":32,"pct":3.6,"share":[1.9,4.6,5.3,3.3,1.3,5.3],"d":-0.5,"ex":13},{"sec":"生理學","ch":"神經系統","n":31,"pct":3.5,"share":[1.9,3.1,4.0,2.7,4.7,4.7],"d":1.0,"ex":14},{"sec":"解剖學","ch":"消化","n":27,"pct":3.0,"share":[4.4,4.6,4.0,3.3,1.3,0.7],"d":-2.5,"ex":13},{"sec":"生理學","ch":"細胞與膜電位","n":27,"pct":3.0,"share":[5.0,4.6,2.0,1.3,4.7,0.7],"d":-1.6,"ex":13},{"sec":"藥理學","ch":"心血管與腎臟藥","n":27,"pct":3.0,"share":[2.5,4.6,2.7,3.3,4.0,1.3],"d":-0.3,"ex":15},{"sec":"解剖學","ch":"心血管","n":26,"pct":2.9,"share":[1.2,3.1,3.3,2.0,4.7,3.3],"d":0.8,"ex":16},{"sec":"病理學","ch":"細胞傷害與發炎修復","n":23,"pct":2.6,"share":[2.5,2.3,3.3,2.0,3.3,2.0],"d":-0.3,"ex":13},{"sec":"解剖學","ch":"骨骼肌肉","n":20,"pct":2.2,"share":[3.8,1.5,2.0,2.7,2.0,1.3],"d":-0.5,"ex":13},{"sec":"生理學","ch":"心血管","n":20,"pct":2.2,"share":[1.2,2.3,2.7,3.3,2.0,2.0],"d":0.4,"ex":13},{"sec":"病理學","ch":"免疫與遺傳疾病","n":20,"pct":2.2,"share":[0.6,1.5,2.0,4.0,2.0,3.3],"d":1.7,"ex":13},{"sec":"生理學","ch":"內分泌","n":16,"pct":1.8,"share":[1.9,0.8,3.3,2.7,1.3,0.7],"d":-0.5,"ex":10},{"sec":"生理學","ch":"骨骼肌肉","n":16,"pct":1.8,"share":[0.6,0.8,2.7,2.7,2.0,2.0],"d":0.9,"ex":13},{"sec":"病理學","ch":"消化","n":16,"pct":1.8,"share":[2.5,1.5,2.0,3.3,0.7,0.7],"d":-0.5,"ex":11},{"sec":"生理學","ch":"呼吸","n":15,"pct":1.7,"share":[1.9,2.3,2.0,1.3,0.0,2.7],"d":-0.7,"ex":11},{"sec":"生理學","ch":"消化","n":15,"pct":1.7,"share":[2.5,2.3,1.3,2.0,0.7,1.3],"d":-0.7,"ex":11},{"sec":"病理學","ch":"血流動力（血栓栓塞）","n":15,"pct":1.7,"share":[1.9,0.8,2.7,1.3,2.0,1.3],"d":-0.3,"ex":13},{"sec":"藥理學","ch":"抗癌藥","n":15,"pct":1.7,"share":[2.5,0.8,1.3,2.7,2.0,0.7],"d":0.2,"ex":10},{"sec":"藥理學","ch":"自主神經藥","n":15,"pct":1.7,"share":[1.9,0.8,0.0,2.7,2.7,2.0],"d":1.5,"ex":10},{"sec":"解剖學","ch":"生殖","n":14,"pct":1.6,"share":[1.2,2.3,2.0,1.3,0.7,2.0],"d":-0.5,"ex":11},{"sec":"藥理學","ch":"藥物動力學","n":14,"pct":1.6,"share":[2.5,0.8,1.3,0.0,2.0,2.7],"d":-0.0,"ex":10},{"sec":"藥理學","ch":"抗感染藥","n":14,"pct":1.6,"share":[2.5,2.3,1.3,1.3,0.7,1.3],"d":-0.9,"ex":9},{"sec":"藥理學","ch":"內分泌藥","n":13,"pct":1.5,"share":[1.9,2.3,3.3,0.7,0.7,0.0],"d":-2.1,"ex":9},{"sec":"解剖學","ch":"內分泌","n":12,"pct":1.3,"share":[0.6,1.5,0.0,2.0,2.0,2.0],"d":1.3,"ex":10},{"sec":"生理學","ch":"泌尿","n":12,"pct":1.3,"share":[1.9,2.3,0.7,0.7,2.0,0.7],"d":-0.5,"ex":10},{"sec":"生理學","ch":"生殖","n":12,"pct":1.3,"share":[1.9,0.8,0.7,1.3,2.0,1.3],"d":0.4,"ex":11},{"sec":"藥理學","ch":"其他","n":12,"pct":1.3,"share":[0.0,0.0,0.7,1.3,3.3,2.7],"d":2.2,"ex":9},{"sec":"微生物與免疫","ch":"真菌","n":12,"pct":1.3,"share":[3.1,0.8,1.3,0.0,1.3,1.3],"d":-0.9,"ex":9},{"sec":"病理學","ch":"血液","n":11,"pct":1.2,"share":[1.9,1.5,0.7,1.3,0.0,2.0],"d":-0.3,"ex":9},{"sec":"微生物與免疫","ch":"寄生蟲","n":10,"pct":1.1,"share":[1.2,1.5,0.7,2.0,0.7,0.7],"d":-0.0,"ex":9},{"sec":"解剖學","ch":"細胞與組織","n":9,"pct":1.0,"share":[1.2,1.5,0.7,0.7,0.7,1.3],"d":-0.2,"ex":8},{"sec":"解剖學","ch":"感官（眼耳鼻喉）","n":9,"pct":1.0,"share":[0.0,1.5,2.0,0.7,2.0,0.0],"d":-0.2,"ex":6},{"sec":"解剖學","ch":"泌尿","n":8,"pct":0.9,"share":[1.2,0.0,0.0,0.7,2.0,1.3],"d":0.9,"ex":7},{"sec":"生理學","ch":"感官（眼耳鼻喉）","n":8,"pct":0.9,"share":[0.6,0.8,0.0,0.7,0.7,2.7],"d":0.9,"ex":6},{"sec":"解剖學","ch":"呼吸","n":7,"pct":0.8,"share":[1.2,1.5,0.0,1.3,0.7,0.0],"d":-0.2,"ex":7},{"sec":"病理學","ch":"泌尿","n":7,"pct":0.8,"share":[1.9,0.8,0.0,0.0,1.3,0.7],"d":-0.2,"ex":6},{"sec":"解剖學","ch":"其他","n":6,"pct":0.7,"share":[0.0,0.0,0.7,0.7,1.3,1.3],"d":0.9,"ex":6},{"sec":"病理學","ch":"神經系統","n":6,"pct":0.7,"share":[0.0,0.8,1.3,0.0,2.0,0.0],"d":-0.0,"ex":5},{"sec":"病理學","ch":"骨骼肌肉","n":6,"pct":0.7,"share":[0.6,1.5,0.7,0.7,0.0,0.7],"d":-0.5,"ex":6},{"sec":"解剖學","ch":"血液","n":5,"pct":0.6,"share":[1.2,0.0,0.7,0.7,0.0,0.7],"d":-0.2,"ex":5},{"sec":"病理學","ch":"心血管","n":5,"pct":0.6,"share":[0.0,0.0,2.0,0.0,0.0,1.3],"d":-0.2,"ex":4},{"sec":"病理學","ch":"呼吸","n":5,"pct":0.6,"share":[0.6,1.5,0.0,0.7,0.7,0.0],"d":-0.2,"ex":4},{"sec":"病理學","ch":"生殖","n":4,"pct":0.4,"share":[0.6,0.8,0.7,0.7,0.0,0.0],"d":-0.5,"ex":4},{"sec":"病理學","ch":"其他","n":4,"pct":0.4,"share":[0.0,0.0,0.7,0.0,0.7,1.3],"d":0.4,"ex":4},{"sec":"生理學","ch":"其他","n":3,"pct":0.3,"share":[0.0,0.0,0.7,0.0,0.0,1.3],"d":0.2,"ex":3},{"sec":"病理學","ch":"內分泌","n":3,"pct":0.3,"share":[0.0,0.0,0.0,0.0,0.7,1.3],"d":0.7,"ex":3},{"sec":"病理學","ch":"皮膚","n":3,"pct":0.3,"share":[0.6,1.5,0.0,0.0,0.0,0.0],"d":-0.7,"ex":3},{"sec":"微生物與免疫","ch":"消毒滅菌","n":3,"pct":0.3,"share":[0.0,0.8,0.0,0.0,0.7,0.7],"d":0.2,"ex":3},{"sec":"微生物與免疫","ch":"其他","n":3,"pct":0.3,"share":[0.6,1.5,0.0,0.0,0.0,0.0],"d":-0.7,"ex":2},{"sec":"解剖學","ch":"皮膚","n":2,"pct":0.2,"share":[0.6,0.0,0.7,0.0,0.0,0.0],"d":-0.5,"ex":2},{"sec":"生理學","ch":"血液","n":2,"pct":0.2,"share":[0.6,0.0,0.0,0.7,0.0,0.0],"d":-0.0,"ex":2},{"sec":"生理學","ch":"皮膚","n":1,"pct":0.1,"share":[0.0,0.0,0.0,0.7,0.0,0.0],"d":0.2,"ex":1}],"cons":[{"name":"抗生素作用機轉","rx":"抗生素|mycin|cillin|cycline|floxacin|macrolide|巨環","n":27,"ex":14,"py":[4,3,3,4,6,7]},{"name":"腫瘤組織型","rx":"腺癌|鱗狀細胞癌|小細胞癌|淋巴瘤|肉瘤","n":25,"ex":14,"py":[6,2,4,3,5,5]},{"name":"抗利尿激素與腎臟","rx":"抗利尿|ADH|腎絲球|腎小管|近曲|亨利","n":24,"ex":14,"py":[6,3,3,3,3,6]},{"name":"葡萄球菌與鏈球菌","rx":"葡萄球菌|鏈球菌|Staphylococcus|Streptococcus","n":22,"ex":14,"py":[3,5,3,3,2,6]},{"name":"肝炎與疱疹病毒（含 EBV）","rx":"肝炎病毒|Epstein|EB 病毒|疱疹|HBV|HCV","n":27,"ex":13,"py":[6,7,2,4,2,6]},{"name":"降血糖藥與類固醇","rx":"Metformin|metformin|胰島素|insulin|降血糖|corticosteroid|Corticosteroid|類固醇","n":27,"ex":13,"py":[4,4,6,5,4,4]},{"name":"T 細胞與 MHC","rx":"MHC|T 細胞|T細胞|TH1|TH2|樹突","n":21,"ex":13,"py":[5,1,2,5,5,3]},{"name":"神經膠細胞與中樞神經","rx":"膠細胞|星狀細胞|微膠|寡突|室管膜|視丘|延髓|小腦","n":20,"ex":13,"py":[6,2,3,2,4,3]},{"name":"自主神經藥物","rx":"毒蕈鹼|膽鹼|atropine|Atropine|physostigmine|neostigmine|腎上腺素性受體","n":19,"ex":13,"py":[2,2,2,1,5,7]},{"name":"真菌（念珠菌、隱球菌、麴菌）","rx":"念珠菌|隱球菌|麴菌|Candida|Cryptococcus|Aspergillus|真菌|黴菌","n":20,"ex":12,"py":[6,3,5,0,4,2]},{"name":"血栓、栓塞與梗塞","rx":"血栓|栓塞|梗塞","n":18,"ex":12,"py":[4,1,3,4,3,3]},{"name":"免疫球蛋白五型","rx":"免疫球蛋白|Ig[GAMED]\\b","n":15,"ex":12,"py":[2,1,5,2,3,2]},{"name":"降血壓與心血管藥","rx":"降血壓|ACE|Angiotensin|angiotensin|Aliskiren|腎素|propranolol|Propranolol|β2|β 阻斷|利尿劑","n":30,"ex":11,"py":[4,7,3,4,9,3]},{"name":"過敏反應四型","rx":"過敏反應|型過敏","n":12,"ex":9,"py":[1,2,2,2,2,3]},{"name":"梭菌（破傷風、肉毒、困難梭菌）","rx":"Clostridium|梭菌|破傷風|肉毒","n":10,"ex":9,"py":[2,2,2,0,4,0]},{"name":"抗凝血與阿斯匹靈","rx":"Aspirin|阿司匹靈|heparin|Heparin|warfarin|Warfarin|Alteplase|血栓溶解","n":7,"ex":4,"py":[5,1,0,1,0,0]}],"ai":250},{"name":"基本護理學","short":"基本護理學","n":980,"ny":[160,160,210,150,150,150],"secs":[{"sec":"基本護理","pct":73.0},{"sec":"護理行政","pct":27.0}],"chs":[{"sec":"基本護理","ch":"生命徵象","n":110,"pct":11.2,"share":[10.6,14.4,9.0,12.7,10.0,11.3],"d":0.2,"ex":16},{"sec":"基本護理","ch":"給藥","n":90,"pct":9.2,"share":[11.9,10.0,7.1,8.0,8.7,10.0],"d":-0.5,"ex":16},{"sec":"護理行政","ch":"管理理論與規劃","n":90,"pct":9.2,"share":[11.9,9.4,8.1,8.0,9.3,8.7],"d":-1.0,"ex":16},{"sec":"護理行政","ch":"組織與人力","n":76,"pct":7.8,"share":[6.2,6.9,9.0,8.7,6.7,8.7],"d":0.5,"ex":16},{"sec":"基本護理","ch":"活動、姿勢與安全","n":70,"pct":7.1,"share":[8.8,6.9,7.1,8.7,6.0,5.3],"d":-0.9,"ex":16},{"sec":"基本護理","ch":"護理過程與紀錄","n":65,"pct":6.6,"share":[1.9,6.2,9.0,7.3,7.3,7.3],"d":1.3,"ex":16},{"sec":"基本護理","ch":"排泄","n":62,"pct":6.3,"share":[6.2,8.8,6.7,4.7,5.3,6.0],"d":-1.8,"ex":16},{"sec":"基本護理","ch":"感染控制","n":50,"pct":5.1,"share":[3.1,3.8,7.1,3.3,6.7,6.0],"d":0.4,"ex":16},{"sec":"基本護理","ch":"護理專業、倫理與法規","n":44,"pct":4.5,"share":[3.1,5.0,4.8,6.7,4.0,3.3],"d":0.3,"ex":16},{"sec":"基本護理","ch":"營養與鼻胃管","n":34,"pct":3.5,"share":[3.1,2.5,2.4,4.7,4.7,4.0],"d":1.8,"ex":16},{"sec":"護理行政","ch":"其他","n":34,"pct":3.5,"share":[3.8,3.8,2.9,4.0,4.0,2.7],"d":0.2,"ex":15},{"sec":"基本護理","ch":"溝通與護病關係","n":30,"pct":3.1,"share":[0.6,3.8,3.8,3.3,2.0,4.7],"d":0.5,"ex":14},{"sec":"基本護理","ch":"冷熱療","n":27,"pct":2.8,"share":[2.5,1.9,1.9,3.3,3.3,4.0],"d":1.5,"ex":13},{"sec":"基本護理","ch":"臨終與安寧","n":26,"pct":2.7,"share":[3.1,3.1,2.9,3.3,2.0,1.3],"d":-0.8,"ex":14},{"sec":"護理行政","ch":"品質與安全","n":26,"pct":2.7,"share":[3.1,0.6,2.4,3.3,4.7,2.0],"d":1.3,"ex":15},{"sec":"基本護理","ch":"傷口與皮膚照護","n":25,"pct":2.6,"share":[3.1,1.9,1.4,1.3,4.7,3.3],"d":1.0,"ex":14},{"sec":"基本護理","ch":"輸液與輸血","n":24,"pct":2.4,"share":[1.9,1.2,4.8,2.0,1.3,2.7],"d":-0.8,"ex":13},{"sec":"基本護理","ch":"身體清潔與舒適","n":22,"pct":2.2,"share":[5.0,3.1,1.9,2.0,0.0,1.3],"d":-2.1,"ex":10},{"sec":"基本護理","ch":"檢體與檢查","n":20,"pct":2.0,"share":[5.0,0.6,1.9,0.0,2.7,2.0],"d":-0.9,"ex":11},{"sec":"護理行政","ch":"成本與財務","n":17,"pct":1.7,"share":[2.5,0.6,1.4,2.7,2.7,0.7],"d":0.5,"ex":11},{"sec":"護理行政","ch":"領導與激勵","n":12,"pct":1.2,"share":[0.6,2.5,1.9,0.7,0.7,0.7],"d":-1.0,"ex":8},{"sec":"基本護理","ch":"其他","n":10,"pct":1.0,"share":[1.2,0.0,0.0,0.7,1.3,3.3],"d":1.4,"ex":7},{"sec":"護理行政","ch":"考核與控制","n":10,"pct":1.0,"share":[0.0,1.9,1.4,0.7,2.0,0.0],"d":-0.2,"ex":7},{"sec":"基本護理","ch":"出入院與轉介","n":4,"pct":0.4,"share":[0.6,0.0,1.0,0.0,0.0,0.7],"d":-0.3,"ex":4},{"sec":"基本護理","ch":"呼吸照護與氧療","n":2,"pct":0.2,"share":[0.0,1.2,0.0,0.0,0.0,0.0],"d":-0.4,"ex":1}],"cons":[{"name":"生命徵象測量","rx":"脈搏|血壓|體溫|呼吸速率|心尖","n":102,"ex":16,"py":[14,17,20,13,17,21]},{"name":"給藥與劑量計算","rx":"劑量|滴速|gtt|mg|mL|IV drip|給藥","n":95,"ex":16,"py":[14,15,20,18,13,15]},{"name":"壓力性損傷與傷口","rx":"壓力性損傷|壓瘡|壓傷|褥瘡|傷口|敷料","n":64,"ex":16,"py":[17,13,8,8,9,9]},{"name":"導尿、灌腸與排泄","rx":"導尿|灌腸|尿管|排便|糞便|栓劑|膀胱","n":62,"ex":16,"py":[7,15,13,9,10,8]},{"name":"感染控制與隔離","rx":"隔離|無菌|洗手|手部衛生|消毒|滅菌|防護裝備|N95","n":55,"ex":16,"py":[7,11,10,6,15,6]},{"name":"鼻胃管與營養","rx":"鼻胃管|灌食|營養|TPN","n":54,"ex":16,"py":[12,4,9,9,10,10]},{"name":"護理模式與人力（行政）","rx":"護理模式|成組護理|全責護理|功能性護理|個案管理|人力|排班|占床","n":54,"ex":16,"py":[10,7,12,8,8,9]},{"name":"輸液與輸血","rx":"輸血|輸液|點滴|靜脈注射","n":46,"ex":16,"py":[8,7,9,8,8,6]},{"name":"冷熱療","rx":"冷敷|熱敷|冷熱|熱療|冷療|溫水拭浴|低溫毯","n":37,"ex":15,"py":[7,8,7,7,6,2]},{"name":"臨終、安寧與遺體護理","rx":"臨終|安寧|瀕死|遺體|屍僵|腦死|DNR","n":37,"ex":15,"py":[5,5,10,8,6,3]},{"name":"領導與影響力（行政）","rx":"影響力|領導|權力|激勵","n":35,"ex":15,"py":[8,4,8,6,5,4]},{"name":"品質管理（行政）","rx":"Donabedian|PDCA|Deming|戴明|品管|品質|魚骨|柏拉圖|Pareto","n":31,"ex":13,"py":[3,7,9,3,3,6]},{"name":"護理過程與護理診斷","rx":"護理過程|護理診斷|護理目標|評值|PES|SOAP","n":26,"ex":12,"py":[3,2,8,5,4,4]},{"name":"病人安全事件（行政）","rx":"警訊事件|跡近錯失|異常事件|病人安全|不良事件","n":12,"ex":9,"py":[1,3,2,1,3,2]},{"name":"馬斯洛需求層次","rx":"Maslow|馬斯洛","n":9,"ex":7,"py":[2,1,2,3,1,0]}],"ai":250},{"name":"內外科護理學","short":"內外科","n":980,"ny":[160,160,210,150,150,150],"secs":[{"sec":"內外科","pct":100.0}],"chs":[{"sec":"內外科","ch":"腫瘤護理","n":129,"pct":13.2,"share":[11.9,13.1,14.3,11.3,12.7,15.3],"d":-0.1,"ex":16},{"sec":"內外科","ch":"心血管","n":121,"pct":12.3,"share":[15.0,9.4,10.5,15.3,12.7,12.0],"d":1.8,"ex":16},{"sec":"內外科","ch":"神經系統","n":94,"pct":9.6,"share":[10.6,7.5,6.7,10.0,12.7,11.3],"d":3.2,"ex":16},{"sec":"內外科","ch":"內分泌代謝","n":82,"pct":8.4,"share":[6.2,8.1,9.5,9.3,10.0,6.7],"d":0.6,"ex":16},{"sec":"內外科","ch":"腸胃肝膽","n":78,"pct":8.0,"share":[8.1,8.8,9.5,6.0,5.3,9.3],"d":-2.0,"ex":16},{"sec":"內外科","ch":"呼吸系統","n":74,"pct":7.6,"share":[6.9,6.9,9.0,7.3,8.0,6.7],"d":-0.4,"ex":16},{"sec":"內外科","ch":"急重症與休克","n":67,"pct":6.8,"share":[6.2,7.5,7.6,6.7,5.3,7.3],"d":-0.7,"ex":16},{"sec":"內外科","ch":"腎泌尿","n":63,"pct":6.4,"share":[6.9,7.5,6.2,7.3,3.3,7.3],"d":-0.8,"ex":16},{"sec":"內外科","ch":"骨骼肌肉","n":51,"pct":5.2,"share":[5.6,6.2,3.3,5.3,6.0,5.3],"d":0.6,"ex":15},{"sec":"內外科","ch":"血液","n":45,"pct":4.6,"share":[5.6,5.6,3.8,4.0,6.0,2.7],"d":-0.7,"ex":16},{"sec":"內外科","ch":"感官（眼耳鼻喉）","n":43,"pct":4.4,"share":[5.0,3.8,4.3,5.3,4.0,4.0],"d":0.1,"ex":16},{"sec":"內外科","ch":"免疫與風濕","n":41,"pct":4.2,"share":[3.1,5.0,5.2,5.3,4.0,2.0],"d":-0.8,"ex":15},{"sec":"內外科","ch":"圍手術期","n":36,"pct":3.7,"share":[2.5,3.8,5.2,2.0,4.0,4.0],"d":-0.6,"ex":15},{"sec":"內外科","ch":"皮膚與燒傷","n":28,"pct":2.9,"share":[3.8,3.1,3.3,2.0,2.0,2.7],"d":-1.2,"ex":13},{"sec":"內外科","ch":"感染症","n":24,"pct":2.4,"share":[2.5,1.9,1.0,2.7,4.0,3.3],"d":1.6,"ex":14},{"sec":"內外科","ch":"其他","n":4,"pct":0.4,"share":[0.0,1.9,0.5,0.0,0.0,0.0],"d":-0.8,"ex":3}],"cons":[{"name":"癌症、化療與放療","rx":"化療|化學治療|放射治療|放療|癌|腫瘤","n":122,"ex":16,"py":[17,21,30,16,19,19]},{"name":"電解質與酸鹼平衡","rx":"血鉀|血鈉|血鈣|電解質|動脈血液氣體|pH|酸中毒|鹼中毒","n":82,"ex":16,"py":[14,11,16,11,16,14]},{"name":"顱內壓、頭部外傷與中風","rx":"顱內壓|頭部外傷|中風|腦血管|GCS|意識","n":54,"ex":16,"py":[7,4,7,17,7,12]},{"name":"腎衰竭與透析","rx":"腎衰竭|透析|慢性腎臟|腎臟移植|BPH|前列腺","n":44,"ex":16,"py":[9,8,10,8,4,5]},{"name":"免疫、SLE 與感染","rx":"狼瘡|SLE|愛滋|HIV|免疫缺乏|鞏皮症|類風濕","n":37,"ex":16,"py":[5,5,8,9,4,6]},{"name":"身體評估徵象","rx":"徵象|Homan|Murphy|Rovsing|Chvostek|Trousseau|Kernig|Brudzinski|Rinne|Weber|Phalen|Valsalva","n":56,"ex":15,"py":[8,9,12,8,8,11]},{"name":"糖尿病與急症","rx":"糖尿病|酮酸|高血糖狀態|胰島素|低血糖|metformin","n":54,"ex":15,"py":[12,6,12,8,8,8]},{"name":"心衰竭與心律","rx":"心衰竭|心律不整|節律器|心房顫動|心電圖","n":41,"ex":15,"py":[7,4,12,6,7,5]},{"name":"COPD、氣喘與呼吸窘迫","rx":"COPD|阻塞性肺|氣喘|呼吸窘迫|ARDS|胸管","n":34,"ex":15,"py":[5,7,10,4,3,5]},{"name":"骨折、石膏與牽引","rx":"骨折|石膏|牽引|腔室症候群","n":27,"ex":15,"py":[3,7,5,4,4,4]},{"name":"燒傷與皮膚","rx":"燒傷|燙傷|九法則|疥瘡|蜂窩性","n":26,"ex":15,"py":[4,4,4,8,4,2]},{"name":"甲狀腺與副甲狀腺","rx":"甲狀腺|副甲狀腺","n":25,"ex":15,"py":[3,4,5,5,4,4]},{"name":"冠心病與心肌梗塞","rx":"心肌梗塞|冠狀動脈|狹心症|胸痛|NTG|硝化甘油","n":27,"ex":14,"py":[4,9,4,5,3,2]},{"name":"抗凝治療","rx":"Warfarin|Coumadin|Heparin|heparin|抗凝|Aspirin","n":27,"ex":13,"py":[5,5,4,4,5,4]},{"name":"肝硬化與腸胃","rx":"肝硬化|肝昏迷|肝性腦|食道靜脈|腹水|造瘻|傾倒","n":21,"ex":10,"py":[5,3,4,3,4,2]}],"ai":250},{"name":"產兒科護理學","short":"產兒科","n":980,"ny":[160,160,210,150,150,150],"secs":[{"sec":"產科","pct":50.0},{"sec":"兒科","pct":50.0}],"chs":[{"sec":"產科","ch":"分娩與產程","n":137,"pct":14.0,"share":[11.2,10.6,14.8,15.3,16.0,16.0],"d":3.3,"ex":16},{"sec":"兒科","ch":"住院兒童、家庭與疼痛","n":107,"pct":10.9,"share":[13.1,16.2,8.1,6.7,13.3,8.7],"d":-2.5,"ex":16},{"sec":"產科","ch":"懷孕生理與產前照護","n":106,"pct":10.8,"share":[12.5,10.6,11.4,11.3,7.3,11.3],"d":-1.5,"ex":16},{"sec":"產科","ch":"產後與哺乳","n":78,"pct":8.0,"share":[7.5,7.5,8.6,6.7,10.7,6.7],"d":0.1,"ex":16},{"sec":"產科","ch":"婦科、家庭計畫與生殖健康","n":66,"pct":6.7,"share":[9.4,10.0,6.7,4.0,4.7,5.3],"d":-3.8,"ex":16},{"sec":"兒科","ch":"新生兒與早產兒","n":62,"pct":6.3,"share":[5.0,6.2,6.7,8.0,7.3,4.7],"d":0.6,"ex":16},{"sec":"兒科","ch":"神經與肌肉骨骼","n":52,"pct":5.3,"share":[5.6,5.0,3.8,7.3,6.0,4.7],"d":1.3,"ex":16},{"sec":"產科","ch":"新生兒","n":51,"pct":5.2,"share":[5.0,5.6,3.8,5.3,6.0,6.0],"d":1.1,"ex":16},{"sec":"產科","ch":"高危險妊娠","n":50,"pct":5.1,"share":[3.8,5.0,4.8,7.3,5.3,4.7],"d":1.2,"ex":15},{"sec":"兒科","ch":"生長發展與遊戲","n":50,"pct":5.1,"share":[5.6,3.8,5.7,4.7,4.0,6.7],"d":0.0,"ex":15},{"sec":"兒科","ch":"血液與腫瘤","n":45,"pct":4.6,"share":[2.5,2.5,8.6,4.0,4.7,4.0],"d":-0.7,"ex":16},{"sec":"兒科","ch":"呼吸系統","n":41,"pct":4.2,"share":[3.8,3.8,4.8,5.3,3.3,4.0],"d":0.1,"ex":16},{"sec":"兒科","ch":"先天性心臟病與心血管","n":38,"pct":3.9,"share":[4.4,4.4,3.3,3.3,3.3,4.7],"d":-0.2,"ex":16},{"sec":"兒科","ch":"腸胃系統","n":33,"pct":3.4,"share":[4.4,2.5,2.4,6.7,2.0,2.7],"d":0.8,"ex":15},{"sec":"兒科","ch":"泌尿生殖","n":25,"pct":2.6,"share":[1.9,3.1,3.3,0.7,2.7,3.3],"d":-0.6,"ex":12},{"sec":"兒科","ch":"兒童感染症","n":20,"pct":2.0,"share":[3.1,1.2,1.9,1.3,2.0,2.7],"d":-0.1,"ex":11},{"sec":"兒科","ch":"預防接種與營養保健","n":11,"pct":1.1,"share":[0.0,0.0,1.0,1.3,1.3,3.3],"d":1.6,"ex":7},{"sec":"兒科","ch":"內分泌、遺傳與感染","n":5,"pct":0.5,"share":[0.6,1.2,0.5,0.7,0.0,0.0],"d":-0.5,"ex":5},{"sec":"產科","ch":"其他","n":2,"pct":0.2,"share":[0.6,0.6,0.0,0.0,0.0,0.0],"d":-0.4,"ex":2},{"sec":"兒科","ch":"其他","n":1,"pct":0.1,"share":[0.0,0.0,0.0,0.0,0.0,0.7],"d":0.2,"ex":1}],"cons":[{"name":"產程與分娩","rx":"產程|子宮頸開|分娩|待產|宮縮|Bishop|硬脊膜|硬膜外|會陰","n":141,"ex":16,"py":[17,18,33,26,24,23]},{"name":"新生兒評估","rx":"Apgar|新生兒|胎便|黃疸|囟門","n":133,"ex":16,"py":[19,19,28,20,23,24]},{"name":"生長發展理論","rx":"Erikson|Piaget|皮亞傑|艾瑞克森|佛洛依德|Freud|發展","n":58,"ex":16,"py":[8,10,18,6,6,10]},{"name":"早產與安胎","rx":"早產|安胎|Ritodrine|ritodrine|Yutopar|Indomethacin","n":53,"ex":16,"py":[10,7,16,9,8,3]},{"name":"胎心音監測","rx":"胎心|胎兒監測|減速|胎心率","n":42,"ex":16,"py":[6,6,8,10,6,6]},{"name":"母乳哺餵","rx":"母乳|哺乳|哺餵|泌乳|乳汁","n":57,"ex":15,"py":[9,3,12,12,11,10]},{"name":"產後出血與子宮復舊","rx":"產後出血|子宮復舊|惡露|子宮收縮|子宮鬆軟|子宮底","n":63,"ex":14,"py":[15,8,10,10,12,8]},{"name":"兒童血液腫瘤","rx":"白血病|化療|ANC|血友病|地中海|再生不良","n":26,"ex":14,"py":[3,5,6,4,4,4]},{"name":"預防接種","rx":"疫苗|接種","n":20,"ex":12,"py":[4,2,2,3,5,4]},{"name":"避孕與家庭計畫","rx":"避孕|不孕|人工生殖","n":18,"ex":10,"py":[2,5,1,3,5,2]},{"name":"子癇前症與 MgSO₄","rx":"子癇|子癲|妊娠高血壓|MgSO|硫酸鎂","n":13,"ex":10,"py":[1,1,1,2,3,5]},{"name":"髖關節與骨骼","rx":"Ortolani|Barlow|髖|脊柱側彎|成骨不全","n":13,"ex":9,"py":[1,5,2,3,1,1]},{"name":"川崎氏症與兒童 Aspirin","rx":"川崎|Aspirin|aspirin","n":12,"ex":9,"py":[4,2,4,1,1,0]},{"name":"妊娠糖尿病","rx":"妊娠糖尿|妊娠期糖尿|葡萄糖耐","n":11,"ex":9,"py":[2,3,1,3,2,0]},{"name":"先天性心臟病","rx":"法洛|Fallot|VSD|ASD|PDA|心室中隔|主動脈窄縮|Coarctation|Blalock","n":11,"ex":8,"py":[2,3,4,1,0,1]},{"name":"腎病症候群與腎炎","rx":"腎病症候群|腎絲球腎炎","n":6,"ex":5,"py":[2,1,2,0,1,0]}],"ai":250},{"name":"精神科與社區衛生護理學","short":"精神與社區","n":980,"ny":[160,160,210,150,150,150],"secs":[{"sec":"精神科","pct":50.0},{"sec":"社區衛生","pct":50.0}],"chs":[{"sec":"社區衛生","ch":"健康促進與行為理論","n":115,"pct":11.7,"share":[10.6,10.6,11.9,8.0,14.0,15.3],"d":1.3,"ex":16},{"sec":"社區衛生","ch":"衛生政策、健保與社區評估","n":96,"pct":9.8,"share":[8.8,8.8,9.5,12.0,10.0,10.0],"d":1.6,"ex":16},{"sec":"精神科","ch":"精神藥物與治療","n":86,"pct":8.8,"share":[8.1,12.5,10.5,7.3,4.7,8.7],"d":-3.5,"ex":16},{"sec":"精神科","ch":"危機、暴力與精神衛生法規","n":75,"pct":7.7,"share":[8.8,8.8,8.1,7.3,6.7,6.0],"d":-1.8,"ex":16},{"sec":"精神科","ch":"情緒障礙與自殺","n":74,"pct":7.6,"share":[8.8,3.8,7.1,8.7,10.0,7.3],"d":2.1,"ex":16},{"sec":"社區衛生","ch":"長期照顧與老人","n":64,"pct":6.5,"share":[4.4,8.8,7.6,8.7,4.0,5.3],"d":-1.0,"ex":16},{"sec":"精神科","ch":"思覺失調症","n":62,"pct":6.3,"share":[6.2,3.1,4.8,6.7,8.0,10.0],"d":3.5,"ex":16},{"sec":"社區衛生","ch":"流行病學與生命統計","n":61,"pct":6.2,"share":[9.4,7.5,7.1,5.3,2.7,4.7],"d":-3.7,"ex":15},{"sec":"精神科","ch":"焦慮、強迫、創傷與身體症狀","n":58,"pct":5.9,"share":[5.6,7.5,5.2,6.0,5.3,6.0],"d":-0.3,"ex":16},{"sec":"社區衛生","ch":"傳染病防治","n":40,"pct":4.1,"share":[5.6,5.0,4.3,2.7,4.0,2.7],"d":-1.8,"ex":14},{"sec":"社區衛生","ch":"環境衛生","n":39,"pct":4.0,"share":[3.1,4.4,2.9,4.0,6.7,3.3],"d":1.3,"ex":16},{"sec":"精神科","ch":"兒童青少年與飲食睡眠","n":32,"pct":3.3,"share":[5.0,2.5,2.9,3.3,2.7,3.3],"d":-0.3,"ex":15},{"sec":"精神科","ch":"溝通、護病關係與防衛機轉","n":31,"pct":3.2,"share":[1.9,3.8,5.2,3.3,2.7,1.3],"d":-1.3,"ex":15},{"sec":"精神科","ch":"物質成癮","n":30,"pct":3.1,"share":[2.5,3.8,3.8,4.0,2.0,2.0],"d":-0.7,"ex":15},{"sec":"社區衛生","ch":"家庭護理與家訪","n":28,"pct":2.9,"share":[3.1,3.1,2.9,3.3,1.3,3.3],"d":-0.4,"ex":14},{"sec":"社區衛生","ch":"職業衛生","n":20,"pct":2.0,"share":[2.5,1.2,1.9,1.3,2.7,2.7],"d":0.3,"ex":12},{"sec":"精神科","ch":"其他","n":17,"pct":1.7,"share":[0.0,0.0,0.0,0.7,6.7,4.0],"d":3.8,"ex":6},{"sec":"精神科","ch":"認知障礙、譫妄與老人精神","n":15,"pct":1.5,"share":[1.9,3.8,1.4,1.3,0.7,0.0],"d":-1.6,"ex":9},{"sec":"社區衛生","ch":"其他","n":15,"pct":1.5,"share":[0.6,0.0,1.0,2.0,4.0,2.0],"d":2.1,"ex":8},{"sec":"社區衛生","ch":"學校衛生","n":12,"pct":1.2,"share":[1.9,0.6,1.0,2.7,0.7,0.7],"d":0.2,"ex":10},{"sec":"精神科","ch":"人格障礙","n":10,"pct":1.0,"share":[1.2,0.6,1.0,1.3,0.7,1.3],"d":0.2,"ex":10}],"cons":[{"name":"思覺失調症","rx":"思覺失調|精神分裂|妄想|幻聽|幻覺","n":97,"ex":16,"py":[15,16,18,15,13,20]},{"name":"憂鬱與自殺","rx":"憂鬱|自殺","n":61,"ex":16,"py":[13,7,9,9,12,11]},{"name":"雙相情緒障礙與躁症","rx":"雙相|躁症|躁期","n":47,"ex":16,"py":[7,6,13,7,7,7]},{"name":"長期照顧 2.0","rx":"長照|長期照顧","n":40,"ex":16,"py":[4,7,9,6,6,8]},{"name":"失智與譫妄","rx":"失智|阿茲海默|譫妄","n":44,"ex":15,"py":[7,8,12,6,4,7]},{"name":"兒童青少年精神","rx":"自閉|過動|妥瑞|Tourette|智能|閱讀障礙","n":25,"ex":15,"py":[4,2,5,6,4,4]},{"name":"治療性溝通與護病關係","rx":"溝通|護病關係|同理|自我坦露|移情","n":55,"ex":14,"py":[13,10,15,9,2,6]},{"name":"物質成癮與戒斷","rx":"酒|美沙冬|Methadone|戒斷|成癮|物質使用","n":46,"ex":14,"py":[10,12,10,4,4,6]},{"name":"防衛機轉","rx":"防衛機轉|合理化|投射|昇華|否認|轉移|反向作用|退化","n":45,"ex":14,"py":[8,8,8,8,10,3]},{"name":"傳染病防治與通報","rx":"傳染病|通報|登革|結核","n":31,"ex":14,"py":[9,7,4,4,4,3]},{"name":"三段五級預防","rx":"三段五級|初段|次段|三段|級預防|特殊保護|早期診斷","n":25,"ex":14,"py":[6,5,5,4,2,3]},{"name":"危機理論","rx":"Caplan|危機","n":21,"ex":14,"py":[2,3,4,3,4,5]},{"name":"發生率、盛行率與篩檢指標","rx":"發生率|盛行率|敏感度|特異度|死亡率|預測值","n":37,"ex":13,"py":[5,8,11,3,4,6]},{"name":"抗精神病藥副作用","rx":"Haloperidol|haloperidol|Clozaril|clozapine|Clozapine|Olanzapine|錐體外|EPS|肌肉緊張異常|惡性症候群|抗精神病","n":29,"ex":12,"py":[7,7,9,1,2,3]},{"name":"Lithium 與情緒穩定劑","rx":"Lithium|lithium|鋰鹽","n":10,"ex":10,"py":[1,1,3,2,2,1]},{"name":"健康行為理論","rx":"健康信念|跨理論|行為改變|Health Belief|自我效能|PRECEDE","n":16,"ex":9,"py":[2,3,1,0,7,3]},{"name":"流行病學研究設計","rx":"世代|病例對照|生態研究|研究法|橫斷|實驗研究","n":9,"ex":7,"py":[1,1,3,3,0,1]},{"name":"家庭評估工具","rx":"APGAR|Duvall|家系圖|生態圖|融洽度|家庭發展","n":8,"ex":7,"py":[1,3,2,2,0,0]}],"ai":250}]};
+const TCOL=['#ffc4c4','#c8eedd','#b8dcf5','#ffc8e0','#ffe7a0'];
+const PAL=['#d9486f','#f28a5c','#f2c14e','#5fae8d','#6aa9d8','#9b7fd1','#e3a9b8'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SN=['','第一次','第二次','第三次'];
+const MAP={med:[0,['解剖學','病理學','藥理學','微生物與免疫']],phy:[0,['生理學']],fun:[1,null],ms:[2,null],ob:[3,['產科']],ped:[3,['兒科']],ph:[4,['社區衛生']],psy:[4,['精神科']]};
+const MASC='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="24" fill="#fff" stroke="#f1c3b5" stroke-width="3"/><path d="M14 22c6-12 30-12 36 0l-3 6H17z" fill="#fff" stroke="#f1c3b5" stroke-width="3"/><rect x="29" y="15" width="6" height="2.5" rx="1" fill="#e8587e"/><rect x="30.8" y="13" width="2.5" height="6.5" rx="1" fill="#e8587e"/><circle cx="24" cy="36" r="3" fill="#4a363d"/><circle cx="40" cy="36" r="3" fill="#4a363d"/><ellipse cx="18" cy="43" rx="4" ry="2.6" fill="#ffb3c2"/><ellipse cx="46" cy="43" rx="4" ry="2.6" fill="#ffb3c2"/><path d="M28 43q4 4 8 0" stroke="#4a363d" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+
+/* ---------- 題庫載入 ---------- */
+let BANK=null,bankP=null;
+function loadBank(){
+  if(BANK)return Promise.resolve(BANK);if(bankP)return bankP;
+  bankP=fetch('nurseisland-bank.json').then(async r=>{if(!r.ok)throw new Error('http '+r.status);
+    let txt;const rd=r.body&&r.body.getReader?r.body.getReader():null;
+    if(rd){const parts=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;document.querySelectorAll('.load b').forEach(b=>b.textContent=(n/1048576).toFixed(1))}
+      const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}txt=new TextDecoder().decode(all)}else txt=await r.text();
+    BANK=JSON.parse(txt);return BANK}).catch(e=>{bankP=null;throw e});
+  return bankP;
+}
+let rTok=0;
+function withBank(el,fn){
+  if(BANK)return fn(BANK);const tok=rTok;
+  el.innerHTML='<div class="load">題庫載入中… 已下載 <b>0</b> MB（約 3.7 MB，只需載入一次）</div>';
+  loadBank().then(b=>{if(el.isConnected&&tok===rTok)fn(b)}).catch(()=>{if(el.isConnected&&tok===rTok)el.innerHTML='<div class="empty"><strong>題庫載入失敗</strong>請確認網路後重新整理頁面。</div>'});
+}
+const exLab=r=>r.y==='AI'?'AI '+r.s:r.y+' 年'+SN[r.s];
+
+/* ---------- 首頁：五年考情 ---------- */
+function trendBand(){
+  const by={};AN.exams.forEach(e=>(by[e.y]=by[e.y]||[]).push(e));
+  const note={'111':'第二次起<br>基礎醫學改 50 題','112':'第三次起<br>全科改 50 題'};
+  let k=0;
+  $('tlin').innerHTML=AN.years.map(y=>`<div class="ty"><b>${y}</b><div class="tds">${by[y].map(e=>{const big=e.n['內外科']===80;return `<span class="td${big?'':' s'}" style="--z:${big?22:15}px;animation-delay:${.25+(k++)*.12}s" title="${y} 年${SN[e.s]}"></span>`}).join('')}</div><small>${note[y]||by[y].length+' 場'}</small></div>`).join('');
+  const run=()=>document.querySelectorAll('[data-cnt]').forEach(el=>{const t=+el.dataset.cnt,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/1400),v=Math.round(t*(1-(1-p)**3));el.textContent=v.toLocaleString('en-US');if(p<1)requestAnimationFrame(f)})(t0)});
+  try{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){run();io.disconnect()}});io.observe($('trend'))}catch(e){run()}
+}
+
+/* ---------- 章節排行賽 ---------- */
+function vRace(el,S){
+  const C=S.chs.filter(c=>c.ch!=='其他');const F=[...AN.years.map((y,i)=>({l:y+' 年',v:C.map(c=>c.share[i])})),{l:'五年合計',v:C.map(c=>c.pct)}];
+  const N=Math.min(10,C.length),H=44;
+  el.innerHTML=`<div class="rhead"><span class="ryear"></span></div><div class="ryrs">${F.map((f,i)=>`<button class="sy2" data-f="${i}">${f.l}</button>`).join('')}</div><div class="race" style="height:${N*H+16}px">${C.map((c,i)=>`<div class="rr" data-ci="${i}"><span class="rl">${esc(c.ch)}<small>${esc(c.sec)}</small></span><span class="rt"><i></i></span><b></b></div>`).join('')}</div><p class="tag" style="margin-top:10px">數字是該章節占這一科題數的比例；點上方年份看各年排名，或看五年合計。點章節名稱可直接練題。</p>`;
+  const rows=[...el.querySelectorAll('.rr')];
+  function show(k){if(!rows[0].isConnected)return;const v=F[k].v,ord=v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]),mx=Math.max(...v,1);
+    ord.forEach(([x,i],r)=>{const e=rows[i];e.style.transform=`translateY(${r*H}px)`;e.style.opacity=r<N?1:0;e.style.pointerEvents=r<N?'':'none';e.querySelector('i').style.width=(x/mx*100)+'%';e.querySelector('b').textContent=x.toFixed(1)+'%'});
+    el.querySelector('.ryear').textContent=F[k].l;el.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===k))}
+  const stop=()=>{};
+  el.onclick=e=>{const b=e.target.closest('[data-f]');if(b){stop();show(+b.dataset.f)}
+    const r=e.target.closest('.rr');if(r){stop();practiceBy(el,S,'ch',C[+r.dataset.ci].ch)}};
+  rows.forEach(r=>{r.style.cursor='pointer'});
+  show(F.length-1);
+}
+
+/* ---------- 五年熱度地圖 ---------- */
+function vHeat(el,S){
+  const C=S.chs.filter(c=>c.ch!=='其他'),mx=Math.max(...C.flatMap(c=>c.share));
+  const col=v=>`color-mix(in srgb,#d9486f ${Math.round(8+v/mx*80)}%,#fff6f1)`;
+  el.innerHTML=`<p class="tag">每格是當年這個章節占該科的比例，越紅越常考。最右邊比較<b>近三年（113–115）</b>與<b>前三年（110–112）</b>。點章節名稱直接練題。</p><div class="scroll"><div class="hm"><span class="hmh">章節</span>${AN.years.map(y=>`<span class="hmh">${y}</span>`).join('')}<span class="hmh">趨勢</span>${C.map((c,r)=>`<button class="hn" data-hch="${esc(c.ch)}">${esc(c.ch)}<small>${esc(c.sec)}・共 ${c.n} 題</small></button>${c.share.map((v,i)=>`<span class="hc" style="background:${col(v)};color:${v/mx>.55?'#fff':'#4a363d'};animation-delay:${r*60+i*30}ms">${v<1?'·':Math.round(v)}</span>`).join('')}${c.d>=1.5?`<span class="ha up"><span>↑ ${c.d}</span></span>`:c.d<=-1.5?`<span class="ha dn"><span>↓ ${-c.d}</span></span>`:'<span class="ha fl">持平</span>'}`).join('')}</div></div><div class="hmk">少<i></i>多（%）　↑↓ 為占比變化的百分點</div>`;
+  el.onclick=e=>{const b=e.target.closest('[data-hch]');if(b)practiceBy(el,S,'ch',b.dataset.hch)};
+}
+
+/* ---------- 必考考點 ---------- */
+function vCons(el,S){
+  const E=AN.exams.length,L=2*Math.PI*28,j=AN.subjects.indexOf(S);
+  el.innerHTML=`<p class="tag">圓圈＝${E} 場考試中出現幾場；長條＝110 到 115 年每年的題數。點「最近考法」看最新一次的真題與考選部答案，點「練這個考點」做相關考古題。考點以關鍵字比對題目歸類。</p><div class="cg">${S.cons.map((c,i)=>{const m=Math.max(...c.py,1);return `<div class="cc2" style="animation-delay:${i*.06}s"><svg viewBox="0 0 72 72"><circle class="rg" cx="36" cy="36" r="28"/><circle class="rf" cx="36" cy="36" r="28" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-p="${c.ex/E}"/><text x="36" y="38" text-anchor="middle">${c.ex}</text><text class="t2x" x="36" y="51" text-anchor="middle">/ ${E} 場</text></svg><strong>${esc(c.name)}</strong><div><span class="spk">${c.py.map((v,k)=>`<i style="height:${v/m*100}%;animation-delay:${.3+k*.08}s" title="${AN.years[k]} 年 ${v} 題"></i>`).join('')}</span><small style="color:var(--soft);font-size:13px">五年共 ${c.n} 題</small></div><div class="rq" hidden></div><div class="cb2"><button class="vbtn" data-tip="${i}">最近考法</button><button class="vbtn" data-cp="${i}">練這個考點</button></div></div>`}).join('')}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.rf').forEach(r=>r.style.strokeDashoffset=L*(1-r.dataset.p))));
+  el.onclick=e=>{if(BANK&&qkClick(e,BANK))return;
+    const t=e.target.closest('[data-tip]');if(t){const box=t.closest('.cc2').querySelector('.rq');if(!box.hidden){box.hidden=true;t.textContent='最近考法';return}
+      box.hidden=false;t.textContent='收起';box.innerHTML='<small>題庫載入中…</small>';
+      loadBank().then(B=>{const k=S.cons[+t.dataset.tip],rx=new RegExp(k.rx),r=B.filter(x=>x.j===j&&x.y!=='AI'&&rx.test(x.q+' '+x.o.join(' '))).sort(recent)[0];box.innerHTML=r?qkHTML(r,0):'<small>找不到相關題目</small>'}).catch(()=>{box.innerHTML='<small>題庫載入失敗</small>'});return}
+    const c=e.target.closest('[data-cp]');if(c){const k=S.cons[+c.dataset.cp];practiceBy(el,S,'rx',k.rx,k.name)}};
+}
+
+/* ---------- 老師的趨勢解讀 ---------- */
+function vTips(el,S,j){
+  const C=S.chs.filter(c=>c.ch!=='其他'&&c.n>=10),up=[...C].sort((a,b)=>b.d-a.d).filter(c=>c.d>=1).slice(0,3),dn=[...C].sort((a,b)=>a.d-b.d).filter(c=>c.d<=-1).slice(0,3);
+  const top=S.chs.filter(c=>c.ch!=='其他').slice(0,6),rest=Math.max(0,100-top.reduce((a,c)=>a+c.pct,0)),seg=[...top.map(c=>[c.ch,c.pct]),['其他章節',rest]];
+  const always=S.cons.filter(c=>c.ex===AN.exams.length),R=60,L=2*Math.PI*R;let acc=0;
+  const fmt=j===0?'111 年第二次起每場 <b>50 題</b>（之前 80 題），五個學門各 10 題，配分固定。':'112 年第三次起每場 <b>50 題</b>（之前 80 題）。';
+  const B=(h,body,d)=>`<div class="bub" style="animation-delay:${d}s">${MASC}<div><h4>${h}</h4>${body}</div></div>`;
+  el.innerHTML=`<div class="sum">
+  ${B('考試版圖',`<p>${fmt}</p><div class="pills">${S.secs.map(s=>`<span>${esc(s.sec)} ${s.pct.toFixed(1)}%</span>`).join('')}</div>`,0)}
+  ${B('讀書時間怎麼分',`<div class="dn2"><svg viewBox="0 0 160 160">${seg.map(([n,p],i)=>{const a=acc;acc+=p;return `<circle class="sg" cx="80" cy="80" r="${R}" stroke="${PAL[i]}" stroke-dasharray="0 ${L}" data-a="${a}" data-p="${p}" transform="rotate(-90 80 80)"/>`}).join('')}<text x="80" y="76" text-anchor="middle" style="font:900 22px 'Noto Sans TC';fill:var(--ink)">前 6 章</text><text x="80" y="100" text-anchor="middle" style="font:700 18px sans-serif;fill:var(--berry)">${Math.round(100-rest)}%</text></svg><div class="lg">${seg.map(([n,p],i)=>`<span><i style="background:${PAL[i]}"></i>${esc(n)}　<b>${p.toFixed(1)}%</b></span>`).join('')}</div></div><p>前六個章節就占了約 <b>${Math.round(100-rest)}%</b>，先把它們讀熟最划算。</p>`,.25)}
+  ${B('越考越多 ↑',up.length?`<ul>${up.map(c=>`<li><b>${esc(c.ch)}</b>：近三年占比增加 ${c.d} 個百分點</li>`).join('')}</ul><p>這些章節近年出題變多，考前要多練。</p>`:'<p>各章節占比大致穩定，沒有明顯上升的章節。</p>',.5)}
+  ${B('比較少考了 ↓',dn.length?`<ul>${dn.map(c=>`<li>${esc(c.ch)}：減少 ${-c.d} 個百分點</li>`).join('')}</ul><p>還是會考，但可以排在後面複習。</p>`:'<p>沒有明顯下降的章節。</p>',.75)}
+  ${B('場場都考的考點',always.length?`<div class="pills">${always.map(c=>`<span>${esc(c.name)}</span>`).join('')}</div><p>這 ${always.length} 個考點 ${AN.exams.length} 場考試<b>每一場都有出現</b>，一定要會。</p>`:`<div class="pills">${S.cons.slice(0,5).map(c=>`<span>${esc(c.name)}（${c.ex} 場）</span>`).join('')}</div>`,1)}
+  ${B('怎麼用這一區',`<p>①在「考古題重點」由最常考的章節讀起、做真題卡 → ②用「五年熱度」找出近年變熱的章節 → ③在「必考考點」看最近考法 → ④到「考古題練習」與「AI 分析題」實戰。</p><p style="font-size:14px;color:var(--soft)">章節是依題目關鍵字自動歸類，少數題目可能歸到相近章節，比例供複習排序參考。</p>`,1.25)}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.sg').forEach(c=>{const a=+c.dataset.a,p=+c.dataset.p;c.style.strokeDashoffset=-L*a/100;c.style.strokeDasharray=`${L*p/100} ${L}`})));
+}
+
+/* ---------- 練習：啟動器與作答 ---------- */
+function poolOf(B,j,secs,ai){return B.filter(r=>r.j===j&&(!secs||secs.includes(r.sec))&&(ai?r.y==='AI':r.y!=='AI'))}
+function launcher(el,j,secs,ai,title){
+  withBank(el,B=>{
+    const P=poolOf(B,j,secs,ai);const grp=f=>{const m=new Map();P.forEach(r=>{const k=f(r);m.set(k,(m.get(k)||0)+1)});return [...m]};
+    const ex=grp(r=>ai?r.s:r.y+'-'+r.s).sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    const ch=grp(r=>r.ch).sort((a,b)=>b[1]-a[1]);const wr=(st.wrongB||[]).filter(id=>P.some(r=>r.i===id)).length;
+    el.innerHTML=`<div class="lau"><p class="tag">${esc(title)}：共 <b>${P.length}</b> 題${ai?'。AI 依近五年出題趨勢設計的模擬題，非歷屆試題。':'。答案以考選部公告為準，附參考說明。'}</p>
+    <div class="chips"><button class="chip big" data-go="r10">隨機 10 題</button><button class="chip big" data-go="r20">隨機 20 題</button>${wr?`<button class="chip" data-go="wr">只做我的錯題<small>${wr} 題</small></button>`:''}</div>
+    <h4>${ai?'依題組':'依年度場次（整份考卷）'}</h4><div class="chips">${ex.map(([k,n])=>`<button class="chip" data-ex="${esc(k)}">${ai?'AI '+esc(k):esc(k.split('-')[0])+' 年'+SN[+k.split('-')[1]]}<small>${n} 題</small></button>`).join('')}</div>
+    <h4>依章節</h4><div class="chips">${ch.map(([k,n])=>`<button class="chip" data-ch="${esc(k)}">${esc(k)}<small>${n} 題</small></button>`).join('')}</div></div>`;
+    const back=()=>launcher(el,j,secs,ai,title);
+    el.onclick=e=>{const b=e.target.closest('[data-go],[data-ex],[data-ch]');if(!b||!el.querySelector('.lau'))return;const d=b.dataset;let L,t;
+      if(d.go==='r10'||d.go==='r20'){L=shuffle(P).slice(0,d.go==='r10'?10:20);t='隨機 '+L.length+' 題'}
+      else if(d.go==='wr'){L=P.filter(r=>st.wrongB.includes(r.i));t='我的錯題'}
+      else if(d.ex){L=P.filter(r=>(ai?String(r.s):r.y+'-'+r.s)===d.ex).sort((a,b)=>a.n-b.n);t=b.firstChild.textContent}
+      else{L=shuffle(P.filter(r=>r.ch===d.ch));t=d.ch}
+      quiz(el,L,t,back)};
+  });
+}
+function practiceBy(el,S,kind,key,label){
+  const j=AN.subjects.indexOf(S),pane=$('pane');
+  withBank(pane,B=>{const rx=kind==='rx'?new RegExp(key):null;
+    const L=shuffle(B.filter(r=>r.j===j&&r.y!=='AI'&&(kind==='ch'?r.ch===key:rx.test(r.q+' '+r.o.join(' ')))));
+    const back=()=>{render()};quiz(pane,L,(label||key)+'（考古題）',back)});
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[a[i],a[k]]=[a[k],a[i]]}return a}
+function quiz(el,L,title,back){
+  el.onclick=null;let ix=0,ok=0,an=0;const wrongNow=[];
+  if(!L.length){el.innerHTML='<div class="empty"><strong>這裡還沒有題目</strong><button class="vbtn" data-bk="1">返回</button></div>';el.querySelector('[data-bk]').onclick=back;return}
+  function card(){const r=L[ix],ans=r.a.split(''),gift=ans.length>1;
+    el.innerHTML=`<div class="qz qcard"><div class="qzt"><span class="tg">${esc(title)}</span><span>${ix+1} / ${L.length}　答對 ${ok}</span></div><div class="mprog"><i style="width:${ix/L.length*100}%"></i></div>
+    <div class="qzt"><span>${esc(exLab(r))}　第 ${r.n} 題</span><span>${esc(r.ch)}</span></div><h4>${esc(r.q)}</h4>
+    ${r.o.map((o,k)=>`<button class="opt" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<div class="exp" hidden></div>
+    <div class="qzn"><button class="vbtn" data-bk="1">結束練習</button><button class="vbtn on" data-nx="1" hidden>${ix+1<L.length?'下一題 →':'看成績'}</button></div></div>`;
+    let done=false;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const k='ABCD'[+b.dataset.k],good=ans.includes(k);
+      ans.forEach(a=>{const o=el.querySelector(`[data-k="${'ABCD'.indexOf(a)}"]`);o&&o.classList.add('right')});an++;if(!good){b.classList.add('wrong');b.classList.add('shake');wrongNow.push(r)}else ok++;
+      st.doneB=st.doneB||{};st.wrongB=st.wrongB||[];st.doneB[r.i]=good;st.wrongB=st.wrongB.filter(x=>x!==r.i);if(!good)st.wrongB.push(r.i);save();stats();
+      const ex=el.querySelector('.exp');ex.hidden=false;ex.innerHTML=(gift?`<span class="gift">本題答案為 ${esc(r.a)}（一律給分或更正答案）</span><br>`:'')+`<b>${good?'答對了！':'考選部答案：'+esc(r.a)}</b><br><small style="color:var(--soft)">${srcLab(r)}</small><br>${esc(r.e)}`;
+      el.querySelector('[data-nx]').hidden=false;if(good)burst(b)});
+    el.querySelector('[data-nx]').onclick=()=>{ix++;ix<L.length?card():result()};
+    el.querySelector('[data-bk]').onclick=()=>an?result():back();
+    try{el.scrollIntoView({block:'nearest'})}catch(e){}
+  }
+  function result(){const n=Math.max(1,an),R=60,C=2*Math.PI*R,p=Math.min(1,ok/n);
+    el.innerHTML=`<div class="qz res"><svg viewBox="0 0 150 150"><circle class="rg" cx="75" cy="75" r="${R}"/><circle class="rf" cx="75" cy="75" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}"/><text x="75" y="86" text-anchor="middle">${Math.round(p*100)}%</text></svg><h3>${esc(title)}：答對 ${ok} / ${n} 題</h3><p>${p>=.8?'太厲害了，繼續保持！':p>=.6?'不錯喔，錯的題目已收進錯題本。':'沒關係，錯的題目已收進錯題本，再練一次會更好。'}</p><div class="qzn">${wrongNow.length?'<button class="vbtn" data-rw="1">馬上重做錯的題目</button>':''}<button class="vbtn on" data-bk="1">回到選單</button></div></div>`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=el.querySelector('.rf');if(f)f.style.strokeDashoffset=C*(1-p)}));
+    el.querySelector('[data-bk]').onclick=back;const rw=el.querySelector('[data-rw]');if(rw)rw.onclick=()=>quiz(el,wrongNow.slice(),title+'・錯題重做',back);
+    if(p>=.8)burst(el.querySelector('svg'),14)}
+  card();
+}
+function burst(t,n=8){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=t.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('span');s.className='star';s.textContent='★';s.style.left=(r.left+r.width/2+scrollX)+'px';s.style.top=(r.top+r.height/2+scrollY)+'px';const a=Math.random()*Math.PI*2,d=40+Math.random()*60;s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}catch(e){}}
+
+
+/* ---------- 五科卡片共用 ---------- */
+const sjOf=id=>{const p=String(id).split('-');return +((p[2]||'0')[0])-1};
+const OLD={0:['med','phy'],1:['fun'],2:['ms'],3:['ob','ped'],4:['psy','ph']};
+const oldSel={};let oldSub='hot';
+const recent=(a,b)=>(+b.y-+a.y)||(b.s-a.s)||(a.n-b.n);
+const srcLab=r=>r.x?'參考說明（Claude 撰寫，待核實）':'參考說明（nursing-quiz 詳解）';
+
+/* 真題卡：作答後揭示官方答案 */
+function qkHTML(r,i){return `<div class="qk" data-qk="${esc(r.i)}" style="animation-delay:${i*.07}s"><div class="qkh"><span>${esc(exLab(r))}・第 ${r.n} 題</span>${r.a.length>1?'<span class="gift">更正／給分</span>':''}</div><p class="qks">${esc(r.q)}</p>${r.o.map((o,k)=>`<button class="qko" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<div class="qka" hidden><p><b>考選部答案：${esc(r.a)}</b>　${esc(r.a.split('').map(a=>r.o['ABCD'.indexOf(a)]).join('／'))}</p><details><summary>${srcLab(r)}</summary><p>${esc(r.e)}</p></details></div></div>`}
+function qkClick(e,B){const b=e.target.closest('.qko');if(!b)return false;const box=b.closest('.qk');if(box.classList.contains('done'))return true;
+  const r=B.find(x=>x.i===box.dataset.qk);if(!r)return true;const k='ABCD'[+b.dataset.k],good=r.a.includes(k);box.classList.add('done');
+  r.a.split('').forEach(a=>{const o=box.querySelector(`.qko[data-k="${'ABCD'.indexOf(a)}"]`);o&&o.classList.add('right')});if(!good)b.classList.add('wrong','shake');else burst(b,6);
+  st.doneB=st.doneB||{};st.wrongB=(st.wrongB||[]).filter(x=>x!==r.i);st.doneB[r.i]=good;if(!good)st.wrongB.push(r.i);save();stats();
+  const a=box.querySelector('.qka');a.hidden=false;a.classList.add('pop');return true}
+
+/* ---------- 考古題重點 ---------- */
+function vKey(el,S,j){
+  withBank(el,B=>{
+    const R=B.filter(r=>r.j===j&&r.y!=='AI'),C=S.chs.filter(c=>c.ch!=='其他'),E=AN.exams.length,mx=Math.max(...C.map(c=>c.pct));
+    el.innerHTML=`<p class="tag">依 110–115 年 ${E} 場考試、${S.n} 題實際出題統計，由最常考的章節排起。點章節展開：五年變化與最近幾次的真題卡，先作答再看答案。<b>答案一律以考選部公告為準</b>。章節依題目關鍵字自動歸類，少數題目可能歸到相近章節。</p>
+    <div class="kl">${C.map((c,i)=>`<div class="ki${i?'':' open'}" data-ki="${i}"><button class="kh"><span class="kn">${i+1}</span><span class="kt"><strong>${esc(c.ch)}</strong><small>${esc(c.sec)}・共 ${c.n} 題・${E} 場中出現 ${c.ex} 場</small><span class="kb"><i style="width:${c.pct/mx*100}%;animation-delay:${i*.05}s"></i></span></span><span class="kp2">${c.pct.toFixed(1)}%${c.d>=1.5?'<em class="up">↑ 變多</em>':c.d<=-1.5?'<em class="dn">↓ 變少</em>':''}</span></button><div class="kd"></div></div>`).join('')}</div>`;
+    const fill=it=>{const c=C[+it.dataset.ki],d=it.querySelector('.kd');if(d.dataset.f)return;d.dataset.f=1;
+      const Q=R.filter(r=>r.ch===c.ch).sort(recent),pick=[...Q.filter(r=>r.m),...Q.filter(r=>!r.m)].slice(0,6),m=Math.max(...c.share,1);
+      d.innerHTML=`<div class="ky">${AN.years.map((y,k)=>`<span><i style="height:${Math.max(4,c.share[k]/m*100)}%;animation-delay:${k*.09}s"></i><b>${c.share[k]<1?'·':Math.round(c.share[k])+'%'}</b><small>${y}</small></span>`).join('')}</div>
+      <div class="kc">${pick.map(qkHTML).join('')}</div>
+      <div class="cb2" style="display:flex;gap:8px;margin-top:10px"><button class="vbtn on" data-kall="${esc(c.ch)}">練這一章全部 ${Q.length} 題</button></div>`};
+    el.querySelectorAll('.ki.open').forEach(fill);
+    el.onclick=e=>{if(qkClick(e,B))return;
+      const h=e.target.closest('.kh');if(h){const it=h.parentElement;it.classList.toggle('open');if(it.classList.contains('open'))fill(it);return}
+      const nv=e.target.closest('.kpv,.knx');if(nv){const kc=nv.parentElement.querySelector('.kc');kc.scrollBy({left:(nv.classList.contains('knx')?1:-1)*kc.clientWidth*.9,behavior:'smooth'});return}
+      const a=e.target.closest('[data-kall]');if(a)practiceBy(el,S,'ch',a.dataset.kall)};
+  });
+}
+
+
+/* ---------- 依考古題新增的動畫圖解 ---------- */
+const NEWI={"0": [{"t": "自主神經：交感 vs 副交感", "rx": "交感|自主神經|自律神經", "pts": ["交感興奮：<b>瞳孔放大、心跳加快、支氣管擴張</b>、腸胃蠕動與分泌減少", "副交感興奮：瞳孔縮小、心跳變慢、腸胃蠕動與分泌增加", "副交感節前、節後都分泌<b>乙醯膽鹼</b>；交感節後大多分泌<b>正腎上腺素</b>", "交感使入球小動脈收縮 → <b>腎絲球過濾率下降</b>"], "v": [["pair", {"a": "交感", "b": "副交感", "r": [["瞳孔", "放大", "縮小"], ["心跳", "加快", "變慢"], ["支氣管", "擴張", "收縮"], ["腸胃蠕動", "減少", "增加"], ["節後傳導物質", "正腎上腺素（大多）", "乙醯膽鹼"]]}]], "n": 15}, {"t": "神經膠細胞分工", "rx": "膠細胞|髓鞘|許旺", "pts": ["中樞神經髓鞘由<b>寡突膠細胞</b>形成；周邊神經髓鞘由<b>許旺氏細胞</b>形成", "<b>微膠細胞</b>負責吞噬", "<b>星狀膠細胞</b>參與血腦障壁與支持", "<b>室管膜細胞</b>與腦脊髓液的產生有關"], "v": [["match", {"c": ["形成髓鞘", "吞噬", "血腦障壁", "腦脊髓液"], "i": [["寡突膠細胞（中樞）", 0], ["許旺氏細胞（周邊）", 0], ["微膠細胞", 1], ["星狀膠細胞", 2], ["室管膜細胞", 3]]}]], "n": 8}, {"t": "先天 vs 後天免疫、免疫球蛋白", "rx": "免疫|IgG|IgA|IgM|IgE|抗體", "pts": ["巨噬細胞、嗜中性球、NK 細胞、肥大細胞屬<b>先天性免疫</b>，無專一性與記憶", "B 細胞、漿細胞、T 細胞屬<b>後天性免疫</b>；漿細胞分泌抗體", "IgG 唯一能<b>通過胎盤</b>；IgA 在<b>黏膜、乳汁</b>；IgM 感染<b>最早</b>出現；IgE 管<b>過敏</b>", "疫苗再次接觸的次級反應：抗體產生較快、濃度較高、親和力增加"], "v": [["match", {"c": ["先天性免疫", "後天性免疫"], "i": [["巨噬細胞", 0], ["嗜中性球", 0], ["自然殺手細胞（NK）", 0], ["肥大細胞", 0], ["B 淋巴球", 1], ["漿細胞", 1], ["T 淋巴球", 1]]}]], "n": 58}, {"t": "病毒與相關疾病", "rx": "病毒", "pts": ["<b>EB 病毒</b>：鼻咽癌、淋巴瘤、傳染性單核球增多症", "<b>人類乳突病毒</b>：子宮頸癌；<b>B、C 型肝炎病毒</b>：肝細胞癌", "疱疹病毒科（EBV、CMV、VZV）會<b>潛伏感染</b>；麻疹病毒為急性感染", "狂犬病、麻疹暴露後接種疫苗可預防發病"], "v": [["match", {"c": ["鼻咽癌／淋巴瘤", "子宮頸癌", "肝細胞癌", "水痘／帶狀疱疹"], "i": [["EB 病毒（EBV）", 0], ["人類乳突病毒（HPV）", 1], ["B 型肝炎病毒", 2], ["C 型肝炎病毒", 2], ["水痘帶狀疱疹病毒（VZV）", 3]]}]], "n": 60}, {"t": "常考細菌與代表疾病", "rx": "鏈球菌|變形桿菌|梭菌|MRSA|葡萄球菌", "pts": ["<b>化膿性鏈球菌</b>咽喉炎未治療 → 風濕熱、腎絲球腎炎", "<b>奇異變形桿菌</b>產生尿素酶 → 鹼性尿、磷酸銨鎂結石", "<b>困難梭菌</b> → 偽膜性腸炎", "醫院 MRSA 群聚：最主要靠<b>手部衛生</b>阻斷"], "v": [["match", {"c": ["風濕熱", "尿素酶結石", "偽膜性腸炎", "接觸傳播（手部衛生）"], "i": [["化膿性鏈球菌", 0], ["奇異變形桿菌", 1], ["困難梭菌", 2], ["MRSA", 3]]}]], "n": 20}, {"t": "藥物作用機轉配對", "rx": "selegiline|albuterol|metoprolol|propranolol|atropine|diphenhydramine|amiodarone|膽鹼|β", "pts": ["Selegiline：抑制 <b>MAO-B</b>（巴金森氏症）", "Albuterol：<b>β2 致效</b>，擴張支氣管治療氣喘；propranolol 非選擇性 β 阻斷，氣喘禁用", "Metoprolol：選擇性 <b>β1 阻斷</b>", "Diphenhydramine 有<b>抗膽鹼</b>作用，會抵消膽鹼酯酶抑制劑", "Amiodarone 含碘，長期使用可能<b>甲狀腺功能異常</b>"], "v": [["match", {"c": ["抑制 MAO-B", "β2 致效", "β1 阻斷", "抗膽鹼", "影響甲狀腺"], "i": [["Selegiline", 0], ["Albuterol", 1], ["Metoprolol", 2], ["Diphenhydramine", 3], ["Amiodarone", 4]]}]], "n": 39}], "1": [{"t": "護理過程與護理目標", "rx": "護理過程|護理目標|護理診斷|評值|PES|護理計畫", "pts": ["五步驟：<b>評估 → 診斷 → 計畫 → 執行 → 評值</b>", "護理目標以<b>病人為主詞</b>、具體可測量", "認知目標：能說出；技能目標：能正確操作；<b>情意目標：願意</b>"], "v": [["flow", {"n": ["評估｜收集主客觀資料", "診斷｜PES 格式", "計畫｜訂定目標與措施", "執行", "評值｜目標是否達成"], "loop": "↺ 依評值修正計畫"}], ["match", {"c": ["認知目標", "情意目標", "技能目標"], "i": [["能說出三項預防傷口感染的方法", 0], ["願意學習傷口照護技巧", 1], ["能正確操作換藥技術", 2]]}]], "n": 29}, {"t": "焦點記錄 D.A.R.T.", "rx": "焦點記錄|DART|D\\.A\\.R\\.T|SOAP|護理紀錄", "pts": ["D（Data）：主觀與客觀資料", "A（Action）：護理措施", "R（Response）：病人反應", "T（Teaching）：護理指導"], "v": [["match", {"c": ["D 資料", "A 措施", "R 反應", "T 指導"], "i": [["個案皺著眉頭一臉痛苦", 0], ["依醫囑給與 acetaminophen 500 mg", 1], ["服藥後疼痛指數由 7 分降為 3 分", 2], ["教導翻身時避免傷口牽扯的方法", 3]]}]], "n": 16}, {"t": "導尿：男女比較", "rx": "導尿|尿管", "pts": ["女性尿道約 4～5 公分，導尿管插入約 <b>5～7.5 公分</b>", "男性尿道約 18～20 公分，插入約 <b>17～22.5 公分</b>，陰莖提起與身體呈 60～90 度", "反射性尿失禁可輕敲恥骨上方、撫摸大腿內側刺激排尿"], "v": [["pair", {"a": "女性", "b": "男性", "r": [["尿道長度", "4～5 cm", "18～20 cm"], ["導尿管插入", "5～7.5 cm", "17～22.5 cm"]]}]], "n": 23}, {"t": "管理理論與激勵", "rx": "管理|理論|激勵|Herzberg|赫茲伯格|賀茲伯格|McGregor|杜拉克", "pts": ["傳統（古典）管理：重視<b>工作效率</b>", "McGregor <b>Y 理論</b>：人會主動追求責任；X 理論：人逃避責任需被指揮", "彼得杜拉克<b>目標管理</b>：主管與部屬共同設定目標，屬參與式管理", "Herzberg 雙因子：<b>激勵因素</b>來自工作本身（成就、賞識、升遷、成長）；<b>保健因素</b>只能減少不滿（薪資、環境、領導方式、同儕）"], "v": [["match", {"c": ["激勵因素", "保健因素"], "i": [["提供明確升遷機會", 0], ["專業能力進階（成長）", 0], ["工作被賞識", 0], ["薪資福利", 1], ["工作環境", 1], ["主管領導方式", 1], ["同儕關係", 1]]}], ["match", {"c": ["傳統管理", "X 理論", "Y 理論", "目標管理"], "i": [["重視工作效率", 0], ["人逃避責任、喜歡被指揮", 1], ["人會主動接受並追求責任", 2], ["主管與部屬共同設定目標", 3]]}]], "n": 92}, {"t": "品質管理工具", "rx": "品質|品管|魚骨|柏拉圖|管制圖|流程圖|PDCA", "pts": ["<b>魚骨圖</b>：分析因果關係", "<b>柏拉圖</b>：80/20 找出主要原因", "<b>管制圖</b>：監測流程變異是否超出管制界限", "<b>流程圖</b>：找出流程中的問題點", "PDCA 的 <b>Check</b>：查核措施落實度與成效"], "v": [["match", {"c": ["魚骨圖", "柏拉圖", "管制圖", "流程圖"], "i": [["分析問題的因果關係", 0], ["找出最重要的少數原因", 1], ["監測流程是否超出管制界限", 2], ["找出流程中的問題點", 3]]}]], "n": 30}, {"t": "護理照護模式", "rx": "護理模式|功能性護理|成組護理|全責護理|個案管理", "pts": ["<b>功能性護理</b>：以工作為中心，每人只負責一部分任務（如專責發藥）", "<b>全責護理</b>：一位護理師負責病人 24 小時的照護規劃", "<b>個案管理</b>：評估需求、連結與協調多元資源，提供持續性照護"], "v": [["match", {"c": ["功能性護理", "成組護理", "全責護理", "個案管理"], "i": [["每位護理師只負責一部分技術或任務", 0], ["小組長帶領組員照顧一群病人", 1], ["一位護理師負責病人 24 小時照護規劃", 2], ["連結協調社區資源、持續追蹤", 3]]}]], "n": 13}, {"t": "死亡後的遺體變化", "rx": "遺體|屍僵|屍斑|屍冷", "pts": ["最先出現的變化是<b>屍冷</b>", "<b>屍斑</b>約死後 20～30 分鐘出現，約 2 小時最明顯；受壓處不形成屍斑", "<b>屍僵</b>約死後 2～4 小時開始，由下頷、頸部開始，約 12 小時遍及全身", "遺體護理：假牙裝回維持外觀、戴手套、可讓家屬參與、以溫水擦拭"], "v": [["range", {"max": 24, "tk": [0, 6, 12, 18, 24], "lab": "死亡後時間", "u": " h", "r": [[0.3, 2, "屍斑出現 → 最明顯"], [2, 12, "屍僵開始 → 遍及全身"]]}]], "n": 13}], "2": [{"t": "ANC 計算與化療", "rx": "ANC|嗜中性|白血球|化學治療|化療", "pts": ["ANC＝WBC ×（Seg％＋Band％）", "例：WBC 2,300、Seg 40％、Band 3％ → ANC 989，暫不宜接受化學治療", "ANC 過低時注意感染，需保護性措施", "G-CSF（Filgrastim）刺激<b>嗜中性白血球</b>生成"], "v": [["anc", {}]], "n": 37}, {"t": "動脈血液氣體判讀", "rx": "動脈血液氣體|ABG|PaCO|酸中毒|鹼中毒|酸鹼", "pts": ["正常：pH <b>7.35～7.45</b>、PaCO₂ <b>35～45</b> mmHg、HCO₃⁻ <b>22～26</b> mEq/L", "先看 pH 判斷酸或鹼，再看 PaCO₂（呼吸）與 HCO₃⁻（代謝）誰造成", "持續換氣不足 → CO₂ 滯留 → 呼吸性酸中毒", "急性代謝性酸中毒時呼吸加深加快（Kussmaul）代償"], "v": [["abg", {}]], "n": 41}, {"t": "身體評估徵象配對", "rx": "徵象|sign|Murphy|Rovsing|McBurney|Chvostek|Trousseau|Kernig|Brudzinski|Homan", "pts": ["Murphy 徵象：<b>膽囊炎</b>", "Rovsing 徵象、McBurney 點壓痛：<b>闌尾炎</b>", "Cullen、Grey Turner 徵象：<b>急性胰臟炎</b>", "Chvostek、Trousseau 徵象：<b>低血鈣</b>", "Kernig、Brudzinski 徵象：<b>腦膜刺激</b>"], "v": [["match", {"c": ["膽囊炎", "闌尾炎", "胰臟炎", "低血鈣", "腦膜刺激"], "i": [["Murphy 徵象", 0], ["Rovsing 徵象", 1], ["McBurney 點壓痛", 1], ["Cullen／Grey Turner 徵象", 2], ["Chvostek 徵象", 3], ["Trousseau 徵象", 3], ["Kernig 徵象", 4], ["Brudzinski 徵象", 4]]}]], "n": 50}, {"t": "放射線治療與防護距離", "rx": "放射", "pts": ["輻射暴露量與<b>距離平方成反比</b>：距離 1 → 3 呎，暴露量減為 1/9", "防護三原則：<b>時間、距離、屏蔽</b>", "體外照射完畢後，身體與分泌物<b>不具</b>輻射性", "體內非封閉式照射：尿液具輻射性，排入馬桶沖水至少 2 次"], "v": [["dist", {}]], "n": 21}, {"t": "休克的分類與改善指標", "rx": "休克", "pts": ["低血容積性：出血、體液流失 → 優先輸液或血品", "心因性：心臟收縮功能衰竭，如急性心肌梗塞", "分佈性：敗血性、過敏性、神經性（如高位脊髓損傷）", "改善指標：未用升壓劑收縮壓回升、<b>尿量 ≥30 mL/hr</b>"], "v": [["match", {"c": ["低血容積性", "心因性", "分佈性"], "i": [["大量出血", 0], ["嚴重腹瀉嘔吐脫水", 0], ["急性心肌梗塞", 1], ["嚴重感染（敗血症）", 2], ["藥物過敏", 2], ["高位脊髓損傷", 2]]}]], "n": 36}, {"t": "左心 vs 右心衰竭", "rx": "心衰竭", "pts": ["<b>左</b>心衰竭 → <b>肺</b>鬱血：呼吸困難、端坐呼吸、囉音、粉紅色泡沫痰", "<b>右</b>心衰竭 → <b>全身</b>鬱血：頸靜脈怒張、肝腫大、腹水、下肢水腫"], "v": [["pair", {"a": "左心衰竭", "b": "右心衰竭", "r": [["鬱血部位", "肺循環", "體循環"], ["呼吸", "呼吸困難、端坐呼吸", "—"], ["肺部", "囉音、粉紅泡沫痰", "—"], ["周邊", "—", "頸靜脈怒張、下肢水腫"], ["腹部", "—", "肝腫大、腹水"]]}]], "n": 8}, {"t": "石膏與骨折：神經血管評估", "rx": "石膏|骨折|牽引|腔室", "pts": ["長腿石膏：患肢<b>抬高高於心臟</b>，不可用吹風機吹熱風", "患肢蒼白冰冷、感覺異常要<b>立即報告</b>", "修整石膏邊緣（向外翻或包覆）避免摩擦皮膚", "急性扭傷 RICE：休息、冰敷、加壓、抬高，<b>不可按摩</b>"], "v": [["chk2", {"i": ["被動伸展時劇痛", "蒼白、冰冷", "脈搏減弱或摸不到", "感覺異常、麻木", "無法活動"], "ok": "目前正常：持續定時評估神經血管狀態", "bad": "出現異常：立即通知醫師，必要時鬆開石膏或敷料"}]], "n": 27}], "3": [{"t": "產程四期", "rx": "產程|子宮頸開|分娩", "pts": ["第一產程：規律宮縮到子宮頸<b>全開 10 公分</b>，時間最長", "第二產程：全開到胎兒娩出", "第三產程：胎兒娩出到胎盤娩出", "第四產程：胎盤娩出後約 1～2 小時，觀察出血", "子宮頸開 9 公分、胎頭下降有便意時，常見<b>早期減速</b>（胎頭受壓）"], "v": [["flow", {"n": ["第一產程｜規律宮縮 → 子宮頸全開", "第二產程｜全開 → 胎兒娩出", "第三產程｜胎兒娩出 → 胎盤娩出", "第四產程｜產後 1～2 小時觀察出血"]}]], "n": 63}, {"t": "Rubin 產後心理調適", "rx": "Rubin|魯賓|盧賓", "pts": ["<b>接受期</b>（產後最初 1～2 天，部分教科書寫 1～3 天）：被動依賴、以自身需求為主、反覆談論生產經驗", "<b>緊執期</b>（約產後 3～10 天）：主動學習照顧新生兒、關注自身功能恢復", "<b>放手期</b>：接納新的母親角色與家庭關係"], "v": [["flow", {"n": ["接受期｜被動依賴、談生產經驗", "緊執期｜主動學習育兒", "放手期｜接納母親新角色"]}], ["match", {"c": ["接受期", "緊執期"], "i": [["反覆談論自己的生產過程", 0], ["想吃、想睡，以自己需要為主", 0], ["詢問如何增加奶量", 1], ["主動觀察寶寶吸吮狀況", 1]]}]], "n": 5}, {"t": "新生兒反射何時消失", "rx": "反射", "pts": ["眨眼、吞嚥、作嘔反射屬保護性反射，<b>終生存在</b>", "擁抱（摩羅）反射約 4～6 個月消失", "吸吮反射約 3～4 個月轉為自主動作", "巴賓斯基反射約 <b>1～2 歲</b>消失"], "v": [["match", {"c": ["終生存在", "約 3～6 個月消失", "約 1～2 歲消失"], "i": [["眨眼反射", 0], ["吞嚥反射", 0], ["作嘔反射", 0], ["擁抱（摩羅）反射", 1], ["吸吮反射", 1], ["巴賓斯基反射", 2]]}]], "n": 20}, {"t": "兒童傳染病隔離", "rx": "隔離|水痘|麻疹|猩紅熱|德國麻疹", "pts": ["水痘：空氣＋接觸隔離，直到水疱全部結痂", "麻疹：空氣隔離，至出疹後 4 天", "猩紅熱：飛沫隔離，至有效抗生素治療後 24 小時", "德國麻疹：飛沫隔離，至出疹後 7 天"], "v": [["match", {"c": ["空氣＋接觸", "空氣", "飛沫"], "i": [["水痘", 0], ["麻疹", 1], ["猩紅熱", 2], ["德國麻疹", 2]]}]], "n": 29}, {"t": "兒童疼痛評估量表", "rx": "FLACC|疼痛評估|疼痛量表|臉譜", "pts": ["<b>FLACC</b>：臉部表情、腿部動作、活動、哭泣、可安撫度，每項 0～2 分，總分 0～10", "FLACC 適用約 2 個月～7 歲、無法自述疼痛的幼兒", "能指認表情圖的幼兒可用臉譜量表；懂數字的學齡兒童可用數字量表"], "v": [["match", {"c": ["FLACC", "臉譜量表", "數字量表"], "i": [["無法自述疼痛的嬰幼兒", 0], ["看表情圖選出自己的痛", 1], ["懂數字概念的學齡兒童", 2]]}]], "n": 6}, {"t": "產科常用藥物", "rx": "Ritodrine|ritodrine|Yutopar|MgSO|硫酸鎂|oxytocin|Oxytocin|催產素|misoprostol|PGE2", "pts": ["Ritodrine（Yutopar）：安胎；副作用心跳快、低血鉀、高血糖、肺水腫", "MgSO₄：預防子癇抽搐；中毒解藥 calcium gluconate", "Oxytocin 引產需由<b>低劑量</b>開始逐步調整", "PGE2 促進子宮頸成熟；misoprostol 易造成子宮過度收縮"], "v": [["match", {"c": ["安胎", "預防子癇抽搐", "促進宮縮引產", "促子宮頸成熟"], "i": [["Ritodrine（Yutopar）", 0], ["MgSO₄", 1], ["Oxytocin", 2], ["PGE2", 3]]}]], "n": 19}, {"t": "避孕方法與原理", "rx": "避孕", "pts": ["子宮內避孕器：使子宮內膜產生異物反應，干擾著床；裝置後教導<b>確認尾線</b>", "口服避孕藥：抑制排卵；每日服用若忘記，12 小時內補吃", "哺乳期宜選不含雌激素的方法"], "v": [["match", {"c": ["干擾著床", "抑制排卵", "阻隔精卵"], "i": [["子宮內避孕器", 0], ["口服避孕藥", 1], ["保險套", 2]]}]], "n": 17}], "4": [{"t": "思覺失調症：正性 vs 負性", "rx": "思覺失調", "pts": ["<b>正性症狀</b>：幻覺、妄想、思考障礙，與多巴胺活性過高有關", "<b>負性症狀</b>：情感淡漠、社交退縮、自我照顧差", "缺乏病識感、拒服藥的病人，出院前可與團隊討論<b>長效針劑</b>"], "v": [["match", {"c": ["正性症狀", "負性症狀"], "i": [["幻覺", 0], ["妄想", 0], ["思考障礙", 0], ["情感淡漠", 1], ["社交退縮", 1], ["自我照顧差", 1]]}]], "n": 70}, {"t": "雙相情緒障礙症分型", "rx": "雙相|躁症|躁期|輕躁", "pts": ["第一型：至少一次<b>躁症</b>發作", "第二型：從未躁症，有<b>輕躁</b>與重鬱發作交替", "躁症衣著暴露：給予現實感、行為約定，必要時限制行為"], "v": [["pair", {"a": "第一型", "b": "第二型", "r": [["躁症發作", "至少一次", "從未有"], ["輕躁發作", "可有", "至少一次"], ["重鬱發作", "可有可無", "至少一次"]]}]], "n": 47}, {"t": "渥太華健康促進五大行動", "rx": "渥太華", "pts": ["建立健康公共政策：立法或制定政策", "創造支持性環境：改變環境，讓健康選擇更容易（如無障礙設施、素食餐廳普及）", "強化社區行動力：動員社區居民與單位參與（如培訓戒菸種子、聯繫學校工廠）", "發展個人技巧：衛教、技巧訓練（如營養講座）", "調整健康服務方向：醫療體系轉向預防與健康促進"], "v": [["match", {"c": ["建立健康公共政策", "創造支持性環境", "強化社區行動力", "發展個人技巧"], "i": [["立法規範菸品販售", 0], ["增設無障礙設施降低跌倒", 1], ["普及物美價廉的素食餐廳", 1], ["培訓社區戒菸種子志工", 2], ["聯繫學校、工廠、醫院共同推動", 2], ["舉辦營養講座", 3]]}]], "n": 8}, {"t": "流行病學研究設計", "rx": "世代|病例對照|研究法|研究設計|時序性|因果", "pts": ["<b>世代研究</b>：由因追果，可算相對危險性（RR）", "<b>病例對照研究</b>：由果追因，算勝算比（OR），適合罕見疾病", "判斷因果關係唯一必要條件：<b>時序性</b>"], "v": [["pair", {"a": "世代研究", "b": "病例對照研究", "r": [["方向", "由因追果", "由果追因"], ["指標", "相對危險性 RR", "勝算比 OR"], ["適合", "較常見的疾病", "罕見疾病"], ["成本", "時間長、花費高", "較快、較省"]]}]], "n": 13}, {"t": "家庭關係複雜數（博薩得）", "rx": "博薩得|Bossard|關係複雜", "pts": ["家庭關係複雜數＝（n² − n）÷ 2，n 為家庭成員數", "例：7 人 →（49 − 7）÷ 2＝21"], "v": [["boss", {}]], "n": 1}, {"t": "社區健康評估與資源", "rx": "社區健康評估|社區評估|社區資源|社區診斷|無形資源|人口金字塔", "pts": ["步驟：<b>文獻查證 → 實地調查 → 資料分析 → 社區健康診斷</b>", "無形資源：社區意識、社區規範；有形資源：志工團體、經費、設施", "人口金字塔需要男女各<b>五歲年齡組距</b>人數"], "v": [["flow", {"n": ["文獻查證", "實地調查", "資料分析", "社區健康診斷"]}], ["match", {"c": ["無形資源", "有形資源"], "i": [["社區意識", 0], ["社區規範", 0], ["環保志工團體", 1], ["社區補助經費", 1], ["運動中心", 1]]}]], "n": 25}]};
+const RXOLD={"med-0": "heparin|Heparin|warfarin|Warfarin|digoxin|Digoxin|毛地黃|抗凝", "med-1": "過敏", "med-2": "肝炎|消毒|滅菌", "med-3": "抗生素|mycin|cillin|cycline|vancomycin", "med-4": "腫瘤|癌", "phy-0": "氧解離|血紅素|氧合", "phy-1": "ADH|抗利尿|醛固酮|aldosterone", "phy-2": "心輸出|心搏量|Frank", "phy-3": "膜電位|動作電位|去極化", "phy-4": "胰島素|升糖素|胰島", "fun-0": "隔離|感染控制|洗手|手部衛生", "fun-1": "注射|給藥", "fun-2": "壓力性損傷|壓瘡|壓傷", "fun-3": "鼻胃管|灌食", "fun-4": "脈搏|血壓|體溫|呼吸速率", "ms-0": "血鉀|血鈣|血鈉|電解質", "ms-1": "糖尿病|低血糖|酮酸", "ms-2": "甲狀腺", "ms-3": "顱內壓|GCS|昏迷指數", "ms-4": "胸管|水封瓶|COPD|阻塞性肺", "ob-0": "胎心|減速", "ob-1": "子癇|子癲|妊娠高血壓|MgSO|硫酸鎂", "ob-2": "預產期|Naegele|妊娠週數", "ob-3": "子宮復舊|惡露|子宮底", "ob-4": "Apgar", "ped-0": "Erikson|艾瑞克森|Piaget|皮亞傑|發展", "ped-1": "法洛|Fallot|心室中隔|動脈導管|先天性心臟", "ped-2": "腸套疊|幽門|巨結腸", "ped-3": "川崎", "ped-4": "脫水", "ph-0": "三段五級|初段|次段|三段|級預防", "ph-1": "發生率|盛行率|敏感度|特異度|預測值", "ph-2": "健康信念|行為改變|跨理論", "ph-3": "傳染病|通報", "ph-4": "家庭發展|Duvall|家系圖|生態圖|APGAR", "psy-0": "lithium|Lithium|錐體外|惡性症候群|clozapine|抗精神病", "psy-1": "防衛機轉|合理化|投射|昇華|否認", "psy-2": "溝通|護病關係|同理", "psy-3": "自殺", "psy-4": "戒斷|酒精|酗酒|飲酒"};
+const CNT={"med-0": 7, "med-1": 20, "med-2": 22, "med-3": 26, "med-4": 63, "phy-0": 8, "phy-1": 17, "phy-2": 6, "phy-3": 8, "phy-4": 16, "fun-0": 19, "fun-1": 78, "fun-2": 16, "fun-3": 27, "fun-4": 102, "ms-0": 52, "ms-1": 46, "ms-2": 25, "ms-3": 17, "ms-4": 18, "ob-0": 40, "ob-1": 13, "ob-2": 14, "ob-3": 28, "ob-4": 1, "ped-0": 58, "ped-1": 18, "ped-2": 11, "ped-3": 4, "ped-4": 10, "ph-0": 24, "ph-1": 27, "ph-2": 11, "ph-3": 19, "ph-4": 8, "psy-0": 29, "psy-1": 19, "psy-2": 54, "psy-3": 23, "psy-4": 29};
+Object.entries(NEWI).forEach(([j,L])=>L.forEach((it,i)=>{V['x'+j+'-'+i]=it.v}));
+V['x2-2']=[['signs',{}],...V['x2-2']];
+V['psy-4'][0][1].st=1;
+const ZC2={g:'#a8e0c8',y:'#ffd8a8',r:'#ff9a9a'};
+function gbar(min,max,zs){const w=v=>(v-min)/(max-min)*100;return `<div class="gb">${zs.map(([a,b,l,k])=>`<span style="width:${w(b)-w(a)}%;background:${ZC2[k]}">${l}</span>`).join('')}<i class="nd"></i></div>`}
+Object.assign(VZ,{
+flow(el,c){
+  el.insertAdjacentHTML('beforeend',`<div class="fl">${c.n.map((x,i)=>`${i?'<i class="ar">↓</i>':''}<div class="fn">${x}</div>`).join('')}${c.loop?`<i class="ar lp">${c.loop}</i>`:''}</div><div class="btns"><button class="vbtn frp">↻ 再播一次</button></div>`);
+  const ns=[...el.querySelectorAll('.fn')];let tm=0;
+  const play=()=>{clearTimeout(tm);let k=0;ns.forEach(n=>n.classList.remove('on','past'));(function st(){if(!el.isConnected)return;ns.forEach((n,i)=>{n.classList.toggle('on',i===k);n.classList.toggle('past',i<k)});k++;if(k<ns.length)tm=setTimeout(st,850);else tm=setTimeout(()=>ns.forEach(n=>{n.classList.remove('on');n.classList.add('past')}),1100)})()};
+  el.querySelector('.frp').onclick=play;play();
+},
+anc(el){
+  el.insertAdjacentHTML('beforeend',`<div class="ctl"><div class="rng"><span>WBC<small>/mm³</small></span><input type="range" min="500" max="12000" step="100" value="2300" data-a="w" aria-label="WBC"><b></b></div><div class="rng"><span>Seg<small>分葉核 %</small></span><input type="range" min="0" max="90" value="40" data-a="s" aria-label="Seg"><b></b></div><div class="rng"><span>Band<small>帶狀核 %</small></span><input type="range" min="0" max="20" value="3" data-a="b" aria-label="Band"><b></b></div></div><div class="gv"><span class="big"></span><span class="gz"></span></div>${gbar(0,4000,[[0,500,'<500','r'],[500,1000,'500–999','y'],[1000,1500,'1000–1499','y'],[1500,4000,'≥1500','g']])}<p class="cap"></p>`);
+  const g=k=>+el.querySelector(`[data-a=${k}]`).value;
+  const up=()=>{const w=g('w'),s=g('s'),b=g('b'),a=Math.round(w*(s+b)/100);el.querySelectorAll('.rng b').forEach((x,i)=>x.textContent=[w,s+'%',b+'%'][i]);
+    el.querySelector('.big').textContent='ANC '+a.toLocaleString('en-US');const z=a<500?['嚴重低下','r']:a<1000?['中度低下','y']:a<1500?['輕度低下','y']:['未低下','g'];const q=el.querySelector('.gz');q.textContent=z[0];q.style.background=ZC2[z[1]];
+    el.querySelector('.nd').style.left=Math.min(100,a/40)+'%';el.querySelector('.cap').innerHTML=`ANC＝${w.toLocaleString('en-US')} ×（${s}％＋${b}％）＝<b>${a.toLocaleString('en-US')}</b>`};
+  el.addEventListener('input',up);up();
+},
+abg(el){
+  const P=[['正常',7.40,40,24],['持續換氣不足',7.30,58,26],['過度換氣',7.52,28,23],['DKA',7.20,24,12],['大量嘔吐',7.50,44,34],['慢性 CO₂ 滯留',7.37,60,33]];
+  const row=(l,k,mn,mx,st,v,zs)=>`<div class="ab"><div class="rng"><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${v}" data-g="${k}" aria-label="${l}"><b></b></div>${gbar(mn,mx,zs)}</div>`;
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${P.map((p,i)=>`<button class="vbtn${i?'':' on'}" data-ap="${i}">${p[0]}</button>`).join('')}</div>${row('pH','p',7,7.7,.01,7.4,[[7,7.35,'酸','r'],[7.35,7.45,'正常','g'],[7.45,7.7,'鹼','y']])}${row('PaCO₂','c',20,80,1,40,[[20,35,'低','y'],[35,45,'正常','g'],[45,80,'高','r']])}${row('HCO₃⁻','h',10,40,1,24,[[10,22,'低','r'],[22,26,'正常','g'],[26,40,'高','y']])}<div class="cr good abr"></div>`);
+  const g=k=>+el.querySelector(`[data-g=${k}]`).value;
+  const up=()=>{const ph=g('p'),pc=g('c'),hc=g('h'),rA=pc>45,rB=pc<35,mA=hc<22,mB=hc>26;let t;
+    if(ph<7.35)t=rA&&mA?'混合性酸中毒':rA?'呼吸性酸中毒'+(mB?'（部分代償）':'（未代償）'):mA?'代謝性酸中毒'+(rB?'（部分代償）':'（未代償）'):'酸血症：請再確認數值';
+    else if(ph>7.45)t=rB&&mB?'混合性鹼中毒':rB?'呼吸性鹼中毒'+(mA?'（部分代償）':'（未代償）'):mB?'代謝性鹼中毒'+(rA?'（部分代償）':'（未代償）'):'鹼血症：請再確認數值';
+    else t=rA&&mB?(ph<7.4?'呼吸性酸中毒（完全代償）':'代謝性鹼中毒（完全代償）'):rB&&mA?(ph<7.4?'代謝性酸中毒（完全代償）':'呼吸性鹼中毒（完全代償）'):(!rA&&!rB&&!mA&&!mB)?'正常':'pH 正常但數值異常：請再確認';
+    el.querySelectorAll('.ab').forEach((a,i)=>{const r=a.querySelector('input'),v=+r.value;a.querySelector('.rng b').textContent=i?v:v.toFixed(2);a.querySelector('.nd').style.left=((v-r.min)/(r.max-r.min)*100)+'%'});
+    const c=el.querySelector('.abr');c.textContent=t;c.className='cr abr '+(t==='正常'?'good':'badr');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+  el.addEventListener('input',()=>{el.querySelectorAll('[data-ap]').forEach(b=>b.classList.remove('on'));up()});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-ap]');if(!b)return;const p=P[+b.dataset.ap];[['p',p[1]],['c',p[2]],['h',p[3]]].forEach(([k,v])=>el.querySelector(`[data-g=${k}]`).value=v);el.querySelectorAll('[data-ap]').forEach(x=>x.classList.toggle('on',x===b));up()});
+  up();
+},
+dist(el){
+  el.insertAdjacentHTML('beforeend',`<div style="max-width:560px"><svg class="vs" viewBox="0 0 360 150"></svg></div><div class="rng"><span>距離</span><input type="range" min="1" max="6" step="0.5" value="1" aria-label="距離"><b></b></div><div class="gv"><span class="big"></span><span class="gz" style="background:#ffd8a8"></span></div>`);
+  const sv=el.querySelector('svg'),r=el.querySelector('input');
+  const up=()=>{const d=+r.value,x=96+d*40,e=100/(d*d);
+    sv.innerHTML=`<circle cx="56" cy="80" r="16" fill="#f2c14e"/><circle class="a-ring" cx="56" cy="80" r="30" fill="none" stroke="#f2c14e" stroke-width="3" style="transform-box:fill-box;transform-origin:center"/><circle class="a-ring" cx="56" cy="80" r="46" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".6" style="transform-box:fill-box;transform-origin:center;animation-delay:.5s"/>`+
+      `<line x1="56" y1="128" x2="${x}" y2="128" class="mk"/><text x="${(56+x)/2}" y="144" text-anchor="middle" class="lb">${d} 呎</text>`+
+      `<g style="transition:transform .3s" transform="translate(${x} 0)"><circle cx="0" cy="54" r="11" fill="#ffd9c7" stroke="#e3a98c" stroke-width="2"/><path d="M0 65v34M0 75l-14 12M0 75l14 12M0 99l-11 22M0 99l11 22" stroke="#8a6f78" stroke-width="4" stroke-linecap="round" fill="none"/></g>`+
+      `<text x="196" y="18" text-anchor="end">暴露量</text><rect x="204" y="6" width="140" height="16" rx="8" fill="var(--line)"/><rect x="204" y="6" width="${Math.max(2,e*1.4)}" height="16" rx="8" fill="#e8587e"/>`;
+    el.querySelector('.rng b').textContent=d+' 呎';el.querySelector('.big').textContent=(e>=10?e.toFixed(0):e.toFixed(1))+'%';el.querySelector('.gz').textContent=`1 ÷ ${d}²＝1/${+(d*d).toFixed(2)}`};
+  r.addEventListener('input',up);up();
+},
+boss(el){
+  el.insertAdjacentHTML('beforeend',`<div class="btns"><button class="vbtn" data-bn="-1">− 少一人</button><button class="vbtn" data-bn="1">＋ 多一人</button></div><svg class="vs" viewBox="0 0 360 230"></svg><div class="gv"><span class="big"></span><span class="gz" style="background:#c8eedd"></span></div>`);
+  const sv=el.querySelector('svg');let n=7;
+  const up=()=>{const P=[...Array(n)].map((_,i)=>[180+95*Math.cos(i/n*2*Math.PI-Math.PI/2),115+95*Math.sin(i/n*2*Math.PI-Math.PI/2)]);let g='',k=0;
+    for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)g+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#e8587e" stroke-width="1.6" opacity=".55" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="animation:dl .5s ${(k++)*.03}s forwards"/>`;
+    g+=P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#ffd9c7" stroke="#e3a98c" stroke-width="2"/>`).join('');sv.innerHTML=g;
+    el.querySelector('.big').textContent=`${n} 人 → ${(n*n-n)/2} 種關係`;el.querySelector('.gz').textContent=`（${n}² − ${n}）÷ 2`};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;n=Math.max(2,Math.min(10,n+ +b.dataset.bn));up()});up();
+},
+chk2(el,c){
+  const s=c.i.map(()=>false);
+  el.insertAdjacentHTML('beforeend',`<p class="vt">勾選目前觀察到的狀況</p><div class="ck">${c.i.map((x,j)=>`<button class="cb" data-c2="${j}" aria-pressed="false">${x}</button>`).join('')}</div><div class="cr"></div>`);
+  const up=()=>{const bad=s.some(Boolean),r=el.querySelector('.cr');r.className='cr '+(bad?'badr':'good');r.textContent=bad?c.bad:c.ok;r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop')};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-c2]');if(!b)return;const j=+b.dataset.c2;s[j]=!s[j];b.setAttribute('aria-pressed',s[j]);up()});up();
+}});
+
+
+/* ---------- 身體評估徵象動畫 ---------- */
+(function(){
+const SK='#ffe1d4',SL='#e8b9a4',HD='#ffd0b8',HL='#e3a98c',PN='#e8587e';
+const O=(x,y)=>`transform-box:view-box;transform-origin:${x}px ${y}px`;
+const hand=(x,y,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><g class="sgP"><rect x="-7" y="-50" width="14" height="38" rx="7" fill="${HD}" stroke="${HL}" stroke-width="2"/><circle r="15" fill="${HD}" stroke="${HL}" stroke-width="2"/></g></g>`;
+const pain=(x,y,d=0)=>`<g transform="translate(${x} ${y})"><path class="sgO" style="animation-delay:${d}s" d="M0-15L5-5 15-5 7 2 11 13 0 7-11 13-7 2-15-5-5-5Z" fill="${PN}"/></g>`;
+const torso=`<rect x="105" y="14" width="150" height="196" rx="56" fill="${SK}" stroke="${SL}" stroke-width="3"/><path d="M130 64q50 26 100 0" stroke="${SL}" stroke-width="2" fill="none"/><circle cx="180" cy="128" r="4" fill="${SL}"/><text x="98" y="26" text-anchor="end">病人右側</text><text x="262" y="26">左側</text>`;
+const lab=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="lb">${t}</text>`;
+const SG=[
+['Murphy','膽囊炎',
+ '手指壓在病人右上腹（右肋緣下），請病人深吸氣','吸氣時因疼痛而<b>突然停止吸氣</b>',
+ torso+`<g class="sgB" style="${O(180,60)}"><ellipse cx="155" cy="60" rx="20" ry="26" fill="#ffc6d0" opacity=".7"/><ellipse cx="205" cy="60" rx="20" ry="26" fill="#ffc6d0" opacity=".7"/></g>`+hand(142,104)+pain(142,104,.2)+`<text class="sgO" x="300" y="110" text-anchor="middle" style="animation-delay:.25s;fill:${PN};font-weight:700">吸氣中斷！</text>`+lab(180,200,'右上腹壓痛')],
+['McBurney 點','闌尾炎',
+ '找出肚臍與右前上髂棘連線上、靠右前上髂棘約 1/3 處按壓','該點<b>局部壓痛</b>',
+ torso+`<circle cx="122" cy="178" r="5" fill="#8a6f78"/><line x1="180" y1="128" x2="122" y2="178" stroke="#8a6f78" stroke-width="2" stroke-dasharray="5 4"/><circle class="sgO" cx="141" cy="161" r="8" fill="${PN}"/>`+lab(60,186,'右前上髂棘')+lab(205,124,'肚臍','start')+hand(141,161)+pain(141,161,.1)],
+['Rovsing','闌尾炎',
+ '按壓病人<b>左下腹</b>','卻引起<b>右下腹</b>疼痛',
+ torso+hand(212,168)+`<path class="sgD" d="M205 175Q180 205 150 175" stroke="${PN}" stroke-width="3" fill="none" stroke-dasharray="6 5" marker-end="url(#sgA)"/><defs><marker id="sgA" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="${PN}"/></marker></defs>`+pain(146,168,.1)+lab(212,206,'壓左下')+lab(146,206,'痛在右下')],
+['Cullen／Grey Turner','急性胰臟炎',
+ '視診腹部與腰側皮膚','Cullen：<b>臍周瘀青</b>；Grey Turner：<b>腰側瘀青</b>（後腹腔出血）',
+ torso+`<ellipse class="sgF" cx="180" cy="128" rx="24" ry="17" fill="#8d5aa8"/><ellipse class="sgF" style="animation-delay:.6s" cx="112" cy="150" rx="10" ry="26" fill="#8d5aa8"/><ellipse class="sgF" style="animation-delay:.6s" cx="248" cy="150" rx="10" ry="26" fill="#8d5aa8"/>`+lab(180,170,'Cullen')+lab(60,150,'Grey Turner')+lab(300,150,'Grey Turner')],
+['Chvostek','低血鈣',
+ '輕敲耳朵前方（顏面神經經過處）','同側<b>嘴角、臉部肌肉抽動</b>',
+ `<circle cx="180" cy="110" r="78" fill="${SK}" stroke="${SL}" stroke-width="3"/><ellipse cx="252" cy="112" rx="12" ry="20" fill="${SK}" stroke="${SL}" stroke-width="3"/><circle cx="150" cy="95" r="6" fill="#4a363d"/><circle cx="205" cy="95" r="6" fill="#4a363d"/><g class="sgW" style="${O(195,148)}"><path d="M155 145q20 14 40 3" stroke="#4a363d" stroke-width="4" fill="none" stroke-linecap="round"/></g>`+
+ `<circle cx="232" cy="120" r="9" fill="none" stroke="#8a6f78" stroke-width="2" stroke-dasharray="3 3"/><g class="sgT"><g transform="translate(236 116) rotate(45)"><rect x="-6" y="-44" width="12" height="40" rx="6" fill="${HD}" stroke="${HL}" stroke-width="2"/></g></g><circle class="sgO" cx="200" cy="150" r="14" fill="none" stroke="${PN}" stroke-width="3"/>`+lab(275,170,'敲這裡','start')],
+['Trousseau','低血鈣',
+ '上臂綁血壓計壓脈帶，加壓到高於收縮壓約 3 分鐘','<b>手腕與手指痙攣</b>（腕足痙攣）',
+ `<rect x="20" y="96" width="250" height="40" rx="20" fill="${SK}" stroke="${SL}" stroke-width="3"/><g class="sgC" style="${O(90,116)}"><rect x="50" y="86" width="80" height="60" rx="12" fill="#b8dcf5" stroke="#6aa9d8" stroke-width="3"/></g>`+
+ `<g class="sgH1"><circle cx="292" cy="116" r="24" fill="${HD}" stroke="${HL}" stroke-width="2"/><path d="M308 100h34M310 110h38M310 122h36M306 132h28" stroke="${HL}" stroke-width="7" stroke-linecap="round"/></g>`+
+ `<g class="sgH2"><circle cx="292" cy="116" r="24" fill="${HD}" stroke="${HL}" stroke-width="2"/><path d="M306 100q22 2 20 24M310 108q18 4 12 26M310 120q14 8 4 22M300 136l10 -18" stroke="${HL}" stroke-width="7" stroke-linecap="round" fill="none"/></g>`+lab(90,170,'壓脈帶加壓')+lab(300,170,'手部痙攣')],
+['Kernig','腦膜刺激',
+ '病人仰臥，髖與膝都屈曲 90 度，再把膝關節伸直','伸直時<b>疼痛、有阻力</b>無法伸直',
+ `<rect x="20" y="150" width="190" height="34" rx="17" fill="${SK}" stroke="${SL}" stroke-width="3"/><circle cx="30" cy="140" r="24" fill="${SK}" stroke="${SL}" stroke-width="3"/><line x1="200" y1="160" x2="200" y2="70" stroke="${SL}" stroke-width="22" stroke-linecap="round"/>`+
+ `<g class="sgK" style="${O(200,70)}"><line x1="200" y1="70" x2="290" y2="70" stroke="${SL}" stroke-width="20" stroke-linecap="round"/>${hand(290,70,180)}</g>`+pain(200,112,.2)+lab(200,206,'伸直膝蓋 → 腿後疼痛受阻')],
+['Brudzinski','腦膜刺激',
+ '病人仰臥，被動把頸部往前屈曲','<b>髖與膝不自主屈曲</b>',
+ `<rect x="60" y="150" width="150" height="34" rx="17" fill="${SK}" stroke="${SL}" stroke-width="3"/><g class="sgN" style="${O(70,160)}"><circle cx="42" cy="160" r="24" fill="${SK}" stroke="${SL}" stroke-width="3"/>${hand(30,140,-60)}</g>`+
+ `<g class="sgL" style="${O(205,167)}"><line x1="205" y1="167" x2="275" y2="167" stroke="${SL}" stroke-width="22" stroke-linecap="round"/><g class="sgS" style="${O(275,167)}"><line x1="275" y1="167" x2="340" y2="167" stroke="${SL}" stroke-width="20" stroke-linecap="round"/></g></g>`+lab(180,212,'抬頭 → 雙腿自己彎起')],
+['Homans','深部靜脈栓塞',
+ '病人腿伸直，將足部背屈（腳掌往小腿方向推）','<b>小腿疼痛</b>（參考價值有限，需配合其他檢查）',
+ `<rect x="40" y="96" width="210" height="36" rx="18" fill="${SK}" stroke="${SL}" stroke-width="3"/><g class="sgK2" style="${O(250,114)}"><rect x="237" y="66" width="28" height="54" rx="13" fill="${SK}" stroke="${SL}" stroke-width="3"/>${hand(262,74,90)}</g>`+pain(150,140,.15)+lab(150,178,'小腿疼痛')+lab(255,50,'足背屈')],
+];
+VZ.signs=function(el){
+  el.insertAdjacentHTML('beforeend',`<div class="btns">${SG.map((s,i)=>`<button class="vbtn${i?'':' on'}" data-sg="${i}">${s[0]}</button>`).join('')}</div><div class="sgw"><svg class="vs sgv" viewBox="0 0 360 220"></svg></div><p class="cap"></p>`);
+  const sv=el.querySelector('svg'),cap=el.querySelector('.cap');
+  const show=i=>{const s=SG[i];sv.innerHTML=s[4];cap.innerHTML=`<span class="stag2">${s[0]}　→　${s[1]}</span><br><b>做法</b>：${s[2]}<br><b>陽性</b>：${s[3]}`;el.querySelectorAll('[data-sg]').forEach((b,k)=>b.classList.toggle('on',k===i))};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sg]');if(b)show(+b.dataset.sg)});show(0);
+};
+})();
+
+/* ---------- 動畫圖解與字卡（依考古題次數排序） ---------- */
+const NEG=/錯誤|不適當|不是|不包括|不屬於|不宜|最不|不正確|不會|不可能|無關|除外|不需|不須|不能|不必|較少|最少/;
+const heatOf=n=>n>=40?3:n>=15?2:1;
+function itemsOf(j){const L=[];OLD[j].forEach(id=>{const s=S.find(x=>x.id===id);s.hot.forEach(([t],i)=>{const k=id+'-'+i;L.push({k,t,pts:D[id][i],n:CNT[k]||0,rx:RXOLD[k],src:'命題大綱'})})});
+  (NEWI[j]||[]).forEach((it,i)=>L.push({k:'x'+j+'-'+i,t:it.t,pts:it.pts,n:it.n,rx:it.rx,src:'考古題整理'}));return L.sort((a,b)=>b.n-a.n)}
+function vOld(el,j){
+  const ss=OLD[j].map(id=>S.find(x=>x.id===id)),subs=[['hot','動畫圖解'],['real','真題字卡'],...(j===2?[['syn','症候群地圖']]:[]),['keys','重點字卡'],['warm','暖身題']];
+  if(!subs.some(x=>x[0]===oldSub))oldSub='hot';
+  el.innerHTML=`<div class="ryrs">${subs.map(([k,l])=>`<button class="sy2${k===oldSub?' on':''}" data-osub="${k}">${l}</button>`).join('')}</div><div id="oldBody"></div>`;
+  const p=$('oldBody'),L=itemsOf(j),TS=AN.subjects[j];
+  if(oldSub==='hot'){p.innerHTML=`<p class="tag">依「相關考古題題數」由多到少排列，點標題展開動畫。標示<b>考古題整理</b>的內容取自歷屆試題與考選部答案；標示<b>命題大綱</b>的是先前依命題大綱整理的內容。</p><div class="hot">`+L.map((it,i)=>{const vs=V[it.k]||[];return `<div class="hi${vs.length?' hasv':''}"><button class="hb" aria-expanded="false"><span class="heat">${[1,2,3].map(x=>`<i class="${x<=heatOf(it.n)?'on':''}"></i>`).join('')}</span><strong>${it.t}</strong><span class="more"></span><span class="srcb${it.src==='命題大綱'?' o':''}">${it.src}・考古題 ${it.n} 題</span></button>${vs.map((_,q)=>`<div class="viz" data-k="${it.k}" data-n="${q}"></div>`).join('')}${vs.length?'<button class="tx">文字重點 ▾</button>':''}<ul class="det">${(it.pts||[]).map(x=>`<li>${x}</li>`).join('')}</ul>${it.n&&it.rx?`<div class="pbx"><button class="vbtn on" data-prx="${i}">練相關考古題 ${it.n} 題</button></div>`:''}</div>`}).join('')+'</div>'}
+  if(oldSub==='real')withBank(p,B=>{
+    const C=TS.chs.filter(c=>c.ch!=='其他').slice(0,10);let f=oldSel['r'+j]||C[0].ch;
+    const draw=()=>{const Q=B.filter(r=>r.j===j&&r.y!=='AI'&&r.ch===f&&r.m&&r.a.length===1&&!NEG.test(r.q)).sort(recent).slice(0,8);
+      p.innerHTML=`<p class="tag">由近年考古題自動挑選「問正確敘述」的題目做成字卡；背面是<b>考選部答案</b>與出處。先想答案，再點卡片翻面。</p><div class="ryrs">${C.map(c=>`<button class="sy2${c.ch===f?' on':''}" data-rc="${esc(c.ch)}">${esc(c.ch)}</button>`).join('')}</div><div class="cards">${Q.map(r=>`<button class="flip"><span class="in"><span class="fr"><span class="f">${esc(r.q)}</span><span class="opts">${r.o.map((o,k)=>`${'ABCD'[k]}. ${esc(o)}`).join('<br>')}</span><span class="hint">點一下翻面 ↻</span></span><span class="bk"><b>考選部答案：${esc(r.a)}</b><br>${esc(r.o['ABCD'.indexOf(r.a)])}<br><small style="color:var(--soft)">${esc(exLab(r))}・第 ${r.n} 題</small></span></span></button>`).join('')||'<p class="tag">這一章暫時沒有適合做成字卡的題目。</p>'}</div>`};
+    draw();p.onclick=e=>{const b=e.target.closest('[data-rc]');if(b){f=b.dataset.rc;oldSel['r'+j]=f;draw()}}});
+  if(oldSub==='keys')p.innerHTML='<p class="tag">這些字卡是先前<b>依命題大綱整理</b>的，非由考古題核實；考古題版本請看「真題字卡」。</p><div class="fbar"><span class="tag" style="margin:0">先想答案，再點卡片翻面</span><button class="vbtn" id="fall">全部翻回</button></div><div class="cards">'+ss.flatMap(s=>s.keys).map(([f,b])=>`<button class="flip"><span class="in"><span class="fr"><span class="f">${f}</span><span class="hint">點一下翻面 ↻</span></span><span class="bk">${b}</span></span></button>`).join('')+'</div>';
+  if(oldSub==='syn'){p.innerHTML='<div class="syn"></div>';synMap(p.firstChild)}
+  if(oldSub==='warm')p.innerHTML='<p class="tag">依命題大綱設計的暖身題，非歷屆試題。</p>'+ss.flatMap(s=>s.qs.map((q,i)=>qHTML(s,i,'暖身'))).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-osub]');if(b){oldSub=b.dataset.osub;return vOld(el,j)}
+    const x=e.target.closest('[data-prx]');if(x){const it=L[+x.dataset.prx];practiceBy(el,TS,'rx',it.rx,it.t.replace(/<[^>]+>/g,''))}};
+}
+
+let st={done:{},wrong:[],doneB:{},wrongB:[]};
+try{const s=JSON.parse(localStorage.getItem('nurseExam.v1'));if(s&&s.done)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('nurseExam.v1',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+let cur=null,curTab='hot';
+
+function stats(){
+  const v=[...Object.values(st.done),...Object.values(st.doneB||{})],ok=v.filter(Boolean).length;
+  $('stDone').textContent=v.length;
+  $('stRate').textContent=v.length?Math.round(ok/v.length*100)+'%':'–';
+  $('stWrong').textContent=st.wrong.length+(st.wrongB||[]).length;
+}
+let bandDone=false;
+function home(){
+  if(!bandDone){bandDone=true;trendBand()}
+  const dn=Object.keys(st.doneB||{});
+  $('subs').innerHTML=AN.subjects.map((s,j)=>{const top=s.chs.filter(c=>c.ch!=='其他').slice(0,3),d=dn.filter(id=>sjOf(id)===j).length,tot=s.n+s.ai;
+    return `<button class="sub" style="--c:${TCOL[j]}" data-id="T${j}"><span class="tab"></span><h3>${esc(s.short)}</h3><small>${s.n} 題歷屆試題・${s.ai} 題 AI 分析題</small><div class="tsb">${s.chs.slice(0,6).map((c,i)=>`<i style="width:${c.pct}%;background:${PAL[i]};animation-delay:${i*.12}s"></i>`).join('')}</div><ul>${top.map(c=>`<li><span>${esc(c.ch)}</span><b>${c.pct.toFixed(1)}%</b></li>`).join('')}</ul><div class="bar"><i style="width:${Math.min(100,d/tot*100)}%"></i></div><em>已練習 ${d} / ${tot} 題</em></button>`}).join('');
+  stats();
+}
+function open(id,tab){
+  const tj=/^T\d$/.test(id)?+id[1]:-1;
+  cur=id==='wrong'?null:tj>=0?{trend:tj,id:'T'+tj,name:AN.subjects[tj].short,c:TCOL[tj]}:S.find(s=>s.id===id);curTab=tab||(tj>=0?'old':'hot');if(tj>=0)oldSub='hot';
+  $('home').style.display='none';$('top').style.display='none';$('trend').style.display='none';$('view').style.display='block';
+  const c=cur?cur.c:'#ffcbb8';$('view').style.setProperty('--c',c);
+  $('vTitle').textContent=cur?cur.name:'我的錯題本';
+  const T=cur&&cur.trend!=null?[['old','動畫圖解與字卡'],['key','考古題重點'],['race','章節排行賽'],['heat','五年熱度'],['cons','必考考點'],['tips','老師解讀'],['pq','考古題練習'],['aiq','AI 分析題']]:cur?[['hot','常考重點'],...(cur.id==='ms'?[['syn','症候群地圖']]:[]),['keys','重點字卡'],['past','考古題練習'],['ai','AI 猜題']]:[];
+  $('tabs').innerHTML=T.map(([k,l])=>`<button role="tab" aria-selected="${k===curTab}" data-t="${k}">${l}</button>`).join('');
+  render();try{$('view').scrollIntoView({block:'start'})}catch(e){}scrollTo(0,0);location.hash=cur?cur.id:'wrong';
+}
+function qHTML(s,i,label){
+  const q=s.qs[i],id=s.id+'-'+i;
+  return `<div class="q" data-q="${id}"><h4><span>${label}</span>${q.q}</h4>${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${'ABCD'[j]}. ${o}</button>`).join('')}<div class="exp">${q.e}</div></div>`;
+}
+function render(){
+  const p=$('pane');p.onclick=null;rTok++;
+  if(!cur){
+    const wb=(st.wrongB||[]).length;
+    p.innerHTML=(wb?`<div class="wbk"><span>考古題與 AI 分析題的錯題：<b>${wb}</b> 題</span><button class="vbtn on" id="wbGo">開始練習</button></div><div id="wbQ"></div>`:'')+(st.wrong.length?st.wrong.map(id=>{const [sid,i]=id.split('-');const s=S.find(x=>x.id===sid);return s?qHTML(s,+i,s.name):''}).join(''):wb?'':'<div class="empty"><strong>錯題本是空的</strong>去各科練習題作答，答錯的題目會自動收進來。答對後會自動移出。</div>');
+    if(wb)$('wbGo').onclick=()=>{const q=$('wbQ');withBank(q,B=>quiz(q,B.filter(r=>st.wrongB.includes(r.i)),'我的錯題',()=>render()))};
+    return;
+  }
+  if(cur.trend!=null){const j=cur.trend,TS=AN.subjects[j];
+    if(curTab==='key')vKey(p,TS,j);if(curTab==='old')vOld(p,j);
+    if(curTab==='race')vRace(p,TS);if(curTab==='heat')vHeat(p,TS);if(curTab==='cons')vCons(p,TS);if(curTab==='tips')vTips(p,TS,j);
+    if(curTab==='pq')launcher(p,j,null,false,TS.short+' 歷屆試題');if(curTab==='aiq')launcher(p,j,null,true,TS.short+' AI 分析題');
+    return}
+  if(curTab==='hot')p.innerHTML='<p class="tag">點開章節看動畫・紅點依命題大綱標示・實際出題比例請看首頁「五年考情分析」</p><div class="hot">'+cur.hot.map(([t,h],i)=>{const k=cur.id+'-'+i,vs=V[k]||[];return `<div class="hi${i?'':' open'}${vs.length?' hasv':''}"><button class="hb" aria-expanded="${!i}"><span class="heat">${[1,2,3].map(x=>`<i class="${x<=h?'on':''}"></i>`).join('')}</span><strong>${t}</strong><span class="more"></span></button>${vs.map((_,j)=>`<div class="viz" data-k="${k}" data-n="${j}"></div>`).join('')}${vs.length?'<button class="tx">文字重點 ▾</button>':''}<ul class="det">${(D[cur.id][i]||[]).map(x=>`<li>${x}</li>`).join('')}</ul></div>`}).join('')+'</div>';
+  document.querySelectorAll('.hi.open .viz').forEach(initViz);
+  if(curTab==='keys')p.innerHTML='<div class="fbar"><span class="tag" style="margin:0">先想答案，再點卡片翻面</span><button class="vbtn" id="fall">全部翻回</button></div><div class="cards">'+cur.keys.map(([f,b])=>`<button class="flip"><span class="in"><span class="fr"><span class="f">${f}</span><span class="hint">點一下翻面 ↻</span></span><span class="bk">${b}</span></span></button>`).join('')+'</div>';
+  if(curTab==='syn'){p.innerHTML='<div class="syn"></div>';synMap(p.firstChild)}
+  if(curTab==='past'){const[j,secs]=MAP[cur.id];launcher(p,j,secs,false,cur.name+'（'+AN.subjects[j].short+(secs?'・'+secs.join('、'):'')+'）歷屆試題')}
+  if(curTab==='ai'){const[j,secs]=MAP[cur.id];p.innerHTML='<div id="aiL"></div><h3 style="margin:24px 0 8px">暖身小題</h3><p class="tag">依常考觀念設計的模擬題，非歷屆試題</p>'+cur.qs.map((q,i)=>qHTML(cur,i,'猜題 '+(i+1))).join('');launcher($('aiL'),j,secs,true,cur.name+' AI 分析題')}
+}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.sub');if(sb)return open(sb.dataset.id);
+  const tr=e.target.closest('[data-tr]');if(tr)return open('T'+tr.dataset.tr);
+  const tb=e.target.closest('[data-t]');if(tb){curTab=tb.dataset.t;[...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b===tb));return render()}
+  const tx=e.target.closest('.tx');if(tx){const h=tx.parentElement;h.classList.toggle('txo');tx.textContent=h.classList.contains('txo')?'文字重點 ▴':'文字重點 ▾';return}
+  const hb=e.target.closest('.hb');if(hb){const h=hb.parentElement;h.classList.toggle('open');if(h.classList.contains('open'))h.querySelectorAll('.viz').forEach(initViz);hb.setAttribute('aria-expanded',h.classList.contains('open'));return}
+  if(e.target.closest('#fall')){document.querySelectorAll('.flip.open').forEach(f=>f.classList.remove('open'));return}
+  const fl=e.target.closest('.flip');if(fl)return fl.classList.toggle('open');
+  const op=e.target.closest('.opt');
+  if(op){const box=op.closest('.q');if(!box||box.classList.contains('done'))return;
+    const id=box.dataset.q,[sid,i]=id.split('-'),q=S.find(s=>s.id===sid).qs[+i],j=+op.dataset.j,ok=j===q.a;
+    box.classList.add('done');box.querySelectorAll('.opt')[q.a].classList.add('right');if(!ok)op.classList.add('wrong');
+    st.done[id]=ok;st.wrong=st.wrong.filter(x=>x!==id);if(!ok)st.wrong.push(id);save();stats();}
+});
+$('back').addEventListener('click',()=>{const last=cur&&cur.id;history.replaceState(null,'',location.pathname+location.search);$('pane').onclick=null;$('pane').innerHTML='';$('view').style.display='none';$('home').style.display='';$('top').style.display='';$('trend').style.display='';home();const card=last&&document.querySelector(`.sub[data-id="${last}"]`);if(card){card.scrollIntoView({block:'center'});card.classList.add('flash');setTimeout(()=>card.classList.remove('flash'),1800)}});
+$('openWrong').addEventListener('click',()=>open('wrong'));
+home();
+}
+</script>
+<script>
+/* PWA：Service Worker 範圍限縮在 nurseisland*，不影響同 repo 其他工具；本機 file:// 開啟時略過 */
+(function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+window.addEventListener('load',function(){navigator.serviceWorker.register('nurseisland-sw.js',{scope:'./nurseisland'}).catch(function(){})});})();
+</script>
+</body>
+</html>
