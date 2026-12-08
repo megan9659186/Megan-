@@ -32,6 +32,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){:not(.viz *):not(.syn *):not(.flip *):not(.heart){animation:none!important;transition:none!important}}
 </style>
+<script>
+/* 舊版瀏覽器保護：主程式若無法執行，顯示提示而不是空白 */
+window.__niErr=function(m){try{if(document.getElementById('niErr'))return;var d=document.createElement('div');d.id='niErr';d.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:999;background:#d9486f;color:#fff;padding:14px 16px;border-radius:16px;font:16px/1.6 sans-serif';var v=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]);d.innerHTML='學習島在這台手機的瀏覽器上無法完整執行。'+(v[1]?'目前 iOS 版本：'+v[1]+'.'+v[2]+'。':'')+'請到「設定 → 一般 → 軟體更新」更新後再試。<br><small>錯誤：'+String(m).replace(/</g,'&lt;')+'</small>';(document.body||document.documentElement).appendChild(d)}catch(e){}};
+window.addEventListener('error',function(e){window.__niErr(e.message||'script error')});
+</script>
 </head>
 <body>
 
@@ -823,7 +828,7 @@ pair(el,c){
   play();
 },
 bars(el,c){
-  const draw=()=>{el.querySelector('.bs')?.remove();el.insertAdjacentHTML('afterbegin',`<div class="bs"><p class="vt">${c.t}</p>${c.r.map(([l,v,t],i)=>`<div class="br"><span>${l}</span><div class="bt"><i style="--w:${v/c.max*100}%;animation-delay:${i*.45}s"></i></div><b>${t}</b></div>`).join('')}</div>`)};
+  const draw=()=>{{const o=el.querySelector('.bs');if(o)o.remove()}el.insertAdjacentHTML('afterbegin',`<div class="bs"><p class="vt">${c.t}</p>${c.r.map(([l,v,t],i)=>`<div class="br"><span>${l}</span><div class="bt"><i style="--w:${v/c.max*100}%;animation-delay:${i*.45}s"></i></div><b>${t}</b></div>`).join('')}</div>`)};
   draw();el.insertAdjacentHTML('beforeend','<button class="vbtn rp">↻ 再播一次</button>');el.addEventListener('click',e=>{if(e.target.closest('.rp'))draw()});
 },
 range(el,c){
