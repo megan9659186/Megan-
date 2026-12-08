@@ -542,7 +542,7 @@ input[type=range]{width:100%;accent-color:var(--berry);height:36px}
 </section>
 
 <script>
-{
+(function(){ /* 用函式包起來：舊版 iOS Safari 對最外層 { } 區塊內的函式宣告處理不同 */
 const S=[
 {id:'med',name:'基礎醫學',sub:'解剖・微生物・病理・藥理・免疫',c:'#ffc4c4',
 hot:[['藥理：抗凝血與強心劑',3,'Heparin／Warfarin 監測值與解毒劑、Digoxin 中毒'],['免疫：四型過敏反應',3,'各型代表疾病與機轉'],['微生物：傳染途徑與消毒滅菌',2,'肝炎病毒分型、高壓蒸氣滅菌'],['藥理：抗生素副作用',2,'Aminoglycoside 腎、耳毒性'],['病理：發炎與腫瘤',2,'良性與惡性腫瘤的區別']],
@@ -1738,7 +1738,7 @@ function vCmp(p){const L=CMP.map((c,i)=>({c,i})).filter(({c})=>cmpF<0||c.j===cmp
 }
 
 home();
-}
+})();
 </script>
 <script>
 /* PWA：Service Worker 範圍限縮在 nurseisland*，不影響同 repo 其他工具；本機 file:// 開啟時略過 */
