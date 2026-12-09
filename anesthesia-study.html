@@ -1987,7 +1987,7 @@ const h=(location.hash||'').slice(1);if(h)open(h);
   var ib=document.getElementById('installBtn'),ih=document.getElementById('iosHint'),ot=document.getElementById('offTag'),dp=null;
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
   var ah=document.getElementById('andHint'),oh=document.getElementById('offHint'),ua=navigator.userAgent;
-  if(!standalone){var ios=/iphone|ipad|ipod/i.test(ua),and=/android/i.test(ua);ih.hidden=and;ah.hidden=ios;oh.hidden=false}
+  if(!standalone){ih.hidden=false;ah.hidden=false;oh.hidden=false;if(/android/i.test(ua))ah.parentNode.insertBefore(ah,ih)}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false});
   ib.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
