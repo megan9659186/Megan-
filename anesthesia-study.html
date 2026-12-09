@@ -502,6 +502,11 @@ details summary{cursor:pointer;color:var(--soft);font-size:15px;margin-top:6px}
 .qrs{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 12px}
 .qrs svg{width:84px;height:84px;border-radius:8px;display:block}
 .qrs span{font-size:13px;margin-top:2px}
+
+.lgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin:10px 2px 2px;padding:10px 12px;background:var(--card);border-radius:14px;font-size:13px;color:var(--ink)}
+.lgd span{display:flex;align-items:center;gap:6px;line-height:1.3}
+.lgd svg{width:22px;height:22px;flex:none}
+.rplw{display:flex;justify-content:flex-end;margin-top:8px}
 #subs{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 
 </style>
@@ -1154,6 +1159,8 @@ const IR=[[/抽搐/,'brain'],[/心跳停止/,'flat'],[/心搏過緩|心跳慢|�
 const btnRow=(key,L,on=0)=>`<div class="btns">${L.map((l,i)=>`<button class="vbtn${i===on?' on':''}" data-${key}="${i}">${l}</button>`).join('')}</div>`;
 const pick=(el,key,fn)=>el.addEventListener('click',e=>{const b=e.target.closest(`[data-${key}]`);if(!b)return;el.querySelectorAll(`[data-${key}]`).forEach(x=>x.classList.toggle('on',x===b));fn(+b.dataset[key])});
 const RBC=(x,y,r=7,o=1)=>`<g opacity="${o}"><circle cx="${x}" cy="${y}" r="${r}" fill="#e0525e"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#c43b49"/></g>`;
+const SLOW=0.6;
+const LGD=items=>`<div class="lgd">${items.map(([ic,t])=>`<span><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${t}</span>`).join('')}</div>`;
 const ease=v=>v<0?0:v>1?1:v*v*(3-2*v);
 Object.assign(VZ,{
 
@@ -1164,16 +1171,30 @@ preg(el){
   const bars=()=>{const k=w()/40;el.querySelector('.rng b').textContent=w()+' 週';
     const R=[['血漿容積','↑ 約 40–50%',45*k,'#e0525e'],['心輸出量','↑ 約 40–50%',45*k,'#f08a5d'],['分鐘通氣量','↑ 約 45–50%',47*k,'#0f7c8c'],['功能殘氣量 FRC','↓ 約 20%',-20*k,'#6aa9d8']];
     el.querySelector('.bs2').innerHTML=R.map(([l,f,v,c])=>`<div class="br"><span>${l}<small>${f}</small></span><div class="bt"><i class="nb" style="width:${Math.abs(v)/50*100}%;background:${c}"></i></div><b>${v>=0?'+':''}${Math.round(v)}%</b></div>`).join('')};
-  live(el,n=>{const k=w()/40,t=n/1000;cur+=(tilt-cur)*.05;
+  live(el,n0=>{const n=n0*SLOW;const k=w()/40,t=n/1000;cur+=(tilt-cur)*.03;
     const ux=180+cur*34,ury=10+62*k,urx=10+50*k,uy=205-ury*.9,dia=96-16*k,lh=58*(1-.2*k);
     const comp=k>.55?Math.max(0,(k-.55)/.45)*(1-cur):0,ivw=10*(1-.8*comp),flow=1-.6*comp;
     let g=`<path d="M110 30 Q180 10 250 30 L262 220 Q180 236 98 220Z" fill="#ffe1d4" stroke="#e3a98c" stroke-width="2"/>`;
     g+=`<ellipse cx="150" cy="${dia-lh/2-4}" rx="26" ry="${lh/2}" fill="#ffb3c2" opacity=".85"/><ellipse cx="210" cy="${dia-lh/2-4}" rx="26" ry="${lh/2}" fill="#ffb3c2" opacity=".85"/>`;
-    g+=`<path d="M118 ${dia+8} Q180 ${dia-14} 242 ${dia+8}" stroke="#c98a8a" stroke-width="4" fill="none"/>`+txt(252,dia+4,'橫膈','class="lb2"');
+    g+=`<path d="M118 ${dia+8} Q180 ${dia-14} 242 ${dia+8}" stroke="#c98a8a" stroke-width="4" fill="none"/>`+txt(252,dia+4,'橫膈','style="fill:var(--ink)"');
     g+=`<rect x="${165-ivw/2}" y="${dia+12}" width="${ivw}" height="${214-dia-12}" rx="4" fill="#5b7fd5"/><rect x="193" y="${dia+12}" width="8" height="${214-dia-12}" rx="4" fill="#d6324e"/>`;
     for(let i=0;i<4;i++){const y=214-((t*40*flow+i*30)%(214-dia-12));g+=`<circle cx="165" cy="${y}" r="${Math.max(1.5,ivw*.28)}" fill="#c9d8ff"/>`}
-    g+=txt(120,226,'下腔靜脈','class="lb2"')+txt(206,226,'主動脈','class="lb2"');
-    if(k>.05)g+=`<ellipse cx="${ux}" cy="${uy}" rx="${urx}" ry="${ury}" fill="#f2a5c3" stroke="#d76d9a" stroke-width="2" opacity=".93"/>`+(k>.4?txt(ux,uy+4,'子宮','text-anchor="middle" style="fill:#7a2e55;font-weight:700"'):'');
+    g+=txt(120,226,'下腔靜脈','style="fill:#4d6b72"')+txt(206,226,'主動脈','style="fill:#4d6b72"');
+    if(k>.05){g+=`<ellipse cx="${ux}" cy="${uy}" rx="${urx}" ry="${ury}" fill="#f6c3d6" stroke="#d76d9a" stroke-width="2" opacity=".95"/>`;
+      if(k>.25){const sc=Math.min(urx/58,ury/86),kick=Math.sin(t*1.1)*4;
+        /* 胎盤貼在子宮右上壁 */
+        g+=`<ellipse cx="${ux+urx*.55}" cy="${uy-ury*.72}" rx="${16*sc}" ry="${9*sc}" transform="rotate(35 ${ux+urx*.55} ${uy-ury*.72})" fill="#c9566f"/>`;
+        g+=`<g transform="translate(${ux} ${uy-4*sc}) scale(${sc})">`+
+          /* 臍帶 */ `<path d="M-6 -2 C10 -10 4 -30 20 -38 C30 -44 28 -52 25 -55" stroke="#f2c14e" stroke-width="3" fill="none"/>`+
+          /* 背與軀幹（彎成 C 字） */ `<path d="M-14 24 C-30 0 -26 -36 -4 -50 C16 -62 36 -40 32 -12 C30 8 20 22 6 28 Z" fill="#f9cdb2" stroke="#c98b6a" stroke-width="2.5"/>`+
+          /* 大腿與小腿（彎曲，腳在上方） */ `<path d="M6 -40 L-18 -26" stroke="#c98b6a" stroke-width="15" stroke-linecap="round"/><path d="M6 -40 L-18 -26" stroke="#f9cdb2" stroke-width="11" stroke-linecap="round"/>`+
+          `<path d="M-18 -26 L${-6+kick*.3} ${-56+kick}" stroke="#c98b6a" stroke-width="12" stroke-linecap="round"/><path d="M-18 -26 L${-6+kick*.3} ${-56+kick}" stroke="#f9cdb2" stroke-width="8" stroke-linecap="round"/>`+
+          `<ellipse cx="${-4+kick*.3}" cy="${-60+kick}" rx="7" ry="4" fill="#f9cdb2" stroke="#c98b6a" stroke-width="2"/>`+
+          /* 手臂（手靠近臉） */ `<path d="M-4 14 L-20 32" stroke="#c98b6a" stroke-width="11" stroke-linecap="round"/><path d="M-4 14 L-20 32" stroke="#f9cdb2" stroke-width="7" stroke-linecap="round"/>`+
+          /* 頭（在下方） */ `<circle cx="-2" cy="48" r="25" fill="#f9cdb2" stroke="#c98b6a" stroke-width="2.5"/>`+
+          `<path d="M-16 50 q4 3 8 0" stroke="#7a4a3a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-26 54 q-5 2 -1 6" stroke="#c98b6a" stroke-width="2" fill="none"/><path d="M10 42 q6 4 1 10" stroke="#c98b6a" stroke-width="2" fill="none"/>`+
+          `</g>`}
+      if(k>.4)g+=`<text x="266" y="${uy-8}" style="font-size:13px;font-weight:700;fill:#e58bb0">子宮</text><text x="266" y="${uy+10}" style="font-size:12px;fill:var(--ink)">${k>.8?'胎兒頭朝下':'胎兒'}</text><text x="266" y="${uy+28}" style="font-size:12px;fill:#c9566f">胎盤</text>`}
     g+=txt(10,18,'回心血量')+`<rect x="10" y="24" width="90" height="10" rx="5" fill="var(--line)"/><rect x="10" y="24" width="${90*flow}" height="10" rx="5" fill="${flow<.7?'#e07070':'#5fae8d'}"/>`;
     sv.innerHTML=g;
     el.querySelector('.cap').innerHTML=comp>.3?'足月平躺：子宮壓住<b>下腔靜脈</b>（與主動脈），回心血量下降 → <b>仰臥低血壓</b>、胎盤灌流變差。把子宮推向左邊或右臀墊高、左傾。':
@@ -1184,36 +1205,39 @@ preg(el){
 /* 輸血反應 */
 txr(el){
   const M=[['急性溶血','<b>ABO 不合</b>：抗體與補體把紅血球打破 → 血紅素尿（茶色尿）、低血壓、發燒、DIC 傷口滲血。全身麻醉下早期線索常只有<b>低血壓、血紅素尿、滲血</b>。'],['TRALI','輸血 <b>6 小時內</b>：供血者抗體活化肺部嗜中性球 → 肺微血管滲漏、雙側浸潤；心臟大小正常、<b>不是容積過多</b>。'],['TACO','<b>容積過多</b>：心臟負荷過重 → 高血壓、頸靜脈怒張、肺水腫、BNP 上升；利尿劑有效。'],['過敏','IgE 媒介：<b>蕁麻疹、搔癢</b>；嚴重時可到過敏性休克（IgA 缺乏者要特別注意）。']];
-  el.insertAdjacentHTML('beforeend',btnRow('tr',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 230"></svg><p class="cap"></p>');
-  const sv=el.querySelector('svg');let k=0,t0=performance.now();
-  const bag=t=>`<rect x="14" y="14" width="56" height="74" rx="12" fill="#c43b49" opacity=".9"/><rect x="24" y="24" width="36" height="16" rx="4" fill="#fff" opacity=".85"/><path d="M42 88V120Q42 140 80 150" stroke="#c43b49" stroke-width="4" fill="none"/>`+`<circle cx="42" cy="${96+(t*30)%24}" r="3" fill="#e0525e"/>`+txt(42,170,'血袋','text-anchor="middle"');
-  live(el,n=>{const t=(n-t0)/1000,p=ease(t/4);let g=bag(t);
-    if(k===0){g+=`<rect x="100" y="60" width="240" height="50" rx="25" fill="#ffe1e1" stroke="#e0a0a0"/>`;
-      for(let i=0;i<8;i++){const x=110+((i*30+t*28)%230),burst=p>i/8?1:0,r=burst?7*(1-Math.min(1,(t-4*i/8)*0.8)):7;g+=r>1?RBC(x,85,r):`<circle cx="${x}" cy="85" r="${10*Math.min(1,(t-4*i/8))}" fill="#c43b49" opacity=".25"/>`}
-      g+=txt(220,52,'紅血球被破壞','text-anchor="middle" class="lb"');
-      g+=`<path d="M210 140h40v70a20 20 0 0 1-40 0z" fill="none" stroke="var(--soft)" stroke-width="2"/><rect x="212" y="${210-50*p}" width="36" height="${50*p}" fill="${`color-mix(in srgb,#7a3b16 ${Math.round(30+60*p)}%,#f6d55c)`}"/>`+txt(230,228,'尿色變深','text-anchor="middle"');
-      g+=txt(300,170,'血壓 ↓','text-anchor="middle" class="lb"')+txt(300,192,'傷口滲血','text-anchor="middle"')}
-    if(k===1||k===2){const taco=k===2,hs=taco?1+.35*p:1,beat=1+.04*Math.sin(t*6);
-      g+=`<g transform="translate(150 120) scale(${hs*beat}) translate(-150 -120)"><path d="M150 150C120 128 110 108 124 96 134 88 145 92 150 101 155 92 166 88 176 96 190 108 180 128 150 150Z" fill="#e8587e"/></g>`+txt(150,186,taco?'心臟擴大、負荷過重':'心臟大小正常','text-anchor="middle"');
-      g+=`<circle cx="285" cy="90" r="46" fill="#ffe8ec" stroke="#e0a0a0" stroke-width="2"/>`+txt(285,30,'肺泡','text-anchor="middle" class="lb"');
-      g+=`<path d="M232 150 Q285 160 338 150" stroke="#e0525e" stroke-width="10" fill="none" stroke-linecap="round"/>`+txt(285,178,'肺微血管','text-anchor="middle"');
-      const lv=50*p;g+=`<clipPath id="alv${k}"><circle cx="285" cy="90" r="44"/></clipPath><rect x="239" y="${136-lv}" width="92" height="${lv}" fill="#8fc6ea" opacity=".75" clip-path="url(#alv${k})"/>`;
-      for(let i=0;i<4;i++){const y=146-((t*22+i*12)%46);g+=`<circle cx="${262+i*15}" cy="${y}" r="3" fill="#6aa9d8"/>`}
-      if(!taco)for(let i=0;i<3;i++)g+=`<circle cx="${255+i*30}" cy="150" r="6" fill="#f2c14e" stroke="#c99a1e"/>`;
-      g+=txt(285,206,taco?'靜水壓↑ 液體被擠出':'嗜中性球活化 → 微血管滲漏','text-anchor="middle" class="lb"');
-      if(taco)g+=`<path d="M100 40 v70" stroke="#5b7fd5" stroke-width="${5+6*p}" stroke-linecap="round"/>`+txt(100,30,'頸靜脈怒張','text-anchor="middle"')+txt(100,130,'血壓 ↑','text-anchor="middle" class="lb"')}
-    if(k===3){g+=`<path d="M110 40 h220 v150 h-220z" fill="#ffd9c7" rx="20"/>`;
-      [[150,80],[220,70],[290,95],[170,140],[250,150],[310,160],[130,170]].forEach(([x,y],i)=>{const a=ease((t-i*.4)/1.2);g+=`<ellipse cx="${x}" cy="${y}" rx="${18*a}" ry="${12*a}" fill="#f7b6b6" stroke="#e07070" stroke-width="${2*a}"/>`});
-      g+=txt(220,212,'蕁麻疹（膨疹）','text-anchor="middle" class="lb"')}
+  el.insertAdjacentHTML('beforeend',btnRow('tr',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 250"></svg><p class="cap"></p>');
+  const sv=el.querySelector('svg');let k=0,t0=performance.now()*SLOW;
+  const T=(x,y,t,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:13px;${c}">${t}</text>`;
+  const bag=t=>`<rect x="12" y="12" width="46" height="62" rx="10" fill="#c43b49"/><rect x="20" y="20" width="30" height="13" rx="3" fill="#fff" opacity=".85"/><path d="M35 74V96Q35 112 70 118" stroke="#c43b49" stroke-width="4" fill="none"/><circle cx="35" cy="${80+(t*24)%16}" r="3" fill="#e0525e"/>`+T(35,138,'血袋','middle','fill:var(--soft)');
+  live(el,n0=>{const n=n0*SLOW;const t=(n-t0)/1000,p=ease(t/4);let g=bag(t);
+    if(k===0){g+=T(220,28,'血管內：紅血球被破壞','middle','fill:var(--berry);font-weight:700')+`<rect x="90" y="38" width="258" height="44" rx="22" fill="#ffe1e1" stroke="#e0a0a0"/>`;
+      for(let i=0;i<8;i++){const x=110+i*30,d=t-.5*i,r=d<0?8:Math.max(0,8*(1-d*.9));g+=r>.6?RBC(x,60,r):`<circle cx="${x}" cy="60" r="${Math.min(13,9+d*2)}" fill="#c43b49" opacity="${Math.max(.15,.4-d*.05)}"/>`}
+      g+=`<path d="M112 108h44v84a22 22 0 0 1-44 0z" fill="var(--card)" stroke="var(--soft)" stroke-width="2"/><rect x="114" y="${206-90*p}" width="40" height="${90*p}" fill="color-mix(in srgb,#7a3b16 ${Math.round(30+60*p)}%,#f6d55c)"/>`+T(134,236,'尿色變深（血紅素尿）','middle','fill:var(--ink)');
+      g+=T(220,130,'● 血壓 ↓','start','fill:#e07070;font-weight:700')+T(220,158,'● 傷口滲血（DIC）','start','fill:var(--ink)')+T(220,186,'● 發燒、腰背痛','start','fill:var(--ink)')}
+    if(k===1||k===2){const taco=k===2,hs=taco?1+.32*p:1,beat=1+.04*Math.sin(t*6);
+      g+=`<g transform="translate(130 150) scale(${hs*beat}) translate(-130 -150)"><path d="M130 178C102 158 92 140 104 128 113 120 124 123 130 132 136 123 147 120 156 128 168 140 158 158 130 178Z" fill="#e8587e"/></g>`;
+      g+=T(130,214,taco?'心臟擴大、負荷過重':'心臟大小正常','middle','fill:var(--ink)');
+      if(taco){g+=`<path d="M196 70v62" stroke="#5b7fd5" stroke-width="${5+6*p}" stroke-linecap="round"/>`+T(196,60,'頸靜脈怒張','middle','fill:var(--ink)')+T(130,236,'血壓 ↑','middle','fill:#e07070;font-weight:700')}
+      else g+=T(130,236,'血壓可下降','middle','fill:var(--soft)');
+      g+=T(286,22,'肺泡','middle','fill:var(--berry);font-weight:700')+`<circle cx="286" cy="76" r="44" fill="#ffe8ec" stroke="#e0a0a0" stroke-width="2"/>`;
+      const lv=48*p;g+=`<clipPath id="alv${k}"><circle cx="286" cy="76" r="42"/></clipPath><rect x="242" y="${120-lv}" width="90" height="${lv}" fill="#8fc6ea" opacity=".75" clip-path="url(#alv${k})"/>`;
+      g+=`<path d="M236 140 Q286 150 336 140" stroke="#e0525e" stroke-width="10" fill="none" stroke-linecap="round"/>`+T(286,170,'肺微血管','middle','fill:var(--soft)');
+      for(let i=0;i<4;i++){const y=136-((t*22+i*12)%40);g+=`<circle cx="${262+i*16}" cy="${y}" r="3" fill="#6aa9d8"/>`}
+      if(!taco)for(let i=0;i<3;i++)g+=`<circle cx="${258+i*28}" cy="142" r="6" fill="#f2c14e" stroke="#c99a1e"/>`;
+      g+=taco?T(286,198,'靜水壓 ↑','middle','fill:var(--berry);font-weight:700')+T(286,218,'液體被擠進肺泡','middle','fill:var(--berry);font-weight:700')
+             :T(286,198,'嗜中性球活化','middle','fill:var(--berry);font-weight:700')+T(286,218,'→ 微血管滲漏','middle','fill:var(--berry);font-weight:700')}
+    if(k===3){g+=`<rect x="90" y="16" width="258" height="170" rx="20" fill="#ffd9c7"/>`;
+      [[130,56],[200,46],[280,70],[150,120],[230,128],[310,140],[110,160],[200,90]].forEach(([x,y],i)=>{const a=ease((t-i*.4)/1.2);g+=`<ellipse cx="${x}" cy="${y}" rx="${18*a}" ry="${12*a}" fill="#f7b6b6" stroke="#e07070" stroke-width="${2*a}"/>`});
+      g+=T(219,212,'皮膚出現蕁麻疹（膨疹）、搔癢','middle','fill:var(--ink)')}
     sv.innerHTML=g;if(t>9)t0=n});
   const cap=()=>el.querySelector('.cap').innerHTML=M[k][1]+'<br><b>任何疑似反應：先停止輸血</b>，核對血袋與病人，保留血袋送檢。';cap();
-  pick(el,'tr',i=>{k=i;t0=performance.now();cap()});
+  pick(el,'tr',i=>{k=i;t0=performance.now()*SLOW;cap()});
 },
 
 /* 嬰幼兒 vs 成人呼吸道：頭頸部正中矢狀切面 */
 airw(el){
   const F=[['喉頭位置','嬰兒喉頭<b>較高</b>，聲門約在 <b>C3–C4</b>；成人約在 <b>C5–C6</b>。喉頭高又靠前，插管時聲門不容易看到。'],['會厭','嬰兒會厭<b>長、軟、呈 Ω（U）形</b>，往後倒的角度大，常用直型葉片（Miller）直接挑起會厭；成人會厭寬而平，彎型葉片（Macintosh）放在會厭谷即可。'],['舌頭','嬰兒<b>舌頭相對口腔很大</b>，幾乎頂到上顎，面罩通氣時容易阻塞呼吸道，可用口咽人工氣道。'],['枕部','嬰兒<b>枕部（後腦勺）大</b>，平躺時頭被推向前、頸部屈曲；可在<b>肩下墊小毛巾</b>讓呼吸道對齊。成人反而常在頭下墊枕頭（嗅物位）。'],['最窄處','傳統認為嬰幼兒呼吸道像<b>漏斗</b>，最窄在<b>環狀軟骨</b>；成人像<b>圓柱</b>，最窄在<b>聲門</b>。新的影像研究認為兒童聲門下也很窄，選管仍要看漏氣壓。']];
-  el.insertAdjacentHTML('beforeend',btnRow('aw',F.map(f=>f[0]))+'<svg class="vs" viewBox="0 0 360 440" style="max-width:460px"></svg><p class="cap"></p>');
+  el.insertAdjacentHTML('beforeend',btnRow('aw',F.map(f=>f[0]))+'<svg class="vs" viewBox="0 0 360 440" style="max-width:460px"></svg>'+LGD([['<path d="M3 20C3 6 21 6 21 20Z" fill="#ffd2c2"/>','枕部（後腦勺）'],['<ellipse cx="12" cy="12" rx="10" ry="7" fill="#ef8f9f" stroke="#d76d80"/>','舌頭'],['<path d="M6 20Q4 10 14 4" stroke="#d76d80" stroke-width="4" fill="none" stroke-linecap="round"/>','會厭'],['<path d="M4 8L12 16L20 8" stroke="#a7b8c6" stroke-width="3" fill="none"/>','聲門（聲帶）'],['<rect x="6" y="7" width="12" height="10" rx="3" fill="#c7d3dc"/>','環狀軟骨'],['<rect x="7" y="1" width="10" height="22" fill="#cfeee9" stroke="#7cc4c9"/>','氣管（呼吸道）'],['<rect x="8" y="1" width="8" height="22" fill="#f6cfc6" stroke="#e3a98c"/>','食道'],['<rect x="5" y="6" width="14" height="12" rx="3" fill="#f1e8d6" stroke="#c9b89a"/>','頸椎（C2–C7）'],['<rect x="3" y="9" width="18" height="6" rx="3" fill="#f2c14e"/>','黃色＝目前選的構造']])+'<p class="cap"></p>');
   const sv=el.querySelector('svg');let k=0;
   const HL='#f2c14e';
   const P={
@@ -1232,7 +1256,7 @@ airw(el){
     let g=`<g transform="translate(0 ${oy})">`;
     g+=`<path d="${p.head}" fill="#ffe1d4" stroke="#e3a98c" stroke-width="2"/>`;
     g+=`<path d="${p.occ}" fill="${on(3)?'#ffe7a0':'#ffd2c2'}" opacity=".9"/>`+glow(3,p.occ,4);
-    g+=p.vy.map((y,i)=>`<rect x="132" y="${y}" width="16" height="${p.vh}" rx="3" fill="#f1e8d6" stroke="#c9b89a"/>`+`<text x="150" y="${y+p.vh*.7}" style="font-size:9px;fill:#8a7a5c">C${i+2}</text>`).join('');
+    g+=p.vy.map((y,i)=>`<rect x="132" y="${y}" width="16" height="${p.vh}" rx="3" fill="#f1e8d6" stroke="#c9b89a"/>`+`<text x="152" y="${y+p.vh*.7}" style="font-size:9px;fill:var(--soft)">C${i+2}</text>`).join('');
     g+=`<path d="${p.airway}" fill="#cfeee9" stroke="#7cc4c9" stroke-width="1.5"/>`;
     const ex=inf?119:119;g+=`<rect x="${ex}" y="${inf?112:150}" width="8" height="${210-(inf?112:150)}" fill="#f6cfc6" stroke="#e3a98c"/>`;
     g+=`<path d="${p.palate}" stroke="#d8c9b0" stroke-width="5" stroke-linecap="round"/><path d="${p.soft}" stroke="#f2a5a5" stroke-width="5" fill="none" stroke-linecap="round"/>`;
@@ -1241,47 +1265,73 @@ airw(el){
     const[tx,ty,tw,th]=p.thyroid,[cx,cy,cw,ch]=p.cric;
     g+=`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="4" fill="none" stroke="#a7b8c6" stroke-width="2"/><rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="3" fill="${on(4)&&inf?HL:'#c7d3dc'}" opacity=".9"/>`;
     g+=`<path d="M${tx+3} ${p.glot} L${tx+tw/2} ${p.glot+5} L${tx+tw-3} ${p.glot}" stroke="${on(4)&&!inf||on(0)?HL:'#fff'}" stroke-width="3" fill="none"/>`;
-    if(on(0))g+=`<path d="M${tx+tw} ${p.glot+2}H132" stroke="${HL}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${tx+tw/2}" cy="${p.glot+2}" r="9" fill="none" stroke="${HL}" stroke-width="3"><animate attributeName="r" values="7;12;7" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    if(on(0))g+=`<text x="186" y="${p.glot+6}" style="font-size:14px;font-weight:900;fill:${HL}">${p.lvl}</text><path d="M${tx+tw} ${p.glot+2}H132" stroke="${HL}" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${tx+tw/2}" cy="${p.glot+2}" r="9" fill="none" stroke="${HL}" stroke-width="3"><animate attributeName="r" values="7;12;7" dur="1.6s" repeatCount="indefinite"/></circle>`;
     if(on(4))g+=inf?`<path d="M${cx-6} ${cy-14}L${cx+cw+6} ${cy-14}L${cx+cw+1} ${cy+ch}L${cx-1} ${cy+ch}Z" fill="none" stroke="${HL}" stroke-width="2"/>`:`<path d="M${cx-2} ${cy-18}h${cw+4}v${ch+30}h-${cw+4}z" fill="none" stroke="${HL}" stroke-width="2"/>`;
     g+=`<text x="12" y="${inf?196:204}" style="font-size:18px;font-weight:900;fill:var(--ink)">${inf?'嬰兒':'成人'}</text>`;
-    const glotLab=k===4&&!inf?'聲門（最窄）':k===0?'聲門 '+p.lvl:'聲門';
-    g+=lab(inf?160:156,inf?60:56,200,22,'枕部',on(3))+lab(80,inf?94:96,200,54,'舌頭',on(2))+lab(inf?113:111,inf?98:118,200,86,'會厭',on(1))
-      +lab(tx+tw/2,p.glot+3,200,118,glotLab,on(0)||(on(4)&&!inf))+lab(cx+cw,cy+ch/2,200,150,inf&&k===4?'環狀軟骨（最窄）':'環狀軟骨',on(4)&&inf)
-      +lab(123,200,200,178,'食道',false)+lab(110,196,200,200,'氣管',false)+lab(148,p.vy[1]+6,286,22,'頸椎',false);
     return g+'</g>'};
   const draw=()=>{sv.innerHTML=panel(4,'inf')+`<line x1="10" y1="220" x2="350" y2="220" stroke="var(--line)" stroke-dasharray="4 4"/>`+panel(226,'adu');el.querySelector('.cap').innerHTML=F[k][1]};
   pick(el,'aw',i=>{k=i;draw()});draw();
 },
 
-/* 神經肌肉接合處 */
+/* 神經肌肉接合處：解剖卡通 */
 nmj(el){
-  const M=[['正常傳導','神經釋放 <b>ACh</b> → 與受器結合、通道打開 → 肌肉收縮；ACh 隨即被<b>乙醯膽鹼酯酶</b>分解。'],['Succinylcholine','與受器結合後<b>持續開著</b>，不被乙醯膽鹼酯酶分解 → 先<b>肌束顫動</b>，接著終板持續去極化、鈉通道失活 → 肌肉鬆弛（去極化阻斷）。'],['Rocuronium','<b>佔住受器</b>但不打開通道，ACh 搶不到位置 → 肌肉無法收縮（競爭性、非去極化阻斷）。'],['Neostigmine','抑制乙醯膽鹼酯酶 → <b>ACh 變多</b>，把受器搶回來；需搭配 glycopyrrolate／atropine 抵銷心搏過緩與分泌物。'],['Sugammadex','環狀分子把 rocuronium（或 vecuronium）<b>包起來</b>帶離受器 → 迅速恢復；與乙醯膽鹼酯酶無關。']];
-  el.insertAdjacentHTML('beforeend',btnRow('nm',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 240"></svg><p class="cap"></p>');
-  const sv=el.querySelector('svg');let k=0,t0=performance.now();
-  live(el,n=>{const t=((n-t0)/1000)%4,R=[100,150,200,250],blocked=k===2||(k===3&&false),q=t/4;
-    let g=`<path d="M120 10 h120 v40 q-60 30 -120 0z" fill="#d6c8f5" stroke="#9b7fd1"/>`+txt(180,28,'神經末梢','text-anchor="middle" class="lb"');
-    g+=`<rect x="60" y="150" width="240" height="18" rx="6" fill="#ffc9b3" stroke="#e3a98c"/>`+txt(180,196,'肌肉終板','text-anchor="middle"');
-    R.forEach((x,i)=>{g+=`<rect x="${x-9}" y="140" width="18" height="16" rx="4" fill="#7cc4c9"/>`});
-    const occ=i=>k===1?ease(q*3)>0:k===2||(k===4&&q<.4)?true:false;
-    for(let i=0;i<10;i++){const x=95+i*17,y=62+((q*2+i*.13)%1)*70,ach=`<circle cx="${x}" cy="${y}" r="4" fill="#0f7c8c"/>`;
-      if(k===0||k===3||(k===4&&q>=.4))g+=k===3?ach+`<circle cx="${x+5}" cy="${y-8}" r="3" fill="#0f7c8c"/>`:ach;else if(i%3===0)g+=ach}
-    R.forEach((x,i)=>{if(k===1)g+=`<path d="M${x-7} 134 l7 -8 l7 8z" fill="#f08a5d"/>`;
-      if(k===2||(k===4&&q<.4))g+=`<rect x="${x-9}" y="${126}" width="18" height="12" rx="3" fill="#e07070"/>`;
-      if(k===4){const a=ease((q-.15)*4),y=126-a*80;g+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f2c14e" stroke-width="5" opacity="${a}"/>`+(q>=.4?`<rect x="${x-6}" y="${y-5}" width="12" height="10" rx="2" fill="#e07070"/>`:'')}});
-    if(k===0||k===3)g+=`<path d="M70 106 h30" stroke="#5fae8d" stroke-width="4"/>`+txt(70,100,'AChE','class="lb2"')+(k===3?`<path d="M66 100 l38 12" stroke="#e07070" stroke-width="4"/>`:'');
-    const contract=k===0||k===3||(k===4&&q>.6)?Math.max(0,Math.sin(q*Math.PI*4))*.12:0,fas=k===1&&q<.35?Math.sin(q*120)*.05:0;
-    g+=`<g transform="translate(180 222) scale(${1-contract+fas} 1) translate(-180 -222)">${[0,1,2,3,4,5,6].map(i=>`<rect x="${90+i*26}" y="214" width="22" height="16" rx="5" fill="#e88a8a"/>`).join('')}</g>`;
-    g+=txt(330,226,contract>.02?'收縮':k===1&&q<.35?'顫動':'鬆弛','text-anchor="end" class="lb"');
-    g+=k===1?txt(300,120,'▲ Succinylcholine','text-anchor="end" style="fill:#f08a5d"'):k===2?txt(300,120,'■ Rocuronium','text-anchor="end" style="fill:#e07070"'):k===4?txt(300,120,'◯ Sugammadex','text-anchor="end" style="fill:#c99a1e"'):txt(300,120,'● ACh','text-anchor="end" class="lb"');
+  const M=[['正常傳導','運動神經衝動到達末梢 → 囊泡釋放 <b>ACh</b> → 與終板上的受器結合、通道打開、Na⁺ 流入 → 肌纖維收縮；ACh 隨即被突觸間隙的<b>乙醯膽鹼酯酶（AChE）</b>分解。'],['Succinylcholine','構造像兩個 ACh 連在一起，和受器結合後<b>持續開著</b>，而且 AChE 分解不了它 → 先出現<b>肌束顫動</b>，接著終板持續去極化、周圍鈉通道失活 → 肌肉鬆弛（去極化阻斷）。由血漿擬膽鹼酯酶代謝。'],['Rocuronium','<b>佔住受器</b>但不打開通道，ACh 搶不到位置 → 肌纖維無法收縮（競爭性、非去極化阻斷）。'],['Neostigmine','<b>抑制 AChE</b> → 突觸間隙的 ACh 變多，跟 rocuronium 搶受器，慢慢恢復收縮；要搭配 glycopyrrolate／atropine 抵銷心搏過緩與分泌物。'],['Sugammadex','環狀分子在血中把 rocuronium（或 vecuronium）<b>包起來</b>，濃度梯度讓藥從受器上離開 → 受器空出來，迅速恢復；與 AChE 無關。']];
+  el.insertAdjacentHTML('beforeend',btnRow('nm',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 306" style="max-width:520px"></svg>'+LGD([
+   ['<rect x="6" y="2" width="12" height="20" rx="5" fill="#fff6e0" stroke="#d9c58f"/>','運動神經軸突與髓鞘'],['<path d="M2 20C2 6 22 6 22 20Z" fill="#e6dafb" stroke="#9b7fd1"/>','神經末梢'],['<circle cx="12" cy="12" r="9" fill="#fff" stroke="#9b7fd1"/><circle cx="9" cy="10" r="2" fill="#0f7c8c"/><circle cx="15" cy="10" r="2" fill="#0f7c8c"/><circle cx="12" cy="15" r="2" fill="#0f7c8c"/>','囊泡（內含 ACh）'],['<circle cx="12" cy="12" r="4" fill="#0f7c8c"/>','ACh 乙醯膽鹼'],
+   ['<path d="M4 10a8 8 0 0 0 16 0z" fill="#5fae8d"/>','AChE 乙醯膽鹼酯酶'],['<rect x="5" y="4" width="6" height="16" rx="2" fill="#5fb0b7"/><rect x="13" y="4" width="6" height="16" rx="2" fill="#5fb0b7"/>','ACh 受器（離子通道）'],['<text x="12" y="16" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#2f6f9a">Na⁺</text>','鈉離子流入'],['<path d="M1 8h6q3 0 3 6v6h4v-6q0-6 3-6h6v16H1z" fill="#f6b8ae" stroke="#d98a80"/>','終板皺褶'],
+   ['<rect x="1" y="4" width="22" height="16" rx="3" fill="#f4c2bb"/><rect x="5" y="4" width="4" height="16" fill="#de8a86"/><rect x="14" y="4" width="4" height="16" fill="#de8a86"/>','肌纖維（橫紋）'],['<path d="M4 19l8-14 8 14z" fill="#f08a5d"/>','Succinylcholine'],['<rect x="5" y="6" width="14" height="12" rx="2" fill="#e05a5a"/>','Rocuronium'],['<circle cx="12" cy="12" r="8" fill="none" stroke="#e0a91e" stroke-width="4"/>','Sugammadex']])+'<p class="cap"></p>');
+  const sv=el.querySelector('svg');let k=0,t0=performance.now()*SLOW;
+  const RX=[86,146,214,274],AE=[116,244];
+  const T=(x,y,t,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:11.5px;fill:var(--ink);${c}">${t}</text>`;
+  const L=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--soft)" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="2" fill="var(--soft)"/>`;
+  live(el,n0=>{const n=n0*SLOW;const t=((n-t0)/1000)%6,q=t/6;/* 時間軸已由 SLOW 放慢 */
+    let g='';
+    /* 軸突與髓鞘 */
+    g+=`<rect x="168" y="0" width="24" height="70" fill="#f3e3b8"/>`;
+    [[4,26],[34,58]].forEach(([a,b])=>g+=`<rect x="160" y="${a}" width="40" height="${b-a}" rx="10" fill="#fff6e0" stroke="#d9c58f" stroke-width="1.5"/>`);
+    /* 神經衝動 */
+    const ap=(t%6)/1.2;if(ap<1&&(k===0||k===3||k===4))g+=`<circle cx="180" cy="${ap*70}" r="7" fill="#f2c14e" opacity=".9"/>`;
+    /* 神經末梢 */
+    g+=`<path d="M168 62 C120 64 96 84 98 110 L98 128 L262 128 L262 110 C264 84 240 64 192 62Z" fill="#e6dafb" stroke="#9b7fd1" stroke-width="2"/>`;
+    /* 囊泡 */
+    const rel=(k===0||k===3||k===4)?ease((t-1.2)/.8):0;
+    [[128,96],[156,88],[204,88],[232,96],[150,112],[210,112],[180,100]].forEach(([x,y],i)=>{const go=i>=4?rel:0,yy=y+go*(126-y);
+      g+=`<circle cx="${x}" cy="${yy}" r="9" fill="#fff" stroke="#9b7fd1" stroke-width="1.5" opacity="${go>.95?0:1}"/>`+(go>.95?'':`<circle cx="${x-3}" cy="${yy-2}" r="2.2" fill="#0f7c8c"/><circle cx="${x+3}" cy="${yy-2}" r="2.2" fill="#0f7c8c"/><circle cx="${x}" cy="${yy+3}" r="2.2" fill="#0f7c8c"/>`)});
+    /* 突觸間隙與終板皺褶 */
+    let fold='M40 160';[60,120,180,240,300].forEach(x=>fold+=` L${x+8} 160 Q${x+15} 160 ${x+15} 172 L${x+15} 190 Q${x+20} 198 ${x+25} 190 L${x+25} 172 Q${x+25} 160 ${x+32} 160`);fold+=' L322 160 L322 200 L40 200Z';
+    g+=`<path d="${fold}" fill="#f6b8ae" stroke="#d98a80" stroke-width="1.5"/>`;
+    /* 肌纖維與橫紋 */
+    const contract=k===0||k===3||k===4?Math.max(0,Math.sin(Math.min(1,Math.max(0,(t-2.6)/1.6))*Math.PI))*(k===3?.6:1):0;
+    const fas=k===1&&t>1&&t<2.6?Math.sin(t*45)*.5:0,sp=30-7*contract+fas;
+    g+=`<rect x="40" y="200" width="282" height="76" rx="10" fill="#f4c2bb" stroke="#d98a80" stroke-width="1.5"/><clipPath id="mfc"><rect x="40" y="200" width="282" height="76" rx="10"/></clipPath><g clip-path="url(#mfc)">`;
+    for(let i=-6;i<=6;i++){const cx=181+i*sp;g+=`<rect x="${cx-sp*.28}" y="202" width="${sp*.56}" height="72" fill="#de8a86" opacity=".75"/><line x1="${cx+sp/2}" y1="202" x2="${cx+sp/2}" y2="274" stroke="#b5615c" stroke-width="1.5"/>`}
+    g+='</g>';
+    /* 受器 */
+    const blocked=i=>k===2||(k===3&&i%2===0)||(k===4&&q<.45);
+    const open=i=>k===1?true:k===2?false:k===3?!blocked(i)&&t>2&&t<4.2:k===4?q>.45&&t>2&&t<4.2:(t>2&&t<3.6);
+    RX.forEach((x,i)=>{const o=open(i);g+=`<rect x="${x-9}" y="150" width="7" height="16" rx="2" fill="#5fb0b7"/><rect x="${x+2}" y="150" width="7" height="16" rx="2" fill="#5fb0b7"/>`+(o?'':`<rect x="${x-2}" y="152" width="4" height="12" fill="#5fb0b7"/>`);
+      if(o)for(let j=0;j<2;j++){const a=((t*1.4+j*.5)%1);g+=`<text x="${x}" y="${150+a*36}" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#2f6f9a">Na⁺</text>`}
+      if(blocked(i)&&k!==1)g+=`<rect x="${x-7}" y="138" width="14" height="10" rx="2" fill="#e05a5a"/>`;
+      if(k===1)g+=`<path d="M${x-7} 147 l7 -10 l7 10z" fill="#f08a5d"/>`});
+    /* AChE */
+    AE.forEach(x=>{g+=`<path d="M${x} 144 m-8 0 a8 8 0 1 0 16 0 l-8 0z" fill="#5fae8d"/>`+(k===3?`<path d="M${x-9} 135 l18 18 M${x+9} 135 l-18 18" stroke="#e05a5a" stroke-width="3"/>`:'')});
+    /* ACh 擴散 */
+    if(rel>0){const nA=k===3?14:8;for(let i=0;i<nA;i++){const tx=RX[i%4]+(i>3?6:-6),sx=150+((i*23)%60),a=ease((t-1.8)/.8),x=sx+(tx-sx)*a,y=128+a*(146-128)+((i*7)%10);
+      const gone=k===0&&t>3.8;if(!gone)g+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#0f7c8c"/>`}}
+    /* Sugammadex */
+    if(k===4){RX.forEach((x,i)=>{const a=ease((q-.15)*4),y=143-a*20;g+=`<circle cx="${x+18}" cy="${y}" r="10" fill="none" stroke="#e0a91e" stroke-width="5" opacity="${Math.min(1,a*2)}"/>`+(q>=.45?`<rect x="${x+13}" y="${y-5}" width="10" height="10" rx="2" fill="#e05a5a"/>`:'')})}
+    const st=k===1?(t<2.6?'肌束顫動':'持續去極化 → 鬆弛'):contract>.2?'收縮':'鬆弛';
+    g+=T(180,298,'肌纖維狀態：'+st,'middle','font-size:14px;font-weight:900;fill:'+(contract>.2?'#e07070':'var(--berry)'));
+    
     sv.innerHTML=g});
-  const cap=()=>el.querySelector('.cap').innerHTML=M[k][1];cap();pick(el,'nm',i=>{k=i;t0=performance.now();cap()});
+  const cap=()=>el.querySelector('.cap').innerHTML=M[k][1];cap();pick(el,'nm',i=>{k=i;t0=performance.now()*SLOW;cap()});
 },
 
 /* 大量輸血 */
 mtx(el){
   el.insertAdjacentHTML('beforeend',`<div class="rng"><span>短時間內輸入紅血球</span><input type="range" min="0" max="20" value="10" aria-label="輸血單位"><b></b></div><svg class="vs" viewBox="0 0 360 250"></svg><p class="cap">大量輸血的四大問題：<b>低血鈣</b>（檸檬酸鹽）、<b>高血鉀</b>（庫存血）、<b>低體溫</b>（冷藏血）、<b>稀釋性凝血病</b>。三者合併的「低體溫、酸中毒、凝血病」會互相惡化。對策：加溫輸注、監測離子鈣與鉀、依比例補充血漿、血小板與冷凍沉澱品。</p>`);
   const sv=el.querySelector('svg'),r=el.querySelector('input');
-  live(el,n=>{const u=+r.value,p=u/20,t=n/1000;el.querySelector('.rng b').textContent=u+' 單位';
+  live(el,n0=>{const n=n0*SLOW;const u=+r.value,p=u/20,t=n/1000;el.querySelector('.rng b').textContent=u+' 單位';
     const box=(x,y,h)=>`<rect x="${x}" y="${y}" width="170" height="114" rx="14" fill="var(--card)" stroke="var(--line)"/>`+txt(x+10,y+18,h,'class="lb"');
     let g=box(5,5,'① 低血鈣')+box(185,5,'② 高血鉀')+box(5,128,'③ 低體溫')+box(185,128,'④ 凝血因子被稀釋');
     for(let i=0;i<8;i++){const x=24+(i%4)*36,y=48+Math.floor(i/4)*34,cap=i<Math.round(8*p);g+=`<circle cx="${x}" cy="${y}" r="7" fill="#6aa9d8"/>`+txt(x,y+4,'Ca','text-anchor="middle" style="font-size:8px;fill:#fff"');if(cap)g+=`<path d="M${x-12} ${y+10} l12 -22 l12 22z" fill="#f2c14e" opacity=".85"/>`}
@@ -1294,35 +1344,71 @@ mtx(el){
     sv.innerHTML=g});
 },
 
-/* 手術安全查核 */
+/* 手術安全查核：每一站停下來讀 */
 sso(el){
-  const S=[['入室','病人進手術室',[]],['Sign in','<b>麻醉誘導前</b>',['身分、部位、術式','同意書','過敏史','困難呼吸道／吸入風險','預期失血量']],['Time out','<b>劃刀前</b>，全員停下',['團隊成員介紹','再次確認病人、術式、部位','預防性抗生素已給','關鍵步驟與預期問題']],['Sign out','<b>病人離開手術室前</b>',['術式名稱紀錄','器械、紗布、針數清點','檢體標示','術後照護重點交班']]];
-  el.insertAdjacentHTML('beforeend',`<div class="btns"><button class="vbtn on" data-pl="1">▶ 播放</button></div><svg class="vs" viewBox="0 0 360 230"></svg>`);
-  const sv=el.querySelector('svg');let ms=0;
-  const draw=m=>{const e=Math.min(3.99,m/3200),st=Math.floor(e),f=e-st,px=40+e*93;
+  const S=[['入室','病人進手術室',['核對手圈與病人身分']],['Sign in','麻醉誘導前',['身分、部位、術式','同意書','過敏史','困難呼吸道／吸入風險','預期失血量']],['Time out','劃刀前，全員停下',['團隊成員介紹','再次確認病人、術式、部位','預防性抗生素已給','關鍵步驟與預期問題']],['Sign out','病人離開手術室前',['術式名稱紀錄','器械、紗布、針數清點','檢體標示','術後照護重點交班']]];
+  const SEG=9000,MOVE=2000,TOT=SEG*S.length;
+  el.insertAdjacentHTML('beforeend',`<div class="btns"><button class="vbtn on" data-pl="1">▶ 播放</button>${S.map((s,i)=>`<button class="vbtn" data-sj="${i}">${s[0]}</button>`).join('')}</div><svg class="vs" viewBox="0 0 360 240"></svg>`);
+  const sv=el.querySelector('svg');let ms=0;const X=i=>40+i*93;
+  const draw=m=>{const st=Math.min(S.length-1,Math.floor(m/SEG)),loc=m-st*SEG,mv=st===0?1:ease(loc/MOVE),px=st===0?X(0):X(st-1)+(X(st)-X(st-1))*mv,dw=Math.max(0,loc-MOVE);
     let g=NS('line',{x1:40,x2:319,y1:50,y2:50,class:'ax'});
-    S.forEach((s,i)=>{const x=40+i*93,on=i<=st;g+=`<circle cx="${x}" cy="50" r="13" fill="${on?'#0f7c8c':'var(--card)'}" stroke="#0f7c8c" stroke-width="3"/>`+txt(x,26,s[0],`text-anchor="middle" ${on?'class="lb"':''}`)});
+    S.forEach((s,i)=>{const on=i<st||(i===st&&mv>=1);g+=`<circle cx="${X(i)}" cy="50" r="13" fill="${on?'#0f7c8c':'var(--card)'}" stroke="#0f7c8c" stroke-width="3"/>`+txt(X(i),26,s[0],`text-anchor="middle" ${i===st?'class="lb"':''}`)});
     g+=`<g transform="translate(${px} 78)"><rect x="-18" y="0" width="36" height="16" rx="6" fill="#bfe3dc"/><circle cx="-11" cy="-2" r="6" fill="#ffd9c7"/><circle cx="-10" cy="22" r="5" fill="#9aa9b6"/><circle cx="10" cy="22" r="5" fill="#9aa9b6"/></g>`;
-    const s=S[st];g+=txt(180,128,s[0]+'：'+s[1].replace(/<[^>]+>/g,''),'text-anchor="middle" style="font-size:15px;font-weight:700;fill:var(--ink)"');
-    s[2].forEach((it,i)=>{const a=ease(f*4-i*.6);g+=`<g opacity="${a}"><rect x="70" y="${140+i*18}" width="12" height="12" rx="3" fill="#5fae8d"/><path d="M72 ${146+i*18} l3 3 l5 -6" stroke="#fff" stroke-width="2" fill="none"/>`+txt(90,150+i*18,it)+'</g>'});
+    const s=S[st];
+    if(mv>=1){g+=`<text x="180" y="130" text-anchor="middle" style="font-size:15px;font-weight:900;fill:var(--ink)">${s[0]}：${s[1]}</text>`;
+      s[2].forEach((it,i)=>{const a=ease((dw-i*900)/500);g+=`<g opacity="${a}"><rect x="64" y="${144+i*19}" width="13" height="13" rx="3" fill="#5fae8d"/><path d="M66.5 ${150.5+i*19} l3 3 l5 -6" stroke="#fff" stroke-width="2" fill="none"/><text x="86" y="${155+i*19}" style="font-size:13px;fill:var(--ink)">${it}</text></g>`});
+      const left=Math.max(0,SEG-loc)/1000;if(st<S.length-1)g+=`<text x="340" y="232" text-anchor="end" style="font-size:11px;fill:var(--soft)">${Math.ceil(left)} 秒後前往下一站</text>`}
+    else g+=`<text x="180" y="130" text-anchor="middle" style="font-size:14px;fill:var(--soft)">前往 ${s[0]}…</text>`;
     sv.innerHTML=g};
-  const pl=mkPlay(el,el.querySelector('[data-pl]'),12800,m=>{ms=m;draw(m)},()=>ms);draw(0);
+  const pl=mkPlay(el,el.querySelector('[data-pl]'),TOT,m=>{ms=m;draw(m)},()=>ms);
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-sj]');if(!b)return;pl.stop();ms=+b.dataset.sj*SEG+MOVE+4500;draw(ms);pl.lab()});
+  draw(0);
 },
 
-/* 惡性高熱 */
+/* 惡性高熱：從手臂肌肉放大到肌纖維 */
 mh(el){
-  const M=[['正常','肌肉收縮後，<b>SERCA</b> 幫浦把鈣送回肌漿網，肌肉放鬆。'],['誘發（揮發劑／succinylcholine）','RYR1 突變的病人遇到誘發藥物 → 肌漿網<b>大量釋放鈣</b> → 肌肉持續收縮、ATP 大量消耗 → <b>CO₂ 與熱</b>大量產生、細胞破壞釋出鉀與肌紅素。'],['給 dantrolene','<b>Dantrolene 抑制 RYR1</b>，減少鈣釋放 → 肌肉放鬆、代謝下降。同時停誘發藥、過度換氣、降溫、治療高血鉀。']];
-  el.insertAdjacentHTML('beforeend',btnRow('mh',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 240"></svg><p class="cap"></p>');
-  const sv=el.querySelector('svg');let k=0,lev=0;
-  live(el,n=>{const t=n/1000,tg=k===1?1:0;lev+=(tg-lev)*.012;
-    let g=`<rect x="20" y="40" width="320" height="120" rx="24" fill="#ffd9d0" stroke="#e3a98c"/>`+txt(30,34,'骨骼肌細胞','class="lb"');
-    g+=`<rect x="40" y="56" width="140" height="36" rx="16" fill="#d6c8f5" stroke="#9b7fd1"/>`+txt(110,80,'肌漿網（儲鈣）','text-anchor="middle" style="font-size:11px;fill:#5b3f8f"');
-    g+=`<rect x="178" y="64" width="14" height="20" rx="3" fill="${k===2?'#5fae8d':'#e07070'}"/>`+txt(185,104,k===2?'RYR1 被抑制':'RYR1','text-anchor="middle" style="font-size:11px"');
-    const nc=Math.round(3+lev*16);for(let i=0;i<nc;i++){const a=(t*.5+i*.137)%1;g+=`<circle cx="${196+a*130}" cy="${66+((i*37)%70)}" r="3.5" fill="#f2c14e"/>`}
-    const sq=lev*.25+Math.max(0,Math.sin(t*2))*.04*(1-lev);g+=`<g transform="translate(180 135) scale(${1-sq} 1) translate(-180 -135)">${[0,1,2,3,4,5].map(i=>`<rect x="${70+i*38}" y="124" width="30" height="22" rx="6" fill="#e88a8a"/>`).join('')}</g>`+txt(180,175,lev>.5?'持續收縮、僵直':'收縮—放鬆','text-anchor="middle"');
-    for(let i=0;i<Math.round(lev*6);i++){const a=(t*.4+i*.21)%1;g+=`<path d="M${70+i*45} ${40-a*30} q6 -6 0 -12 q-6 -6 0 -12" stroke="#f08a5d" stroke-width="2.5" fill="none" opacity="${1-a}"/>`}
-    const Ec=35+lev*55,Tc=36.8+lev*3.5;g+=txt(30,205,'EtCO₂','style="font-weight:700;fill:var(--ink)"')+`<rect x="80" y="194" width="100" height="12" rx="6" fill="var(--line)"/><rect x="80" y="194" width="${Ec}" height="12" rx="6" fill="#e07070"/>`+txt(186,205,Math.round(Ec)+' mmHg');
-    g+=txt(30,228,'體溫','style="font-weight:700;fill:var(--ink)"')+`<rect x="80" y="217" width="100" height="12" rx="6" fill="var(--line)"/><rect x="80" y="217" width="${(Tc-36)*20}" height="12" rx="6" fill="#f08a5d"/>`+txt(186,228,Tc.toFixed(1)+'°C（較晚上升）');
+  const M=[['正常','神經衝動沿 <b>T 小管</b>傳入 → 帶動 <b>RYR1</b> 短暫打開，肌漿網放出鈣 → 肌節縮短；之後 <b>SERCA</b> 幫浦把鈣送回肌漿網，肌肉放鬆。'],['誘發（揮發劑／succinylcholine）','<b>RYR1 突變</b>的病人遇到誘發藥物 → RYR1 卡在打開，鈣不斷湧出 → 肌節持續縮短（僵直）、粒線體拼命產生 ATP → <b>CO₂ 與熱大增</b>，細胞破壞放出<b>鉀</b>與肌紅素。最早線索是 <b>EtCO₂ 無法解釋地上升</b>，體溫較晚。'],['給 dantrolene','<b>Dantrolene 結合 RYR1</b>，把鈣通道關小 → 鈣被送回肌漿網，肌節放鬆、代謝下降。同時停誘發藥、100% O₂ 過度換氣、降溫、治療高血鉀。']];
+  el.insertAdjacentHTML('beforeend',btnRow('mh',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 330" style="max-width:520px"></svg>'+LGD([
+   ['<ellipse cx="12" cy="13" rx="10" ry="6" fill="#e88a8a"/><circle cx="12" cy="13" r="4" fill="none" stroke="#24414a" stroke-width="1.5"/>','手臂骨骼肌（放大處）'],['<rect x="2" y="3" width="20" height="18" rx="5" fill="#fbd3cc" stroke="#d98a80"/>','一條肌纖維（肌細胞）'],['<rect x="9" y="1" width="6" height="22" fill="#b8d8e8"/>','T 小管（傳入電訊號）'],['<rect x="3" y="5" width="18" height="14" rx="6" fill="#d9c8f6" stroke="#9b7fd1"/>','肌漿網（儲存鈣）'],
+   ['<rect x="8" y="4" width="8" height="16" rx="2" fill="#e05a5a"/>','RYR1 鈣通道'],['<circle cx="12" cy="12" r="4" fill="#f2c14e"/>','鈣離子 Ca²⁺'],['<ellipse cx="12" cy="12" rx="10" ry="6" fill="#f5a86b" stroke="#d9823e"/>','粒線體（產生 ATP）'],['<line x1="4" y1="3" x2="4" y2="21" stroke="#9b3f3f" stroke-width="2.5"/><rect x="8" y="9" width="10" height="6" rx="3" fill="#b85454"/>','肌節（Z 線與肌絲）'],
+   ['<circle cx="12" cy="12" r="5" fill="none" stroke="#9aa9b6" stroke-width="2"/>','CO₂'],['<path d="M12 22q5-5 0-10q-5-5 0-10" stroke="#f08a5d" stroke-width="2.5" fill="none"/>','熱'],['<text x="12" y="16" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#9b7fd1">K⁺</text>','鉀離子離開細胞'],['<rect x="2" y="7" width="20" height="10" rx="5" fill="#5fae8d"/>','Dantrolene']])+'<p class="cap"></p>');
+  const sv=el.querySelector('svg');let k=0,lev=0,dan=0;
+  const T=(x,y,t,a='start',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:11.5px;fill:var(--ink);${c}">${t}</text>`;
+  const L=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--soft)" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="2" fill="var(--soft)"/>`;
+  live(el,n0=>{const n=n0*SLOW;const t=n/1000;lev+=((k===1?1:0)-lev)*.007;dan+=((k===2?1:0)-dan)*.02;
+    const pulse=k===0?Math.max(0,Math.sin((t%5)/5*Math.PI*2))*.7:0,ca=Math.max(lev,pulse*.5);
+    let g='';
+    /* 左上：手臂肌肉與放大鏡 */
+    g+=`<path d="M8 96 Q20 52 56 50 Q86 48 98 70 L104 96 Z" fill="#ffd9c7" stroke="#e3a98c"/><ellipse cx="60" cy="74" rx="26" ry="${14+lev*4}" fill="#e88a8a" stroke="#c96b6b"/>`;
+    g+=`<circle cx="62" cy="74" r="12" fill="none" stroke="#24414a" stroke-width="2.5"/><path d="M72 66 L124 30 M72 82 L124 176" stroke="var(--soft)" stroke-width="1" stroke-dasharray="3 3"/>`;
+    /* 肌纖維放大 */
+    g+=`<rect x="124" y="22" width="228" height="160" rx="18" fill="#fbd3cc" stroke="#d98a80" stroke-width="2"/>`;
+    /* T 小管 */
+    g+=`<path d="M232 22 V110" stroke="#fff" stroke-width="9"/><path d="M232 22 V110" stroke="#b8d8e8" stroke-width="5"/>`;
+    /* 肌漿網（三聯體） */
+    g+=`<rect x="186" y="36" width="40" height="54" rx="14" fill="#d9c8f6" stroke="#9b7fd1"/><rect x="238" y="36" width="40" height="54" rx="14" fill="#d9c8f6" stroke="#9b7fd1"/><path d="M186 62 H140 M278 62 H336" stroke="#c9b6f0" stroke-width="10" stroke-linecap="round"/>`;
+    const stored=Math.round(10*(1-ca*.8));for(let i=0;i<stored;i++){const x=(i%2?246:194)+((i*7)%22),y=44+((i*13)%38);g+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#f2c14e"/>`}
+    /* RYR1 與 dantrolene */
+    const rOpen=k===1?1-dan:k===0?pulse:0;
+    [[224,56],[234,56]].forEach(([x,y],i)=>{g+=`<rect x="${i?x+2:x-6}" y="${y}" width="6" height="14" rx="2" fill="${rOpen>.3?'#e05a5a':'#8a3b3b'}"/>`});
+    if(dan>.05)g+=`<g opacity="${dan}"><rect x="216" y="70" width="32" height="12" rx="6" fill="#5fae8d"/><text x="232" y="79" text-anchor="middle" style="font-size:8px;font-weight:700;fill:#fff">Dantrolene</text></g>`;
+    /* 鈣離子湧出 */
+    const nf=Math.round(ca*18);for(let i=0;i<nf;i++){const a=((t*.45+i*.11)%1),x=232+Math.cos(i*2.4)*a*90,y=72+a*68;g+=`<circle cx="${x}" cy="${Math.min(170,y)}" r="2.8" fill="#f2c14e"/>`}
+    if(k===2)for(let i=0;i<3;i++){const a=(t*.6+i*.33)%1;g+=`<path d="M${160+i*60} ${150-a*70} l-4 6 h8z" fill="#5fae8d"/>`}
+    /* 粒線體 */
+    g+=`<ellipse cx="150" cy="40" rx="20" ry="11" fill="#f5a86b" stroke="#d9823e"/><path d="M136 40 q4 -6 8 0 q4 6 8 0 q4 -6 8 0" stroke="#d9823e" fill="none"/>`;
+    for(let i=0;i<Math.round(lev*5);i++){const a=(t*.5+i*.2)%1;g+=`<circle cx="${144+i*6}" cy="${26-a*20}" r="3" fill="none" stroke="#9aa9b6" opacity="${1-a}"/><path d="M${300+i*8} ${30-a*16} q4 -4 0 -8 q-4 -4 0 -8" stroke="#f08a5d" stroke-width="2" fill="none" opacity="${1-a}"/>`}
+    /* 肌節 */
+    const sq=k===1?lev*(1-dan*.8):pulse*.55;const zw=22-8*sq;
+    g+=`<rect x="134" y="118" width="208" height="54" rx="8" fill="#f2b0a6" opacity=".7"/>`;
+    [-2,-1,0,1,2].forEach(i=>{const cx=238+i*(zw*2.2);if(cx<140||cx>336)return;g+=`<line x1="${cx}" y1="120" x2="${cx}" y2="170" stroke="#9b3f3f" stroke-width="2.5"/>`;for(let r=0;r<4;r++){const y=126+r*12;g+=`<line x1="${cx-zw}" y1="${y}" x2="${cx+zw}" y2="${y}" stroke="#e98989" stroke-width="1.5"/>`}});
+    [-1.5,-.5,.5,1.5].forEach(i=>{const cx=238+i*(zw*2.2);if(cx<140||cx>336)return;for(let r=0;r<3;r++)g+=`<rect x="${cx-zw*.7}" y="${129+r*12}" width="${zw*1.4}" height="6" rx="3" fill="#b85454"/>`});
+    /* 鉀離開細胞 */
+    for(let i=0;i<Math.round(lev*6);i++){const a=(t*.4+i*.17)%1;g+=`<text x="${160+i*30}" y="${182+a*22}" style="font-size:10px;font-weight:700;fill:#9b7fd1" opacity="${1-a}">K⁺</text>`}
+    /* 量表 */
+    const Ec=35+lev*55*(1-dan*.7),Tc=36.8+lev*3.3*(1-dan*.5),K=4+lev*2.4*(1-dan*.6);
+    const bar=(y,l,v,mx,c,u)=>T(14,y+9,l,'start','font-weight:700')+`<rect x="74" y="${y}" width="150" height="11" rx="5.5" fill="var(--line)"/><rect x="74" y="${y}" width="${150*Math.min(1,v/mx)}" height="11" rx="5.5" fill="${c}"/>`+T(232,y+9,u);
+    g+=bar(240,'EtCO₂',Ec,95,'#e07070',Math.round(Ec)+' mmHg')+bar(264,'體溫',Tc-35,6,'#f08a5d',Tc.toFixed(1)+'°C（較晚上升）')+bar(288,'血鉀',K-3,4,'#9b7fd1',K.toFixed(1)+' mEq/L')+T(14,320,'（數值為示意）','start','fill:var(--soft)');
     sv.innerHTML=g});
   const cap=()=>el.querySelector('.cap').innerHTML=M[k][1];cap();pick(el,'mh',i=>{k=i;cap()});
 },
@@ -1332,14 +1418,14 @@ last(el){
   const L=[[.15,'口周發麻、金屬味、耳鳴'],[.3,'頭暈、躁動、言語不清'],[.48,'肌肉抽動 → <b>抽搐</b>'],[.64,'意識喪失、呼吸抑制'],[.8,'心搏過緩、傳導阻滯、心律不整'],[.95,'<b>心跳停止</b>']];
   el.insertAdjacentHTML('beforeend',`<div class="btns"><button class="vbtn on" data-pl="1">▶ 播放</button><button class="vbtn" data-lp="1">💧 給 20% 脂肪乳劑</button></div><svg class="vs" viewBox="0 0 360 240"></svg><p class="cap">典型順序是<b>中樞神經先、心血管後</b>；但 bupivacaine 等強效藥物心毒性可能與中樞症狀同時、甚至先出現，鎮靜中的病人前驅症狀也會被遮蔽。脂肪乳劑像「海綿」把脂溶性的局麻藥從心臟與腦吸走。</p>`);
   const sv=el.querySelector('svg');let ms=0,lip=0,lv=0;
-  const draw=()=>{const tgt=Math.min(1,ms/12000);if(lip)lv=Math.max(0,lv-.004);else lv=tgt;
+  const draw=()=>{const tgt=Math.min(1,ms/20000);if(lip)lv=Math.max(0,lv-.0025);else lv=tgt;
     let g=`<rect x="30" y="20" width="40" height="200" rx="20" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><rect x="34" y="${216-192*lv}" width="32" height="${192*lv}" rx="16" fill="${lv>.75?'#e07070':lv>.45?'#f2c14e':'#7cc4c9'}"/>`+txt(50,236,'血中濃度','text-anchor="middle"');
     L.forEach(([th,s],i)=>{const y=216-192*th,on=lv>=th;g+=NS('line',{x1:72,x2:96,y1:y,y2:y,class:'mk'})+`<rect x="100" y="${y-13}" width="250" height="24" rx="12" fill="${on?(th>.7?'#ffd6d6':'#ffe7a0'):'var(--card)'}" stroke="var(--line)"/>`+`<text x="112" y="${y+4}" style="font-size:13px;fill:${on?'#7a2a2a':'var(--soft)'}">${s.replace(/<[^>]+>/g,'')}</text>`});
     g+=txt(350,22,lv>.7?'心血管毒性':'中樞神經毒性','text-anchor="end" class="lb"');
-    if(lip)for(let i=0;i<8;i++){const a=((performance.now()/1000)*.5+i*.13)%1;g+=`<circle cx="${50+Math.sin(i)*8}" cy="${220-a*200}" r="6" fill="#fff5d6" stroke="#f2c14e"/>`}
+    if(lip)for(let i=0;i<8;i++){const a=((performance.now()*SLOW/1000)*.5+i*.13)%1;g+=`<circle cx="${50+Math.sin(i)*8}" cy="${220-a*200}" r="6" fill="#fff5d6" stroke="#f2c14e"/>`}
     sv.innerHTML=g};
-  const pl=mkPlay(el,el.querySelector('[data-pl]'),12000,m=>{ms=m;lip=0;draw()},()=>ms);
-  el.querySelector('[data-lp]').onclick=()=>{pl.stop();lip=1;ms=12000};live(el,()=>{if(lip)draw()});draw();
+  const pl=mkPlay(el,el.querySelector('[data-pl]'),20000,m=>{ms=m;lip=0;draw()},()=>ms);
+  el.querySelector('[data-lp]').onclick=()=>{pl.stop();lip=1;ms=20000};live(el,n0=>{if(lip)draw()});draw();
 },
 
 /* 過敏性休克 */
@@ -1347,7 +1433,7 @@ ana(el){
   const M=[['觸發','藥物（肌鬆劑、抗生素、latex、chlorhexidine）與肥大細胞上的 <b>IgE</b> 交聯 → 釋放<b>組織胺</b>等介質。'],['休克','血管<b>擴張與滲漏</b> → 低血壓、心跳快；支氣管平滑肌收縮 → <b>支氣管痙攣</b>、氣道壓上升。'],['給 epinephrine','α1 收縮血管、升血壓；β1 增加心收縮；β2 <b>擴張支氣管</b>並穩定肥大細胞 → 第一線用藥。']];
   el.insertAdjacentHTML('beforeend',btnRow('an',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 240"></svg><p class="cap"></p>');
   const sv=el.querySelector('svg');let k=0,s=0;
-  live(el,n=>{const t=n/1000,tg=k===0?.35:k===1?1:.1;s+=(tg-s)*.02;
+  live(el,n0=>{const n=n0*SLOW;const t=n/1000,tg=k===0?.35:k===1?1:.1;s+=(tg-s)*.01;
     let g=`<circle cx="70" cy="80" r="44" fill="#d6c8f5" stroke="#9b7fd1"/>`+txt(70,140,'肥大細胞','text-anchor="middle" class="lb"');
     for(let i=0;i<10;i++){const a=i/10*Math.PI*2,d=k===2?20:20+((t*.6+i*.1)%1)*s*60;g+=`<circle cx="${70+Math.cos(a)*d}" cy="${80+Math.sin(a)*d}" r="4" fill="#f08a5d"/>`}
     g+=`<path d="M48 36 l6 10 l6 -10" stroke="#0f7c8c" stroke-width="3" fill="none"/><path d="M82 36 l6 10 l6 -10" stroke="#0f7c8c" stroke-width="3" fill="none"/><rect x="56" y="24" width="30" height="10" rx="4" fill="#e07070"/>`+txt(140,30,'藥物＋IgE','style="font-size:11px"');
@@ -1366,7 +1452,7 @@ olv(el){
   const M=[['雙肺通氣','側臥時，下側（依賴側）肺因重力血流較多，約 <b>60%</b>；上側約 40%。'],['單肺通氣（無 HPV）','上側肺塌陷不通氣，流過它的血沒有換氣 → <b>分流</b>，SpO₂ 下降。'],['HPV 作用','<b>缺氧性肺血管收縮</b>把塌陷肺的血流再減少約一半（約剩 20%），分流變小。揮發劑高濃度、血管擴張劑會減弱 HPV。'],['非通氣側 CPAP','對塌陷肺給 <b>CPAP</b>（約 5–10 cmH₂O）讓肺泡帶點氧，進一步減少分流；也可調整通氣側 PEEP。']];
   el.insertAdjacentHTML('beforeend',btnRow('ol',M.map(m=>m[0]))+'<svg class="vs" viewBox="0 0 360 240"></svg><p class="cap"></p>');
   const sv=el.querySelector('svg');let k=0,a=0;
-  live(el,n=>{const t=n/1000,col=k>0?1:0;a+=(col-a)*.04;
+  live(el,n0=>{const n=n0*SLOW;const t=n/1000,col=k>0?1:0;a+=(col-a)*.02;
     const up=[40,40,20,20][k],dn=100-up,sp=[99,88,95,98][k],inf=k===0?1:k===3?.5:0;
     let g=`<path d="M180 10 v50" stroke="#9aa9b6" stroke-width="10"/><path d="M180 60 L130 90 M180 60 L230 120" stroke="#9aa9b6" stroke-width="8"/>`+txt(196,22,'雙腔管','class="lb"');
     const ury=40-24*a+inf*16*a;g+=`<ellipse cx="110" cy="100" rx="${50-20*a+inf*16*a}" ry="${ury}" fill="${a>.5&&inf<.4?'#c9a3ad':'#ffb3c2'}" opacity=".9"/>`+txt(110,40,k>0?(k===3?'上側肺（CPAP）':'上側肺（塌陷）'):'上側肺','text-anchor="middle"');
@@ -1385,7 +1471,7 @@ osa(el){
   const M=[['清醒','清醒時咽部肌肉張力撐住呼吸道。'],['睡眠／鎮靜','睡眠、鎮靜藥、鴉片類讓咽部肌肉放鬆 → 舌根與軟顎往後塌 → <b>呼吸道阻塞</b>，胸腹仍在用力（阻塞性），SpO₂ 下降 → 短暫醒來再打開。'],['CPAP','<b>正壓像氣墊一樣撐開</b>咽部；居家使用 CPAP 的病人手術當天帶來，術後繼續使用。']];
   el.insertAdjacentHTML('beforeend',btnRow('os',M.map(m=>m[0]))+'<div class="gv"><span class="big"></span><span class="gz"></span></div><svg class="vs" viewBox="0 0 360 230"></svg><p class="cap"></p>');
   const sv=el.querySelector('svg');let k=0,sp=97;
-  live(el,n=>{const t=n/1000,cyc=(t%10)/10,closed=k===1?(cyc<.7?ease((cyc-.05)*5):1-ease((cyc-.7)*8)):0;
+  live(el,n0=>{const n=n0*SLOW;const t=n/1000,cyc=(t%10)/10,closed=k===1?(cyc<.7?ease((cyc-.05)*5):1-ease((cyc-.7)*8)):0;
     if(k===1)sp+=((cyc<.75?84:96)-sp)*.01;else sp+=(97-sp)*.03;
     let g=`<path d="M60 20 Q30 20 30 80 Q30 150 80 170 L150 175 L160 230 L240 230 L230 140 Q240 40 160 20Z" fill="#ffe1d4" stroke="#e3a98c"/>`;
     g+=`<path d="M150 70 L210 70 L215 230 L180 230Z" fill="#bfe3dc"/>`+txt(196,224,'呼吸道','text-anchor="middle" style="font-size:11px"');
@@ -1404,7 +1490,7 @@ ponv(el){
   const D=[['5-HT₃ 拮抗劑','ondansetron 等：作用於 <b>CTZ 與腸胃道迷走神經傳入</b>',['ctz','gi']],['D₂ 拮抗劑','droperidol、metoclopramide：作用於 <b>CTZ</b>',['ctz']],['類固醇','dexamethasone：機轉未完全清楚，適合誘導時給',['vc']],['H₁／M₁ 拮抗劑','diphenhydramine、scopolamine：作用於<b>前庭</b>路徑（暈動病）',['ves']],['NK₁ 拮抗劑','aprepitant：作用於<b>嘔吐中樞</b> NK₁ 受器',['vc']]];
   el.insertAdjacentHTML('beforeend',btnRow('pv',['訊號路徑',...D.map(d=>d[0])])+'<svg class="vs" viewBox="0 0 360 230"></svg><p class="cap"></p>');
   const sv=el.querySelector('svg');let k=0;
-  live(el,n=>{const t=n/1000,hl=k?D[k-1][2]:[];
+  live(el,n0=>{const n=n0*SLOW;const t=n/1000,hl=k?D[k-1][2]:[];
     let g=`<path d="M40 110 Q40 10 190 10 Q330 10 320 110 Q310 150 250 150 L230 150 Q200 170 170 150 L100 150 Q40 150 40 110Z" fill="#f3ecfb" stroke="#c9b8f0"/>`;
     ['ctz','ves','gi','cx'].forEach(s=>{const[x,y]=S[s],[X,Y]=S.vc;g+=`<path d="M${x} ${y} L${X} ${Y}" stroke="#c9b8f0" stroke-width="3" stroke-dasharray="5 5"/>`;
       const a=(t*.4+x/300)%1,blocked=hl.includes(s)&&s!=='vc';if(!blocked)g+=`<circle cx="${x+(X-x)*a}" cy="${y+(Y-y)*a}" r="5" fill="#f08a5d"/>`});
@@ -1566,7 +1652,9 @@ function trendBand(){
 const AN_RX=ANIM.map(a=>new RegExp(a.rx,'i'));
 const animCnt=(k,j)=>BANK.filter(r=>r.j===j&&r.y!=='AI'&&AN_RX[k].test(plain(r.q+' '+r.o.join(' ')))).length;
 const heatOf=n=>n>=25?3:n>=10?2:1;
-function initViz(el){if(el.dataset.i)return;el.dataset.i=1;try{const a=ANIM[+el.dataset.k],[t,c]=a.v[+el.dataset.n];el._pts=a.pts;VZ[t](el,c||{})}catch(e){console.error(e);el.remove()}}
+function initViz(el){if(el.dataset.i)return;el.dataset.i=1;try{const a=ANIM[+el.dataset.k],[t,c]=a.v[+el.dataset.n];el._pts=a.pts;VZ[t](el,c||{});
+  el.insertAdjacentHTML('beforeend','<div class="rplw"><button class="vbtn rpl" type="button">↻ 重播動畫</button></div>');
+  el.querySelector('.rpl').onclick=()=>{const nw=document.createElement('div');nw.className=el.className;nw.dataset.k=el.dataset.k;nw.dataset.n=el.dataset.n;el.replaceWith(nw);initViz(nw)}}catch(e){console.error(e);el.remove()}}
 function vAnim(el,S,j){
   const L=ANIM.map((a,k)=>({a,k,n:animCnt(k,j)})).filter(x=>x.a.js.includes(j)).sort((x,y)=>y.n-x.n);
   el.innerHTML=`<p class="tag">依「相關考古題題數」由多到少排列，點標題展開動畫，可以拖、可以切換。下方「文字重點」是考前要背的句子；「練相關考古題」會找出題目含相關關鍵字的歷屆試題。內容為<b>參考說明</b>，請以 Miller、Morgan 等教科書與官方答案為準。</p><div class="hot">`+L.map(({a,k,n},i)=>`<div class="hi hasv${i?'':' open'}"><button class="hb" aria-expanded="${!i}"><span class="heat">${[1,2,3].map(x=>`<i class="${x<=heatOf(n)?'on':''}"></i>`).join('')}</span><strong>${a.t}</strong><span class="more"></span><span class="srcb">考古題 ${n} 題</span></button>${a.v.map((_,q)=>`<div class="viz" data-k="${k}" data-n="${q}"></div>`).join('')}<button class="tx">文字重點 ▾</button><ul class="det">${a.pts.map(x=>`<li>${x}</li>`).join('')}</ul>${n?`<div class="pbx"><button class="vbtn on" data-prx="${k}">練相關考古題（${n} 題）</button></div>`:''}</div>`).join('')+'</div>';

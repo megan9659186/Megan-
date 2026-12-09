@@ -1,6 +1,6 @@
 /* 麻醉專師甄審 備考室：離線快取（範圍只限 anesthesia-study*，不影響同一個 repo 的其他工具）
    改版時把 VERSION 加 1，手機就會抓到新版 */
-const VERSION = 'anes-study-v6';
+const VERSION = 'anes-study-v7';
 const CORE = ['anesthesia-study.html', 'anesthesia-study.webmanifest', 'anesthesia-study-icon-192.png', 'anesthesia-study-icon-512.png', 'anesthesia-study-icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
