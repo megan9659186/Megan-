@@ -1,0 +1,17 @@
+{
+  "name": "麻醉專師甄審 備考室",
+  "short_name": "麻醉專師備考",
+  "description": "麻醉科專科護理師甄審：109–115 年考古題、AI 猜題、動畫圖解、術中徵象地圖、錯題複習與模擬考",
+  "lang": "zh-Hant",
+  "start_url": "anesthesia-study.html",
+  "scope": "./anesthesia-study",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f7f6",
+  "theme_color": "#0f7c8c",
+  "icons": [
+    {"src": "anesthesia-study-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "anesthesia-study-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "anesthesia-study-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
