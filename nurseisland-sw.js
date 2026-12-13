@@ -4,7 +4,7 @@
    - 字型:快取優先
    - 頁面內建的「自動偵測新版」用 cache:'no-store' 發的請求,直接走網路,不經快取
    更新題庫時不需要改這個檔;只有改了 SW 本身的邏輯才要把 VERSION +1 */
-const VERSION = 'v1';  // 題庫或頁面更新時不用改；網路優先會自動拿最新版
+const VERSION = 'v2';  // 題庫或頁面更新時不用改；網路優先會自動拿最新版
 const CACHE = 'nurseisland-' + VERSION;
 const FONT_CACHE = 'nurseisland-fonts';
 const PAGE = new URL('./nurseisland.html', self.location).href;
