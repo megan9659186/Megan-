@@ -109,6 +109,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--bg);padd
 .sN{background:#d4cba0;color:#3a3010}
 .sOFF{background:#e8d8d0;color:#5a2820}
 .s12{background:#c4d0c0;color:#1e3020}
+.sNone{background:transparent;color:var(--ink3)}
 /* PANEL */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-top:12px;display:none}
 .panel.open{display:block}
@@ -919,7 +920,7 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 <div class="sec-title" id="recTitle" onclick="toggleRecList()" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between"><span>換班・行程紀錄</span><span id="recToggleIcon" style="font-size:13px;color:var(--ink3);font-family:'DM Sans',sans-serif;font-weight:400">展開 ﹀</span></div>
 <ul class="rec-list" id="recList" style="display:none"></ul>
 <script>
-const SCH={1:['D2','D','D5','D','D7','OFF','N2'],2:['N1','N2','OFF','OFF','N2','N1','OFF'],3:['E3','E3','E3','E3','E3','OFF','E1'],4:['E4','E4','E4','E4','E4','OFF','OFF'],5:['D10','D8','D2','D','D4','D1','OFF'],6:['E1','E1','E1','E1','E1','OFF','N1'],7:['N2','N1','N1','N2','OFF','OFF','OFF'],8:['D4','D6','D','D10','D3','OFF','OFF'],9:['E2','E2','E2','E2','E2','E2','OFF'],10:['D5','D','D6','D2','DB1','D2','OFF'],11:['DB1','D7','D1','D8','D5','OFF','OFF'],12:['D3','DB1','N2','N1','N1','N2','OFF'],13:['OFF','D10','D3','D7','D1','OFF','OFF'],14:['12-8 4','12-8 1','12-8 2','12-8 3','12-8 4','OFF','E2'],15:['12-8 2','12-8 3','12-8 4','12-8 1','12-8 2','OFF','OFF'],16:['D7','D4','D9','DB1','D2','OFF','D2'],17:['D','D3','D10','D1','D9','OFF','OFF'],18:['12-8 3','12-8 4','12-8 1','12-8 2','12-8 3','E1','OFF'],19:['12-8 1','12-8 2','12-8 3','12-8 4','12-8 1','OFF','OFF'],20:['D1','D9','D4','D9','D6','OFF','OFF'],21:['D9','D','DB1','D6','D8','OFF','D1'],22:['D','D','D','D','D','OFF','OFF'],23:['OFF','OFF','OFF','OFF','OFF','OFF','OFF'],24:["D'OFF",'D','D','D','D','OFF','OFF'],25:['D','D','D','D','D','OFF','OFF'],26:['D8','D2','D7','D4','D','OFF.B','OFF'],27:['D6','D1','D8','D3','D10','OFF','OFF'],28:['D','D5','D','D5','D','OFF','OFF'],29:['D11','D11','D11','D11','D11','OFF','OFF'],30:['D','D','D','D','D','OFF','OFF'],31:['D12','D12','D12','D12','D12','OFF','OFF'],32:['D','D','D','D','D','OFF','OFF'],33:['D','D','D','D','D','OFF','OFF'],34:['D','D','D','D','D','OFF','OFF'],35:['D','D','D','D','D','OFF','OFF'],36:['D','D','D','D','D','OFF','OFF'],37:['D','D','D','D','D','OFF','OFF'],38:['D','D','D','D','D','OFF','OFF'],39:['D','D','D','D','D','OFF','OFF'],40:['D','D','D','D','D','OFF','OFF'],41:['D','D','D','D','D','OFF','OFF'],42:['D','D','D','D','D','OFF','OFF'],43:['D','D','D','D','D','OFF','OFF']};
+const SCH={0:['－','－','－','－','－','－','－'],1:['D2','D','D5','D','D7','OFF','N2'],2:['N1','N2','OFF','OFF','N2','N1','OFF'],3:['E3','E3','E3','E3','E3','OFF','E1'],4:['E4','E4','E4','E4','E4','OFF','OFF'],5:['D10','D8','D2','D','D4','D1','OFF'],6:['E1','E1','E1','E1','E1','OFF','N1'],7:['N2','N1','N1','N2','OFF','OFF','OFF'],8:['D4','D6','D','D10','D3','OFF','OFF'],9:['E2','E2','E2','E2','E2','E2','OFF'],10:['D5','D','D6','D2','DB1','D2','OFF'],11:['DB1','D7','D1','D8','D5','OFF','OFF'],12:['D3','DB1','N2','N1','N1','N2','OFF'],13:['OFF','D10','D3','D7','D1','OFF','OFF'],14:['12-8 4','12-8 1','12-8 2','12-8 3','12-8 4','OFF','E2'],15:['12-8 2','12-8 3','12-8 4','12-8 1','12-8 2','OFF','OFF'],16:['D7','D4','D9','DB1','D2','OFF','D2'],17:['D','D3','D10','D1','D9','OFF','OFF'],18:['12-8 3','12-8 4','12-8 1','12-8 2','12-8 3','E1','OFF'],19:['12-8 1','12-8 2','12-8 3','12-8 4','12-8 1','OFF','OFF'],20:['D1','D9','D4','D9','D6','OFF','OFF'],21:['D9','D','DB1','D6','D8','OFF','D1'],22:['D','D','D','D','D','OFF','OFF'],23:['OFF','OFF','OFF','OFF','OFF','OFF','OFF'],24:["D'OFF",'D','D','D','D','OFF','OFF'],25:['D','D','D','D','D','OFF','OFF'],26:['D8','D2','D7','D4','D','OFF.B','OFF'],27:['D6','D1','D8','D3','D10','OFF','OFF'],28:['D','D5','D','D5','D','OFF','OFF'],29:['D11','D11','D11','D11','D11','OFF','OFF'],30:['D','D','D','D','D','OFF','OFF'],31:['D12','D12','D12','D12','D12','OFF','OFF'],32:['D','D','D','D','D','OFF','OFF'],33:['D','D','D','D','D','OFF','OFF'],34:['D','D','D','D','D','OFF','OFF'],35:['D','D','D','D','D','OFF','OFF'],36:['D','D','D','D','D','OFF','OFF'],37:['D','D','D','D','D','OFF','OFF'],38:['D','D','D','D','D','OFF','OFF'],39:['D','D','D','D','D','OFF','OFF'],40:['D','D','D','D','D','OFF','OFF'],41:['D','D','D','D','D','OFF','OFF'],42:['D','D','D','D','D','OFF','OFF'],43:['D','D','D','D','D','OFF','OFF']};
 const ANC=new Date(2026,5,8);
 const ZONE_ANC=new Date(2026,5,8);
 const ZONE_COLORS=['#8a9ea8','#a89bb0','#b8a878','#8fa68a','#b8a898','#9aabba'];
@@ -944,7 +945,7 @@ const ADDED=[
 ];
 /* ════════ 個人設定（存在各自手機）════════ */
 let CFG={anchors:[{mk:'2026-06-08',num:16}],theme:'',added:[]};let _addedView=null;
-try{const v=localStorage.getItem('megan_setup');if(v){const c=JSON.parse(v);if(c&&Array.isArray(c.anchors)){const A=c.anchors.filter(a=>a&&a.mk&&a.num>0);if(A.length)CFG.anchors=A;}if(c&&typeof c.theme==='string')CFG.theme=c.theme;if(c&&Array.isArray(c.added))CFG.added=c.added.filter(a=>a&&a.from&&a.num>0);}}catch(e){}
+try{const v=localStorage.getItem('megan_setup');if(v){const c=JSON.parse(v);if(c&&Array.isArray(c.anchors)){const A=c.anchors.filter(a=>a&&a.mk&&a.num>=0);if(A.length)CFG.anchors=A;}if(c&&typeof c.theme==='string')CFG.theme=c.theme;if(c&&Array.isArray(c.added))CFG.added=c.added.filter(a=>a&&a.from&&a.num>0);}}catch(e){}
 function sortAnchors(){CFG.anchors.sort((a,b)=>a.mk<b.mk?-1:a.mk>b.mk?1:0);}
 sortAnchors();
 function saveCFG(){sortAnchors();_bnCache={};try{localStorage.setItem('megan_setup',JSON.stringify(CFG));}catch(e){}}
@@ -954,9 +955,10 @@ function cycleLen(mk){let n=addedLen(mk);for(const a of CFG.anchors){if(a.mk<=mk
 function startMax(mk){return Math.max(START_MAX,cycleLen(mk));}
 let _bnCache={};
 function baseNum(date){
-  const mk=monKey(date);if(_bnCache[mk])return _bnCache[mk];
+  const mk=monKey(date);if(_bnCache[mk]!==undefined)return _bnCache[mk];
   const A=CFG.anchors;if(!A.length)return 1;
   let a=A[0];for(const x of A){if(x.mk<=mk)a=x;else break;}
+  if(a.num===0)return _bnCache[mk]=0; // 號碼班 0：還沒入號碼班
   let cur=kd(a.mk),n=a.num,guard=0;
   while(dk(cur)<mk&&guard++<5000){cur=ad(cur,7);n=(n>=cycleLen(dk(cur)))?1:n+1;}
   while(dk(cur)>mk&&guard++<5000){const len=cycleLen(dk(cur));cur=ad(cur,-7);n=(n<=1)?len:n-1;}
@@ -974,7 +976,7 @@ function ad(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r}
 function kd(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function wo(date){const dow=date.getDay(),mon=ad(date,-((dow+6)%7));return Math.round((mon-ANC)/(7*86400000))}
 function nf(w,woff){return((w-1+woff)%36+36)%36+1}
-function numLabel(n){return n==='?'?'白班（未定）':'N.'+n;}
+function numLabel(n){return n==='?'?'白班（未定）':(n===0?'未入號碼班':'N.'+n);}
 function monKey(date){return dk(ad(date,-((date.getDay()+6)%7)))}
 function getZoneIdx(date){return(((Math.floor((date-ZONE_ANC)/86400000/28))%6)+6)%6;}
 function getZoneColor(date){return ZONE_COLORS[getZoneIdx(date)];}
@@ -1716,6 +1718,7 @@ function getShift(date){
   return{s,h:h||null,dm:false,holD};
 }
 function sc(s,holD){
+  if(s==='－')return'sNone';
   if(!s||s==='?'||s==='OFF'||s==='OFF.B'||s==="D'OFF")return'sOFF';
   if(s.startsWith('12-8'))return's12';if(s.startsWith('E'))return'sE';if(s.startsWith('N'))return'sN';
   if(holD)return'sDhol';return'sD';
@@ -1754,7 +1757,7 @@ function render(){
     if(selKey===key)cls+=' selected';if(hasNote)cls+=' has-note';
     if(isTop)cls+=' z-top';if(isBottom)cls+=' z-bottom';if(isLeft)cls+=' z-left';if(isRight)cls+=' z-right';
     cell.className=cls;cell.dataset.key=key;cell.onclick=()=>showQuickActions(key);
-    if(isMon||isFirst){
+    if((isMon||isFirst)&&origNum!==0){
       const b=document.createElement('div');b.className='badge';b.textContent=origNum;
       b.onclick=function(e){e.stopPropagation();openWeekSheet(key);};
       cell.appendChild(b);
@@ -1874,7 +1877,7 @@ function openPlanSheet(key){
   setTimeout(()=>{const inp=document.getElementById('planAddInput');if(inp)inp.focus();},300);
 }
 function closePlanSheet(){document.getElementById('planOverlay').classList.remove('open');render();}
-function renderShiftBtns(cur){document.getElementById('shiftBtns').innerHTML=COMMON.map(s=>'<button class="sb '+sc(s,false)+' '+(s===cur?'active':'')+'" onclick="selectShift(\''+s+'\')">'+s+'</button>').join('');}
+function renderShiftBtns(cur){document.getElementById('shiftBtns').innerHTML=(selKey&&getNum(kd(selKey))===0?['－']:[]).concat(COMMON).map(s=>'<button class="sb '+sc(s,false)+' '+(s===cur?'active':'')+'" onclick="selectShift(\''+s+'\')">'+s+'</button>').join('');}
 function selectShift(s){renderShiftBtns(s);}
 function getSelectedShift(){const a=document.querySelector('#shiftBtns .sb.active');return a?a.textContent:'';}
 function renderPreview(){
@@ -2136,7 +2139,7 @@ function openSetup(first){
   setupAdded=CFG.added.map(a=>({num:a.num,from:a.from}));_addedView=setupAdded;addDelKey=null;document.getElementById('addDate').value='';onAddDate();renderAddList();
   document.getElementById('addBlock').style.display=first?'none':'';
   renderThemeRow();renderSkipList();document.getElementById('skipDate').value='';onSkipDate();
-  document.getElementById('setupHint').textContent=first?'第一次使用：請選一個你確定的週，和那週輪到的號碼':'設定只存在這支手機';
+  document.getElementById('setupHint').textContent=first?'第一次使用：請選一個你確定的週，和那週輪到的號碼；還沒入號碼班請選 0':'設定只存在這支手機';
   document.getElementById('setupCancel').style.display=first?'none':'';
   document.getElementById('skipBlock').style.display=first?'none':'';
   document.getElementById('setupOverlay').classList.add('open');
@@ -2151,12 +2154,13 @@ function onAncDate(keep){
   wt.textContent=out?'離今天太遠，請選本週前後 '+ANC_WEEKS+' 週內的日期':'這一週：'+fmtWeek(mk);
   wt.style.color=out?'var(--red)':'';
   fillNumSel('ancNum',Math.max(startMax(mk),parseInt(prev)||0),false);
-  if(prev)selEl.value=prev;
+  selEl.options[0].insertAdjacentHTML('afterend','<option value="0">號碼班 0（還沒入號碼班）</option>');
+  if(prev!==''&&prev!=null)selEl.value=prev;
   renderAncPreview();
 }
 function renderAncPreview(){
   const nv=parseInt(document.getElementById('ancNum').value),pg=document.getElementById('ancPreview');
-  if(!nv||!SCH[nv]){pg.innerHTML='';return;}
+  if(isNaN(nv)||!SCH[nv]){pg.innerHTML='';return;}
   let h='';for(const d of['一','二','三','四','五','六','日'])h+='<div class="pg-head">'+d+'</div>';
   for(let i=0;i<7;i++){const x=SCH[nv][i];h+='<div class="pg-cell '+sc(x,false)+'">'+x+'</div>';}
   pg.innerHTML=h;
@@ -2171,7 +2175,7 @@ function pickTheme(t,noRender){setupTheme=t;applyTheme(t);if(!noRender)renderThe
 function renderSkipList(){
   const el=document.getElementById('skipList');
   if(!setupSkips.length){el.innerHTML='<div class="skip-empty">目前沒有跳號</div>';return;}
-  el.innerHTML=setupSkips.map(a=>'<div class="skip-item"><span>'+fmtWeek(a.mk).split('～')[0]+'起 → N.'+a.num+'</span><button onclick="delSkip(\''+a.mk+'\')">'+(skipDelKey===a.mk?'確定刪除？':'刪除')+'</button></div>').join('');
+  el.innerHTML=setupSkips.map(a=>'<div class="skip-item"><span>'+fmtWeek(a.mk).split('～')[0]+'起 → '+numLabel(a.num)+'</span><button onclick="delSkip(\''+a.mk+'\')">'+(skipDelKey===a.mk?'確定刪除？':'刪除')+'</button></div>').join('');
 }
 function renderAddList(){
   const cur=cycleLen(monKey(new Date())),top=cycleLen('9999-12-31');
@@ -2212,12 +2216,17 @@ function addSkip(){
 function delSkip(mk){if(skipDelKey!==mk){skipDelKey=mk;renderSkipList();return;}setupSkips=setupSkips.filter(a=>a.mk!==mk);skipDelKey=null;renderSkipList();}
 function saveSetup(){
   const v=document.getElementById('ancDate').value,nv=parseInt(document.getElementById('ancNum').value);
-  if(!v){alert('請選擇日期');return;}if(!nv){alert('請選擇那一週輪到的號碼');return;}
+  if(!v){alert('請選擇日期');return;}if(isNaN(nv)){alert('請選擇那一週輪到的號碼');return;}
   const mk=monKey(kd(v)),base=CFG.anchors[0];
   if(ancOut(v)){alert('「在這一週」離今天太遠，請選本週前後 '+ANC_WEEKS+' 週內的日期');return;}
   // 沒改起始號碼：保留原設定；改了且之前有跳號：從這週起接新號碼，過去的週次不動
   const rest=setupSkips.filter(a=>a.mk!==mk);
   if(base&&!ancEdited())CFG.anchors=[base].concat(setupSkips);
+  else if(base&&base.num===0&&nv===0&&!rest.some(a=>a.mk<=mk))CFG.anchors=[base].concat(rest);
+  // 從 0 入號碼班：入班那週之前維持空白
+  else if(base&&base.num===0&&nv>0)CFG.anchors=[base.mk<mk?base:{mk:dk(ad(kd(mk),-7)),num:0}].concat(rest,[{mk:mk,num:nv}]);
+  // 從有號碼改成 0：之前的班表保留
+  else if(base&&nv===0&&base.mk<mk)CFG.anchors=[base].concat(rest,[{mk:mk,num:0}]);
   else if(base&&base.mk<mk&&setupSkips.some(a=>a.mk<=mk))CFG.anchors=[base].concat(rest,[{mk:mk,num:nv}]);
   else CFG.anchors=[{mk:mk,num:nv}].concat(rest);
   CFG.added=setupAdded.slice();_addedView=null;
