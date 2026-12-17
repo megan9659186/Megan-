@@ -930,7 +930,17 @@ const ZONE_COLORS=['#8a9ea8','#a89bb0','#b8a878','#8fa68a','#b8a898','#9aabba'];
    例：{num:37, from:'2027-01-04'},
    （新號碼的班別內容若不是全 D，請同時改上面 SCH 裡對應的那一行） */
 const BASE_COUNT=36;
+/* START_MAX：「我輪到」起始號碼最多可以選到幾號。
+   選到比目前輪替總數大的號碼時，那個人從起始週起改用 1～START_MAX 輪替 */
+const START_MAX=41;
+/* ANC_WEEKS：「在這一週」只能選本週前後幾週內 */
+const ANC_WEEKS=4;
 const ADDED=[
+  {num:37, from:'2027-02-15'},
+  {num:38, from:'2027-02-15'},
+  {num:39, from:'2027-02-15'},
+  {num:40, from:'2027-02-15'},
+  {num:41, from:'2027-02-15'},
 ];
 /* ════════ 個人設定（存在各自手機）════════ */
 let CFG={anchors:[{mk:'2026-06-08',num:16}],theme:'',added:[]};let _addedView=null;
@@ -939,7 +949,9 @@ function sortAnchors(){CFG.anchors.sort((a,b)=>a.mk<b.mk?-1:a.mk>b.mk?1:0);}
 sortAnchors();
 function saveCFG(){sortAnchors();_bnCache={};try{localStorage.setItem('megan_setup',JSON.stringify(CFG));}catch(e){}}
 const MAX_NUM=Math.max.apply(null,Object.keys(SCH).map(Number));
-function cycleLen(mk){let n=BASE_COUNT;for(const a of ADDED.concat(_addedView||CFG.added)){if(a&&a.from&&monKey(kd(a.from))<=mk&&a.num>n&&SCH[a.num])n=a.num;}return n;}
+function addedLen(mk){let n=BASE_COUNT;for(const a of ADDED.concat(_addedView||CFG.added)){if(a&&a.from&&monKey(kd(a.from))<=mk&&a.num>n&&SCH[a.num])n=a.num;}return n;}
+function cycleLen(mk){let n=addedLen(mk);for(const a of CFG.anchors){if(a.mk<=mk&&a.num>addedLen(a.mk))n=Math.max(n,START_MAX);}return n;}
+function startMax(mk){return Math.max(START_MAX,cycleLen(mk));}
 let _bnCache={};
 function baseNum(date){
   const mk=monKey(date);if(_bnCache[mk])return _bnCache[mk];
@@ -2108,11 +2120,18 @@ function applyTheme(hex){
 }
 let setupTheme='',skipDelKey=null,setupSkips=[],setupAdded=[],addDelKey=null;
 function fmtWeek(mk){const a=kd(mk),b=ad(a,6);return a.getFullYear()+'/'+(a.getMonth()+1)+'/'+a.getDate()+'（一）～ '+(b.getMonth()+1)+'/'+b.getDate()+'（日）';}
+let ancInit={mk:'',num:''};
+function ancMin(){return dk(ad(kd(monKey(new Date())),-7*ANC_WEEKS));}
+function ancMax(){return dk(ad(kd(monKey(new Date())),7*ANC_WEEKS+6));}
+function ancOut(v){return v<ancMin()||v>ancMax();}
+function ancEdited(){const v=document.getElementById('ancDate').value;return !v||monKey(kd(v))!==ancInit.mk||document.getElementById('ancNum').value!==String(ancInit.num);}
 function openSetup(first){
   const base=CFG.anchors[0];
-  const mk=base?base.mk:monKey(new Date());
-  document.getElementById('ancDate').value=mk;
-  onAncDate(base?base.num:'');
+  // 一律從本週開始顯示；沒有改動就保留原本存的起始週
+  const mk=monKey(new Date()),cur=base?baseNum(new Date()):'';
+  const ad0=document.getElementById('ancDate');ad0.min=ancMin();ad0.max=ancMax();ad0.value=mk;
+  ancInit={mk:mk,num:cur};
+  onAncDate(cur);
   setupTheme=CFG.theme;setupSkips=CFG.anchors.slice(1).map(a=>({mk:a.mk,num:a.num,skip:true}));skipDelKey=null;
   setupAdded=CFG.added.map(a=>({num:a.num,from:a.from}));_addedView=setupAdded;addDelKey=null;document.getElementById('addDate').value='';onAddDate();renderAddList();
   document.getElementById('addBlock').style.display=first?'none':'';
@@ -2128,10 +2147,11 @@ function onAncDate(keep){
   const v=document.getElementById('ancDate').value,selEl=document.getElementById('ancNum');
   const prev=(keep!==undefined&&typeof keep!=='object')?keep:selEl.value;
   if(!v){document.getElementById('ancWeekTxt').textContent='';return;}
-  const mk=monKey(kd(v));
-  document.getElementById('ancWeekTxt').textContent='這一週：'+fmtWeek(mk);
-  fillNumSel('ancNum',cycleLen(mk),false);
-  if(prev&&parseInt(prev)<=cycleLen(mk))selEl.value=prev;
+  const mk=monKey(kd(v)),out=ancOut(v),wt=document.getElementById('ancWeekTxt');
+  wt.textContent=out?'離今天太遠，請選本週前後 '+ANC_WEEKS+' 週內的日期':'這一週：'+fmtWeek(mk);
+  wt.style.color=out?'var(--red)':'';
+  fillNumSel('ancNum',Math.max(startMax(mk),parseInt(prev)||0),false);
+  if(prev)selEl.value=prev;
   renderAncPreview();
 }
 function renderAncPreview(){
@@ -2184,7 +2204,7 @@ function addSkip(){
   const v=document.getElementById('skipDate').value,nv=parseInt(document.getElementById('skipNum').value);
   if(!v){alert('請選擇跳號從哪一週開始');return;}if(!nv){alert('請選擇改輪的號碼');return;}
   const mk=monKey(kd(v)),av=document.getElementById('ancDate').value;
-  if(av&&monKey(kd(av))===mk){alert('這一週就是起始週，請直接改上面的起始號碼');return;}
+  if((CFG.anchors[0]&&CFG.anchors[0].mk===mk)||(av&&ancEdited()&&monKey(kd(av))===mk)){alert('這一週就是起始週，請直接改上面的起始號碼');return;}
   setupSkips=setupSkips.filter(a=>a.mk!==mk);setupSkips.push({mk:mk,num:nv,skip:true});
   setupSkips.sort((a,b)=>a.mk<b.mk?-1:1);
   document.getElementById('skipDate').value='';onSkipDate();renderSkipList();
@@ -2193,8 +2213,13 @@ function delSkip(mk){if(skipDelKey!==mk){skipDelKey=mk;renderSkipList();return;}
 function saveSetup(){
   const v=document.getElementById('ancDate').value,nv=parseInt(document.getElementById('ancNum').value);
   if(!v){alert('請選擇日期');return;}if(!nv){alert('請選擇那一週輪到的號碼');return;}
-  const mk=monKey(kd(v));
-  CFG.anchors=[{mk:mk,num:nv}].concat(setupSkips.filter(a=>a.mk!==mk));
+  const mk=monKey(kd(v)),base=CFG.anchors[0];
+  if(ancOut(v)){alert('「在這一週」離今天太遠，請選本週前後 '+ANC_WEEKS+' 週內的日期');return;}
+  // 沒改起始號碼：保留原設定；改了且之前有跳號：從這週起接新號碼，過去的週次不動
+  const rest=setupSkips.filter(a=>a.mk!==mk);
+  if(base&&!ancEdited())CFG.anchors=[base].concat(setupSkips);
+  else if(base&&base.mk<mk&&setupSkips.some(a=>a.mk<=mk))CFG.anchors=[base].concat(rest,[{mk:mk,num:nv}]);
+  else CFG.anchors=[{mk:mk,num:nv}].concat(rest);
   CFG.added=setupAdded.slice();_addedView=null;
   CFG.theme=setupTheme;saveCFG();applyTheme(CFG.theme);
   document.getElementById('setupOverlay').classList.remove('open');
