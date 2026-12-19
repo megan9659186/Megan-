@@ -328,8 +328,11 @@ let muted=false;
 const play=a=>a.play()?.catch(()=>{});
 const unduck=()=>{bgm.volume=1};
 const sayClip=()=>document.querySelector('#clip.say');
-const hush=()=>{sayClip()?.pause();voice.pause();unduck()};
-voice.onended=voice.onerror=()=>{unduck();if(S[st.s]?.film&&st.p===null&&st.shown!==st.s&&!sayClip())film()};
+// 開場台詞說完後，停 FILM_GAP 秒再接播動畫；這段時間換關、作答或重播就取消
+const FILM_GAP=2;let gap=0;
+const hush=()=>{clearTimeout(gap);sayClip()?.pause();voice.pause();unduck()};
+const waitFilm=()=>S[st.s]?.film&&st.p===null&&st.shown!==st.s&&!sayClip();
+voice.onended=voice.onerror=()=>{unduck();clearTimeout(gap);if(!waitFilm())return;const s=st.s;gap=setTimeout(()=>{if(st.s===s&&waitFilm())film()},FILM_GAP*1000)};
 const film=()=>{st.film=st.shown=st.s;heard.add(st.s);draw();speak()};
 const speak=(from=0)=>{
  const c=sayClip();
