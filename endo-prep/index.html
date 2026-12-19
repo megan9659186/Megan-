@@ -37,7 +37,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #art:has(img[src*=pill-happy]){background:#3e342c}
 @container (max-aspect-ratio:16/9){#in:has(>img[src*=pill-happy]){width:100%;left:0;top:auto;bottom:0;transform:none}#in>img[src*=pill-happy]{-webkit-mask-image:linear-gradient(transparent,#000 4%);mask-image:linear-gradient(transparent,#000 4%)}}
 #in>img,#in>svg{display:block;width:100%;height:100%;object-fit:cover;animation:fade .45s}
-#bed{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:fade .45s}
+#live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:fade .45s}
 #in:has(>svg),#in:has(>video){inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}#in>svg{object-fit:contain}
 #in:has(>video){background:#f8ead2}#in>video{display:block;width:100%;height:100%;object-fit:contain}#in:has(>.fill){background:#332a25}#in>.fill{object-fit:cover}#in:has(>.calm){background:#2b1712}
 /* 拒絕檳榔:較方的螢幕不裁左右(手和檳榔在兩側),貼齊下緣,上方用同一張紙紋補滿 */
@@ -206,7 +206,7 @@ const S=[
  q:'進檢查室後，<br>會做什麼？',t:'點一點圖上的三個標籤，看看每樣東西的用途。',
  // h: [標籤, 說明, 標籤位置, 指到器材的細線, 特寫圖];位置是圖的百分比,放在器材旁的空白處,不可蓋住器材
  h:[['點滴','麻醉藥物會從點滴管路給，您會慢慢睡著。','right:34.5%;top:27%;transform:translateY(-50%)','left:65%;top:27%;width:2.4%'],['鼻導管氧氣','放在鼻子前面的軟管，檢查過程中持續提供氧氣。','right:33.7%;top:49%;transform:translateY(-50%)','left:66.3%;top:49%;width:9.3%;transform-origin:0 0;transform:rotate(11.5deg)','img/cannula.webp'],['生理監視器','隨時看您的心跳、血壓和血氧。麻醉團隊會全程在旁邊照顧您。','right:4.5%;top:.3%']]},
-{n:'恢復',img:'recovery',alt:'恢復室裡並排的病床',nurse:'pacu-front',who:'恢復室護理師',line:'阿伯，檢查結束囉，有哪裡不舒服的嗎？',
+{n:'恢復',img:'recovery',alt:'恢復室裡，阿伯躺在病床上，恢復室護理師在床邊握著阿伯的手',nurse:'pacu-front',who:'恢復室護理師',line:'阿伯，檢查結束囉，有哪裡不舒服的嗎？',
  q:'醒來以後，<br>頭還暈暈的',t:'恢復室會觀察大約 20 到 30 分鐘。阿伯這時候該怎麼做？',
  a:[['不想麻煩人，自己下床走',0,'recovery','恢復室護理師','阿伯先別急著下床，我來幫您！','自己下床容易跌倒','麻醉後可能還有頭暈、嗜睡。下床前請先告訴恢復室護理師。'],
  ['跟恢復室護理師說頭暈',1,'recovery','恢復室護理師','那需要幫你借輪椅嗎？','不舒服，一定要說','恢復室護理師會確認您的狀況，需要時可以借輪椅，再請家屬陪您回家。']]},
@@ -226,13 +226,13 @@ $('ticks').innerHTML=T.map((x,i)=>`<label class="t"><input type="checkbox" id="t
 const LOOPS={'video/lung-ok.mp4':['calm','阿伯把手放在胸前，肺部被綠色盾牌保護著'],'video/betel-refuse.mp4':['low','阿伯閉著眼睛搖頭，舉起雙手拒絕朋友遞來的檳榔'],'video/dizzy.mp4':['cover','阿伯拿著安全帽，頭暈得站不穩，眼前冒星星，門外停著機車'],
  // 自己帶台詞和音效的動畫(say):播一次後從 LOOP 秒循環
  'video/ride-car.mp4':['say fill street','兒子開著綠色汽車從右邊開過來，停在家門口，阿伯笑著走出門']};
-const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?'preload="auto" poster="img/ride-car.jpg"':'muted autoplay loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${src.includes("-nurse")?'class="say" preload="auto"':"muted autoplay"} src="${src}" playsinline aria-label="${/smoke/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`;
+const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?'preload="auto" poster="img/ride-car.jpg"':'muted autoplay loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${src.includes("-nurse")?'class="say" preload="auto"':"muted autoplay"} src="${src}" playsinline aria-label="${/smoke/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
 // 香菸關右側固定有這顆按鈕,隨時可以看抽菸動畫
 const FILMBTN='<button class="sub" id="see" style="align-self:flex-start">▶ 看抽菸的影響</button>';
 let last='';
-const setArt=h=>{if(h!==last){$('in').innerHTML=h;last=h;bedStart()}};
+const setArt=h=>{if(h!==last){$('in').innerHTML=h;last=h;liveStart()}};
 
-// 麻醉過程的動畫:阿伯呼吸起伏、監視器波形、心跳嗶聲都即時畫,三者用同一個時鐘。圖層由 tools/bed-layers.cjs 產生
+// 會動的場景(麻醉過程、恢復):呼吸、拍手、監視器波形、心跳嗶聲都即時畫,用同一個時鐘。圖層由 tools/bed-layers.cjs、tools/recovery-layers.cjs 產生
 const BEAT=.8,BREATH=4,SWEEP=BEAT*4,RPEAK=.3; // 心跳 75 次/分、呼吸 15 次/分、波形每 4 下心跳掃完一輪
 const layer=n=>new Promise(r=>{let k=0;const i=new Image();i.onload=()=>r(i);i.onerror=()=>{if(k++<3)setTimeout(()=>{i.src='img/'+n},700*k)};i.src='img/'+n});
 const ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},bump=(p,m,w)=>Math.exp(-((p-m)**2)/(2*w*w));
@@ -241,27 +241,46 @@ const WAVES=[ // [顏色, 基準線, 高度, 波形]
  ['#2fe04e',41,27,t=>{const p=t/BEAT%1;return .16*bump(p,.14,.028)-.14*bump(p,.268,.011)+bump(p,RPEAK,.012)-.26*bump(p,.333,.013)+.27*bump(p,.58,.05)}],
  ['#f5e11b',84,21,t=>{const p=(t/BEAT-RPEAK-.18+9)%1;return ease(0,.2,p)*(1-ease(.2,.95,p))+.17*bump(p,.5,.06)}],
  ['#2f86f0',119,14,t=>breath(t)]];
-let bedRun=0,bedImg=null,ac=null,nextBeep=0;
+let liveRun=0,ac=null,nextBeep=0;const liveImg={};
 const beepReady=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
 const beep=at=>{const g=ac.createGain(),v=voice.paused?.07:.028;g.connect(ac.destination);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.setValueAtTime(v,at+.075);g.gain.linearRampToValueAtTime(0,at+.11);
  for(const [f,a] of [[880,1],[1760,.18]]){const o=ac.createOscillator(),h=ac.createGain();o.frequency.value=f;h.gain.value=a;o.connect(h).connect(g);o.start(at);o.stop(at+.12)}};
-const bedDraw=(g,t)=>{const [bg,abo]=bedImg,b=breath(t)*10;
- g.drawImage(bg,700,380,380,280,700,380,380,280);
- // 胸腹每 2 像素一條:以手臂高度為底往上撐開,上方的點滴軟管跟著縮;頭、腳、手不動
- for(let x=700;x<1080;x+=2){const a=b*ease(725,840,x)*(1-ease(985,1046,x)),q=503;
-  g.drawImage(abo,x,380,2,q-380,x,380,2,q-380-a);g.drawImage(abo,x,q,2,620-q,x,q-a,2,620-q+a);g.drawImage(abo,x,620,2,40,x,620,2,40)}
- // 監視器螢幕:座標 178×132,順著螢幕的傾斜貼上去
- g.save();g.setTransform(177/178,-9/178,4/132,131/132,1119,110);g.fillStyle='#17191b';g.beginPath();g.roundRect(1,1,176,130,5);g.fill();
- const L=8,R=116,X=t%SWEEP/SWEEP;g.lineWidth=2.1;g.lineJoin=g.lineCap='round';
+// 胸口起伏:每 2 像素一條,以 base 為底往上撐開,crest 以上到 top 跟著縮;左右用 up、down 收掉,頭和手腳不動
+const heave=(g,im,b,{x0,x1,up,down,top,crest,base})=>{for(let x=x0;x<x1;x+=2){const a=b*ease(...up,x)*(1-ease(...down,x));
+ g.drawImage(im,x,top,2,crest-top,x,top,2,crest-top-a);g.drawImage(im,x,crest,2,base-crest,x,crest-a,2,base-crest+a)}};
+// 監視器螢幕:座標 178×132,用 m 順著螢幕的傾斜貼上去;w 是線的粗細
+const screen=(g,t,m,w)=>{g.save();g.setTransform(...m);g.fillStyle='#17191b';g.beginPath();g.roundRect(1,1,176,130,5);g.fill();
+ const L=8,R=116,X=t%SWEEP/SWEEP;g.lineWidth=w;g.lineJoin=g.lineCap='round';
  for(const [c,y,h,f] of WAVES){g.strokeStyle=c;g.beginPath();let pen=0;
   for(let i=0;i<=216;i++){const u=i/216;if(u>X&&u<X+.07){pen=0;continue}const at=t-(X-u+(u>X?1:0))*SWEEP,v=y-h*f(at+SWEEP*9);pen?g.lineTo(L+u*(R-L),v):g.moveTo(L+u*(R-L),v);pen=1}
   g.stroke()}
  g.textAlign='right';g.textBaseline='alphabetic';g.font='700 38px "Arial Narrow",Arial,sans-serif';g.fillStyle='#2fe04e';g.fillText('75',169,46,44);g.fillStyle='#f5e11b';g.fillText('99',169,90,44);g.restore()};
-const bedStart=async()=>{if(!$('bed')||bedRun)return;bedRun=1;bedImg??=await Promise.all([layer('bed-bg.jpg'),layer('bed-abo.webp')]);
- let cv=null,g,t0=0;nextBeep=0;
- const step=ms=>{const c=$('bed');if(!c){bedRun=0;return}
-  if(c!==cv){cv=c;g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bedImg[0],0,0);g.drawImage(bedImg[1],0,0);t0=ms;nextBeep=RPEAK*BEAT}
-  const t=(ms-t0)/1000;bedDraw(g,t);
+// 拍手:每 5 秒輕拍三下再停住;0 是手貼著阿伯,1 是抬到最高
+const pat=t=>{const u=t%5-.9;return u<0||u>=1.95?0:Math.sin(Math.PI*(u%.65)/.65)**2};
+const LIVE={
+ bed:{files:['bed-bg.jpg','bed-abo.webp'],draw(g,t,[bg,abo]){
+  g.drawImage(bg,700,380,380,280,700,380,380,280);
+  heave(g,abo,breath(t)*10,{x0:700,x1:1080,up:[725,840],down:[985,1046],top:380,crest:503,base:620});g.drawImage(abo,700,620,380,40,700,620,380,40);
+  screen(g,t,[177/178,-9/178,4/132,131/132,1119,110],2.1)}},
+ recovery:{files:['rec-bg.jpg','rec-nurse.webp','rec-abo.webp','rec-arm.webp'],draw(g,t,[bg,nurse,abo,arm]){
+  g.drawImage(bg,480,200,430,380,480,200,430,380);
+  // 護理師:以腰部為底,吸氣時上半身微微撐高;前手跟著一起動
+  const n=breath(t*1.08+1.7),body=()=>{g.translate(580,515);g.scale(1+.007*n,1+.015*n);g.translate(-580,-515)};
+  g.save();g.beginPath();g.rect(480,200,430,380);g.clip();g.save();body();g.drawImage(nurse,480,200,270,380,480,200,270,380);g.restore();
+  g.drawImage(abo,480,300,250,280,480,300,250,280);g.drawImage(abo,730,300,150,104,730,300,150,104);
+  heave(g,abo,breath(t)*6.5,{x0:730,x1:880,up:[732,778],down:[838,868],top:404,crest:441,base:565});g.drawImage(abo,730,565,150,15,730,565,150,15);g.drawImage(abo,880,300,30,280,880,300,30,280);
+  const k=pat(t),h=g.createRadialGradient(0,0,2,0,0,30);h.addColorStop(0,`rgba(70,25,10,${.34-.2*k})`);h.addColorStop(1,'rgba(70,25,10,0)');
+  g.save();g.translate(634,499);g.scale(1,.36);g.fillStyle=h;g.fillRect(-30,-30,60,60);g.restore();
+  // 前手:手肘不動,越靠近指尖抬得越高
+  body();for(let x=530;x<672;x+=2)g.drawImage(arm,x,380,2,130,x,380-14*k*Math.max(0,(x-556)/106)**1.35,2,130);g.restore();
+  screen(g,t,[86.3/178,-8.5/178,4.9/132,67.4/132,833.6,145.3],3.6)}}};
+const liveStart=async()=>{if(liveRun||!$('live'))return;liveRun=1;let n='',g,cv,im,t0=0;
+ const step=async ms=>{const c=$('live');if(!c){liveRun=0;return}
+  const L=LIVE[c.dataset.n];
+  if(c!==cv){im=liveImg[c.dataset.n]??=await Promise.all(L.files.map(layer));if(c!==$('live')){requestAnimationFrame(step);return}
+   cv=c;g=c.getContext('2d');g.imageSmoothingQuality='high';for(const i of im)g.drawImage(i,0,0);
+   if(n!==c.dataset.n){n=c.dataset.n;t0=ms=performance.now();nextBeep=RPEAK*BEAT}} // 同一場景換成作答畫面時,時鐘接著走
+  const t=Math.max(0,ms-t0)/1000;L.draw(g,t,im);
   if(t>nextBeep-.1){if(ac?.state==='running'&&!muted&&t<nextBeep+.05)beep(ac.currentTime+Math.max(0,nextBeep-t));while(nextBeep<t+.1)nextBeep+=BEAT}
   requestAnimationFrame(step)};
  requestAnimationFrame(step)};
@@ -288,7 +307,7 @@ const draw=()=>{
   cls=a[1]?'yes':'no';setArt(pic(w[0],a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span><button class="spot" id="replay">${film?'重看動畫':'再聽一次'}</button>`;cap();
   h=`<span class="mark">${a[1]?'選對了':'再想想'}</span><h2>${a[5]}</h2><p>${a[6]}</p>${c.film?FILMBTN:''}<div class="go">${a[1]?back+next:`<button class="main" id="retry">再選一次</button>`}</div>`;
  }else{
-  if(w)setArt(pic(w[0],w[3]));else setArt((c.talk?`<video id="clip" class="say fill" src="video/${c.img}.mp4" poster="img/${c.img}.jpg" preload="auto" playsinline aria-label="${c.alt}"></video>`:pic(c.img,c.alt)+(c.img==='bed'?'<canvas id="bed" width="1440" height="810" aria-hidden="true"></canvas>':''))+(c.h?c.h.map((x,i)=>(x[3]?`<i class="lead" style="${x[3]}"></i>`:'')+`<button class="spot" data-h="${i}" style="${x[2]}">${x[0]}</button>`).join(''):''));
+  if(w)setArt(pic(w[0],w[3]));else setArt((c.talk?`<video id="clip" class="say fill" src="video/${c.img}.mp4" poster="img/${c.img}.jpg" preload="auto" playsinline aria-label="${c.alt}"></video>`:pic(c.img,c.alt))+(c.h?c.h.map((x,i)=>(x[3]?`<i class="lead" style="${x[3]}"></i>`:'')+`<button class="spot" data-h="${i}" style="${x[2]}">${x[0]}</button>`).join(''):''));
   $('line').innerHTML=`<b>${w?w[1]:c.who}</b><span>${w||Array.isArray(c.line)?'':c.line}</span><button class="spot" id="replay">${w||c.film&&st.shown===st.s?'重看動畫':'再聽一次'}</button>`;cap();
   if(c.h){
    const o=st.spot===null?null:c.h[st.spot];
