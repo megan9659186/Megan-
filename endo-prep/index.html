@@ -24,8 +24,8 @@ header{display:flex;align-items:stretch;gap:8px;padding:0 12px;background:var(--
 #step{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7em;font-size:17px;line-height:1.35}#step b{color:var(--ochre);font-size:1.2em}
 #rail{height:9px;margin-top:4px;border-radius:9px;background:#66564a;overflow:hidden}#rail i{display:block;height:100%;border-radius:9px;background:var(--ochre);transition:width .3s}
 .dlg{width:min(92vw,520px);max-height:94vh;max-height:94dvh;overflow-y:auto;padding:18px;border:0;border-radius:10px;background:var(--ochre);color:var(--dark)}.dlg::backdrop{background:rgba(42,33,28,.75)}
-.dlg h2{font-size:1.4em}.dlg p{margin-top:.5em}.dlg .go{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px}.dlg .go button{min-height:52px}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}
+.dlg:has(nav){width:min(92vw,700px)}nav button.done::after{white-space:nowrap}.dlg h2{font-size:1.4em}.dlg p{margin-top:.5em}.dlg .go{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px}.dlg .go button{min-height:52px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(100%,210px),50% - 4px),1fr));gap:8px;margin-top:12px}
 nav button{display:flex;align-items:center;min-height:50px;padding:.3em .8em;border-radius:8px;border:2px solid var(--dark);background:none;text-align:start;font-weight:500}
 nav button.done::after{content:"✓ 看過了";margin-left:auto;font-size:.85em}nav button[aria-current]{background:var(--dark);color:var(--cream);font-weight:700}
 .tools{display:flex;gap:6px;align-items:center;flex:none}
@@ -40,6 +40,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 /* 藥人站最右邊的這張不可裁左右:較方的螢幕改成整張貼齊下緣,上方用同色牆面補滿 */
 #art:has(img[src*=pill-happy]){background:#3e342c}
 @container (max-aspect-ratio:16/9){#in:has(>img[src*=pill-happy]){width:100%;left:0;top:auto;bottom:0;transform:none}#in>img[src*=pill-happy]{-webkit-mask-image:linear-gradient(transparent,#000 4%);mask-image:linear-gradient(transparent,#000 4%)}}
+/* 比較扁的螢幕:藥人的三張圖不裁上下(牌子才不會被切掉),整張靠左,右邊用圖片邊緣的牆面和桌面延伸補滿 */
+@container (min-aspect-ratio:16/9){#in:has(>img:is([src*=pill-eat],[src*=pill-stop],[src*=pill-happy])){width:177.78cqh;height:100cqh;left:0;top:0;transform:none}
+ #in:has(>img:is([src*=pill-eat],[src*=pill-stop],[src*=pill-happy]))::after{content:"";position:absolute;left:calc(100% - 1px);top:0;height:100%;width:calc(100cqw - 177.78cqh + 2px);background:right 0 top 0/calc((100cqw - 177.78cqh + 2px)*40) 100% no-repeat}
+ #in:has(>img[src*=pill-eat])::after{background-image:url(img/pill-eat.jpg)!important}#in:has(>img[src*=pill-stop])::after{background-image:url(img/pill-stop.jpg)!important}#in:has(>img[src*=pill-happy])::after{background-image:url(img/pill-happy.jpg)!important}}
 #in>img,#in>svg{display:block;width:100%;height:100%;object-fit:cover}
 #live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hold{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;transition:opacity .25s}#hold.out{opacity:0}
@@ -144,7 +148,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #rev summary{cursor:pointer;font-weight:700;min-height:48px;padding:.4em 0}#rev .miss{padding-bottom:6px}
 #talk .todo{background:var(--cream);border-radius:8px;padding:.35em .8em;font-weight:700;align-self:center}
 .fill select{display:block;width:100%;min-height:52px;font:inherit;font-size:max(16px,1em);font-weight:400;color:inherit;background:#fff;border:2px solid var(--dark);border-radius:6px;padding:0 .4em;margin-top:4px}
-.fill .f{font-weight:700;font-size:.92em}.fill .two{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:8px}
 #sheet .tip{margin-bottom:.8em}
 @media(max-aspect-ratio:11/10){
  header{padding:0 8px 0 14px}.tools button{min-width:50px;min-height:50px;padding:0 8px;font-size:17px;line-height:1.2}#menu{width:54px;white-space:normal}
@@ -226,7 +229,7 @@ const $=i=>document.getElementById(i);
 // 誤吸動畫:空腹關護理師說完後自動接播,檳榔關選錯時播 betel-flash-nurse(前段較快、食物卡住時閃光停 5 秒),口白另外配。字幕跟著錄音走：[第幾秒出現, 這一句]。一次放完整的一句，不要拆成半句
 const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽煙都不行喔！']],''];
 const S=[
-{n:'空腹',img:'nurse-talk',talk:1,film:ASP,alt:'麻醉專科護理師拿著衛教單向阿伯說明',who:'麻醉專科護理師',line:[[0,'叔叔，您預計要做麻醉胃鏡和大腸鏡檢查。'],[4.6,'麻醉前要禁食也不能喝水哦']],
+{n:'空腹禁食',img:'nurse-talk',talk:1,film:ASP,alt:'麻醉專科護理師拿著衛教單向阿伯說明',who:'麻醉專科護理師',line:[[0,'叔叔，您預計要做麻醉胃鏡和大腸鏡檢查。'],[4.6,'麻醉前要禁食也不能喝水哦']],
  q:'麻醉檢查前，<br>肚子餓了。<br>可以吃一點東西嗎？',t:'',
  a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行噢','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],
  ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。每個人的時間可能不同，以您的通知單為準。']]},
@@ -268,18 +271,18 @@ const S=[
 ];
 const T=['不吃檳榔、不抽菸','糖尿病藥和其他藥，已問過麻醉醫師怎麼吃','有家人陪我來、陪我回家','回家搭汽車，當天不騎車、不開車'];
 
-// 確認單的日期、時間都用點選的。每個時間是「幾點」+「幾分」兩個選單;禁食、禁水可能從前一天晚上開始,所以分成前一天和當天
+// 確認單的日期、時間都用點選的,每個時間一個下拉選單,只選幾點(Megan:沒有幾分);禁食、禁水可能從前一天晚上開始,所以分成前一天和當天
 const HR=(a,b)=>[...Array(b-a+1)].map((_,i)=>{const h=a+i;return (h<6?'凌晨 ':h<12?'上午 ':h===12?'中午 ':h<18?'下午 ':'晚上 ')+(h>12?h-12:h)+' 點'});
 const opt=(l,d='')=>l.map(x=>`<option value="${d}${x}">${d}${x}</option>`).join('');
 const FAST=`<optgroup label="檢查前一天">${opt([...HR(12,23),'晚上 12 點（午夜）'],'前一天')}</optgroup><optgroup label="檢查當天">${opt(HR(1,17),'當天')}</optgroup>`;
-const FIELDS=[['f-date','檢查日期'],['f-in','報到時間',opt(HR(6,17))],['f-food','幾點開始不能吃東西',FAST],['f-water','幾點開始不能喝水',FAST]],FKEYS=FIELDS.flatMap(([k,,o])=>o?[k,k+'-m']:[k]);
-$('fill').innerHTML=FIELDS.map(([k,l,o])=>o?`<div class="f">${l}<div class="two"><select id="${k}" aria-label="${l}，幾點"><option value="">選幾點</option>${o}</select><select id="${k}-m" aria-label="${l}，幾分"><option value="">幾分</option>${[...Array(12)].map((_,i)=>String(i*5).padStart(2,'0')).map(m=>`<option value="${m}">${m} 分</option>`).join('')}</select></div></div>`:`<label>${l}<input id="${k}" type="date"></label>`).join('');
-// 選好的內容寫成一句話;幾點和幾分都選了才算填好
-const val=k=>{const v=$(k).value;if(!v)return '';if(k==='f-date'){const d=new Date(v+'T00:00');return `${d.getMonth()+1} 月 ${d.getDate()} 日（星期${'日一二三四五六'[d.getDay()]}）`}const m=$(k+'-m').value;return !m?'':m==='00'?v+'整':v.replace(/ 點(（午夜）)?$/,(_,n)=>` 點 ${+m} 分${n?'（午夜）':''}`)};
+const FIELDS=[['f-date','檢查日期'],['f-in','報到時間',opt(HR(6,17))],['f-food','幾點開始不能吃東西',FAST],['f-water','幾點開始不能喝水',FAST]],FKEYS=FIELDS.map(([k])=>k);
+$('fill').innerHTML=FIELDS.map(([k,l,o])=>`<label>${l}${o?`<select id="${k}"><option value="">選幾點</option>${o}</select>`:`<input id="${k}" type="date">`}</label>`).join('');
+// 選好的內容寫成一句話
+const val=k=>{const v=$(k).value;if(!v||k!=='f-date')return v;const d=new Date(v+'T00:00');return `${d.getMonth()+1} 月 ${d.getDate()} 日（星期${'日一二三四五六'[d.getDay()]}）`};
 
 // 還沒完成的項目:[欄位, 給病人看的短名稱]
 const SHORT=['不吃檳榔、不抽菸','問過藥怎麼吃','家人陪同','回家搭汽車'];
-const lack=()=>[...FIELDS.filter(([k])=>!val(k)).map(([k,l])=>[k,l+(k!=='f-date'&&$(k).value?'（還要選幾分）':'')]),...SHORT.map((x,i)=>['tick-'+i,x]).filter(([k])=>!$(k).checked)];
+const lack=()=>[...FIELDS.filter(([k])=>!val(k)).map(([k,l])=>[k,l]),...SHORT.map((x,i)=>['tick-'+i,x]).filter(([k])=>!$(k).checked)];
 
 let st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:1,f:{}};
 $('nav').innerHTML=S.map((x,i)=>`<button data-s="${i}">${i+1}．${x.n}</button>`).join('');
