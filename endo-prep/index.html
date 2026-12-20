@@ -195,7 +195,7 @@ const S=[
  alt:'朋友遞出一包香菸給阿伯',who:'朋友',line:'按呢喔？啊無，來食薰！',
  q:'不吃檳榔，<br>那抽根菸呢？',t:'香菸不是食物，可以抽嗎？',
  a:[['抽菸不算吃東西，可以',0,'smoke-no','香菸人','母湯喔！抽菸會刺激呼吸道！','抽菸會增加麻醉風險','抽菸會刺激呼吸道，也可能增加麻醉時的呼吸道風險。'],
- ['不抽，等檢查做完再說',1,'smoke-ok','阿伯','這嘛袂使啦！','對，檢查前不抽菸','抽菸會刺激呼吸道。如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']]},
+ ['不抽，等檢查做完再說',1,'video/smoke-refuse.mp4','阿伯','這嘛袂使啦！','對，檢查前不抽菸','抽菸會刺激呼吸道。如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']]},
 {n:'糖尿病藥',img:'pill',alt:'阿伯正要從藥盒拿藥',who:'兒子',line:'爸！要吃糖尿病的藥了喔！',
  q:'今天的糖尿病藥，<br>要吃嗎？',t:'阿伯正在禁食，藥盒也打開了。',
  a:[['照平常的量吃',0,'pill-eat','','等一下！今天要做麻醉，又正在禁食！不可以吃喔！','可能讓血糖降得太低','空腹時，有些糖尿病藥物可能會讓血糖降得太低。不能自己照平常的方式吃。'],
@@ -230,9 +230,10 @@ $('ticks').innerHTML=T.map((x,i)=>`<label class="t"><input type="checkbox" id="t
 const LOOPS={'video/lung-ok.mp4':['calm','阿伯把手放在胸前，肺部被綠色盾牌保護著'],'video/betel-refuse.mp4':['low','阿伯閉著眼睛搖頭，舉起雙手拒絕朋友遞來的檳榔'],'video/dizzy.mp4':['cover','阿伯拿著安全帽，頭暈得站不穩，眼前冒星星，門外停著機車'],
  // 自己帶台詞和音效的動畫(say):播一次後從 LOOP 秒循環;第三項是自己的循環起點
  'video/dog-hungry.mp4':['say dog','麻吉狗抱著肚子想吃東西，接著兩手摀嘴嚇一跳；箭頭從食物指向肺部，中間有紅色驚嘆號閃動',9.3],
- 'video/ride-car.mp4':['say fill street','兒子開著綠色汽車從右邊開過來，停在家門口，阿伯笑著走出門']};
+ 'video/ride-car.mp4':['say fill street','兒子開著綠色汽車從右邊開過來，停在家門口，阿伯笑著走出門'],
+ 'video/smoke-refuse.mp4':['say fill','阿伯低著頭搖搖頭，把香菸放回菸盒，再把盒蓋蓋上',10]};
 // 換配音的動畫:動畫的原音在前幾秒靜音,改播新的台詞音檔,之後再放出動畫原本的音效。[台詞音檔, 原音靜音到第幾秒]
-const DUB={'video/ride-car.mp4':['audio/ride-3.mp3',4]};
+const DUB={'video/ride-car.mp4':['audio/ride-3.mp3',4],'video/smoke-refuse.mp4':['audio/smoke-2.mp3',99]};
 const held=c=>{const d=DUB[c.getAttribute('src')];return !!d&&c.currentTime<d[1]};
 const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?`preload="auto" poster="${src.replace('video/','img/').replace('.mp4','.jpg')}" data-loop="${LOOPS[src][2]||''}"`:'muted preload="auto" loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${src.includes("-nurse")?'class="say" preload="auto"':'muted preload="auto"'} src="${src}" playsinline aria-label="${/smoke/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
 // 有 film 的關卡(空腹、香菸)右側固定有這顆按鈕,隨時可以看動畫
@@ -313,7 +314,7 @@ const liveStart=async()=>{if(liveRun||!$('live'))return;liveRun=1;let n='',g,cv,
 
 // 字幕：依動畫目前秒數只顯示一句
 // 目前的 [畫面,說話者,台詞]:選項的,或開場接播的動畫(st.film 等於這一關時);一般開場是 undefined
-const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return a?a.slice(2):c?.film&&st.film===st.s?c.film:undefined};
+const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return c?.film&&st.film===st.s?c.film:a?a.slice(2):undefined};
 const cap=()=>{const c=S[st.s],l=now()?now()[2]:c?.line;if(!Array.isArray(l))return;const t=($('clip')?.currentTime||0)+.12,x=l.findLast(x=>x[0]<=t)[1],e=$('line').querySelector('span');if(e.textContent!==x)e.textContent=x};
 const draw=()=>{
  const c=S[st.s],on=st.s>=0;
@@ -330,7 +331,7 @@ const draw=()=>{
   const miss=S.map((x,i)=>[x,i]).filter(([x,i])=>x.a&&st.ans[i]===0);
   h=`<h2>${n===T.length?'都準備好了！':c.q}</h2><p>${c.t}</p><p id="count"><b>已準備 ${n} / ${T.length} 項</b></p>`+(miss.length?`<p>剛才有這幾題第一次選錯，可以再看一次：</p><div class="go" style="margin:0">${miss.map(([x,i])=>`<button class="sub" data-go="${i}">${x.n}</button>`).join('')}</div>`:'')+`<div class="go"><button class="main" id="save">存成圖片</button>${back}<button class="sub" id="again">從頭開始</button></div>`;
  }else if(a){
-  cls=a[1]?'yes':'no';setArt(pic(w[0],a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span><button class="spot" id="replay">${film?'重看動畫':'再聽一次'}</button>`;cap();
+  cls=a[1]?'yes':'no';setArt(pic(w[0],w===c.film?w[3]:a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span><button class="spot" id="replay">${film?'重看動畫':'再聽一次'}</button>`;cap();
   h=`<span class="mark">${a[1]?'選對了':'再想想'}</span><h2>${a[5]}</h2><p>${a[6]}</p>${filmBtn(c)}<div class="go">${a[1]?back+next:`<button class="main" id="retry">再選一次</button>`}</div>`;
  }else{
   if(w)setArt(pic(w[0],w[3]));else setArt(artOf(c)+(c.h?c.h.map((x,i)=>(x[3]?`<i class="lead" style="${x[3]}"></i>`:'')+`<button class="spot" data-h="${i}" style="${x[2]}">${x[0]}</button>`).join(''):''));
@@ -341,7 +342,7 @@ const draw=()=>{
    h=`<h2>${o?o[0]:c.q}</h2><p>${o?o[1]:c.t}</p>${o&&o[4]?`<img class="close" src="${o[4]}" alt="${o[0]}的樣子">`:''}<p><b>已看 ${st.seen.length} / ${c.h.length} 項</b></p><div class="go">${back}${next}</div>`;
   }else h=`<h2>${c.q}</h2>${c.t?`<p>${c.t}</p>`:""}<div id="choices">${c.a.map((x,i)=>`<button data-a="${i}">${x[0]}</button>`).join('')}</div>${filmBtn(c)}<div class="go">${st.s?back:''}</div>`;
  }
- if(w&&w===c.film&&$('choices'))return; // 接播動畫時右邊說明不重畫
+ if(w&&w===c.film&&($('choices')||st.p!==null&&$('talk').firstChild))return; // 接播動畫時右邊說明不重畫
  $('talk').className=cls;$('talk').innerHTML=h;$('talk').scrollTop=0;
 };
 // 聲音：bgm 循環播放，有人說話時轉小；class="say" 的動畫自己帶語音，其他畫面播 audio/<關卡圖名>.mp3，選項是 audio/<關卡圖名>-<第幾個>.mp3
@@ -354,7 +355,9 @@ const sayClip=()=>document.querySelector('#clip.say');
 // 開場台詞說完後，停 FILM_GAP 秒再接播動畫；這段時間換關、作答或重播就取消
 const FILM_GAP=2;let gap=0;
 const hush=()=>{clearTimeout(gap);sayClip()?.pause();voice.pause();unduck()};
-const waitFilm=()=>S[st.s]?.film&&st.p===null&&st.shown!==st.s&&!sayClip();
+// 這一關的動畫還沒播過:開場台詞或選項配音講完就接播;搶先作答又直接按「下一步」的,也先播一次
+const unseen=()=>!!S[st.s]?.film&&!heard.has(st.s)&&st.film!==st.s;
+const waitFilm=()=>unseen()&&!sayClip();
 voice.onended=voice.onerror=()=>{unduck();clearTimeout(gap);if(!waitFilm())return;const s=st.s;gap=setTimeout(()=>{if(st.s===s&&waitFilm())film()},FILM_GAP*1000)};
 const film=()=>{st.film=st.shown=st.s;heard.add(st.s);draw();speak()};
 const speak=(from=0)=>{
@@ -363,7 +366,7 @@ const speak=(from=0)=>{
  const loop=+c.dataset.loop||(c.matches('.fill')?LOOP:0); // 從第幾秒開始循環
  const d=DUB[c.getAttribute('src')];if(d&&from<d[1]){voice.src=d[0];voice.muted=muted;play(voice)}
  if(c.currentTime!==from)c.currentTime=from;c.muted=muted||held(c);bgm.volume=from?1:.4;
- c.ontimeupdate=()=>{cap();if(d)c.muted=muted||held(c);if(loop&&c.currentTime>loop-.5){unduck();if(S[st.s]?.film&&st.p===null&&st.shown!==st.s)film()}};
+ c.ontimeupdate=()=>{cap();if(d)c.muted=muted||held(c);if(loop&&c.currentTime>loop-.5){unduck();if(unseen()&&c.currentTime>loop+(/smoke-refuse/.test(c.src)?1.5:-.5))film()}};
  c.onended=()=>{unduck();if(loop){c.currentTime=loop;play(c)}};
  c.play().catch(e=>{if(e.name!=='NotAllowedError')return;unduck();c.muted=true;if(loop)c.currentTime=loop;play(c)}); // 瀏覽器不准自動出聲時改成無聲播放
 };
@@ -390,7 +393,7 @@ const keep=[],preload=()=>{if(keep.length)return;for(const n of new Set(S.flatMa
  for(const c of S)if(!c.end)for(const k of [c.talk?'':c.img,...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
 let cut=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
-// 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,回到題目時直接播動畫。回封面或從頭開始會重新計算
+// 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
 const quiet=()=>{if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(LOOP)}; // 護理師動畫只留呼吸,不出聲
 const go=i=>{hush();st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(!S[i].film)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(bgm.paused)play(bgm);again?quiet():speak();document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);$('talk').focus({preventScroll:true})};
@@ -443,7 +446,7 @@ $('sheet').addEventListener('change',()=>{if(!full())auto=false;else if(!auto){a
 document.addEventListener('click',e=>{
  if(e.target.id==='clip'&&isFilm()){toggle();return}
  const b=e.target.closest('button');if(!b)return;beepReady();const d=b.dataset;
- if(d.s)go(+d.s);else if(d.go)go(+d.go);
+ if(d.s)go(+d.s);else if(d.go){if(st.p!==null&&+d.go>st.s&&unseen()){hush();film();scrollTo(0,0)}else go(+d.go)}
  else if(d.a){hush();st.p=+d.a;st.film=null;st.shown=st.s;const ok=S[st.s].a[st.p][1];if(!(st.s in st.ans))st.ans[st.s]=ok;if(ok)st.done[st.s]=1;draw();speak();$('talk').focus({preventScroll:true})}
  else if(d.h){hush();st.spot=+d.h;if(!st.seen.includes(st.spot))st.seen.push(st.spot);if(st.seen.length===3)st.done[st.s]=1;draw()}
  else if(b.id==='save')makeShot();
@@ -457,7 +460,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='home'){heard.clear();hush();bgm.pause();st.s=-1;st.p=null;st.spot=null;draw();scrollTo(0,0);$('start').focus({preventScroll:true})}
  else if(b.id==='replay'&&S[st.s].film&&st.p===null&&st.shown===st.s&&!sayClip()){hush();film()}
  else if(b.id==='replay'){const c=$('clip');if(c&&!sayClip()){c.currentTime=0;play(c)}hush();if(bgm.paused)play(bgm);speak()}
- else if(b.id==='retry'){hush();st.p=null;draw();quiet();$('talk').focus({preventScroll:true})}
+ else if(b.id==='retry'){hush();st.p=null;st.film=null;draw();quiet();$('talk').focus({preventScroll:true})}
  else if(b.id==='again'){auto=false;heard.clear();hush();bgm.pause();bgm.currentTime=0;st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:st.big,f:{}};putForm();draw()}
  else if(b.id==='big'){st.big=!st.big;draw()}
  else if(b.id==='mute'){muted=!muted;bgm.muted=voice.muted=muted;if(sayClip())sayClip().muted=muted||held(sayClip());b.setAttribute('aria-pressed',muted);b.title=muted?'打開聲音':'靜音'}
