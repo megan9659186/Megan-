@@ -467,6 +467,7 @@ const waitFilm=()=>unseen()&&!sayClip();
 voice.onended=voice.onerror=()=>{unduck();clearTimeout(gap);if(!waitFilm())return;const s=st.s;gap=setTimeout(()=>{if(st.s===s&&waitFilm())film()},FILM_GAP*1000)};
 const film=()=>{st.film=st.shown=st.s;heard.add(st.s);draw();speak()};
 const speak=(from=0)=>{
+ if(S[st.s]?.end)return; // 確認單沒有台詞;前一關的口號影片還藏在畫面裡,不可再播
  const c=sayClip();
  if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?'':'-'+(st.p+1)}.mp3`;voice.muted=muted;bgm.volume=.4;voice.play().catch(e=>{if(e.name!=='AbortError')voice.onended()});return}
  const loop=+c.dataset.loop||(c.matches('.fill')?LOOP:0); // 從第幾秒開始循環
@@ -501,7 +502,7 @@ let cut=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
-const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const e=()=>{c.currentTime=15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(LOOP)}; // 護理師動畫只留呼吸,不出聲
+const quiet=()=>{if(S[st.s].end)return;if(S[st.s].solo){const c=sayClip();if(c){const e=()=>{c.currentTime=15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(LOOP)}; // 護理師動畫只留呼吸,不出聲
 const go=i=>{hush();st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(bgm.paused)play(bgm);again?quiet():speak();scrollTo(0,0);$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
 const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||''};
