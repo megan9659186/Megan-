@@ -110,7 +110,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 @media(max-aspect-ratio:2/3){#hosp{background-position:71% 50%}#cover .txt{padding-right:20px;height:44%}#duo{height:min(56%,86vw);right:1%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #line.cap,.film #line{display:grid;grid-template-columns:1fr auto;gap:.3em 1em;align-content:center;align-items:center}
-#line b{grid-column:1}#line span{grid-column:1/3;font-weight:700;line-height:1.4;font-size:clamp(1.15em,1.9vw,1.5em)}#line #replay{font-size:max(18px,1em);min-height:48px;position:static;transform:none;grid-column:2;grid-row:1}
+#line b{grid-column:1}#line span:empty{display:none}#line span{grid-column:1/3;font-weight:700;line-height:1.4;font-size:clamp(1.15em,1.9vw,1.5em)}#line #replay{font-size:max(18px,1em);min-height:48px;position:static;transform:none;grid-column:2;grid-row:1}
 /* 字幕固定留兩行高，只在標點處換行 */
 #line.cap span,.film #line span{min-height:2.8em!important;word-break:keep-all;overflow-wrap:anywhere}
 @media(max-aspect-ratio:2/3){#line.cap span,.film #line span{font-size:min(1.25em,5.2vw)!important}}
@@ -262,6 +262,8 @@ const S=[
  q:'回到家，<br>可以騎車出門嗎？',t:'阿伯覺得自己精神不錯，想騎機車去聊天。',
  a:[['精神很好，可以騎車出門',0,'home-no','兒子','拔～今天不要騎機車去找朋友聊天哦！','今天不要騎車','就算覺得清醒，反應仍可能比平常慢。當天不要騎車、開車。'],
  ['今天在家好好休息',1,'home-tv','兒子','回家好好休息，我陪你。','好好休息，就完成了','當天請在家休息，最好有家人陪伴。有不舒服，請依衛教單上的方式聯絡醫院。']]},
+// solo:沒有選項的關卡,進來就播 film;再回來時停在最後一個畫面,要聽再按「重看動畫」
+{n:'口號',img:'slogan',solo:1,film:['video/slogan.mp4','大家一起說','','八個角色一起說：不吃不喝肚子清，藥物遵守醫囑停，回家有人陪同行，花蓮慈院關心您！']},
 {n:'確認單',end:1,q:'準備好了嗎？',t:'點一下選好時間，準備好的就打勾。全部完成後會出現一張圖片，再按一下就能存到手機。有不清楚的，現在就問醫護人員。'}
 ];
 const T=['不吃檳榔、不抽菸','糖尿病藥和其他藥，已問過麻醉醫師怎麼吃','有家人陪我來、陪我回家','回家搭汽車，當天不騎車、不開車'];
@@ -292,7 +294,7 @@ const LOOPS={'video/lung-ok.mp4':['calm','阿伯把手放在胸前，肺部被�
 // 換配音的動畫:動畫的原音在前幾秒靜音,改播新的台詞音檔,之後再放出動畫原本的音效。[台詞音檔, 原音靜音到第幾秒]
 const DUB={'video/ride-car.mp4':['audio/ride-3.mp3',4],'video/smoke-refuse.mp4':['audio/smoke-2.mp3',99]};
 const held=c=>{const d=DUB[c.getAttribute('src')];return !!d&&c.currentTime<d[1]};
-const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?`preload="auto" poster="${src.replace('video/','img/').replace('.mp4','.jpg')}" data-loop="${LOOPS[src][2]||''}"`:'muted preload="auto" loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${src.includes("-nurse")?'class="say" preload="auto"':'muted preload="auto"'} src="${src}" playsinline aria-label="${/smoke/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
+const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?`preload="auto" poster="${src.replace('video/','img/').replace('.mp4','.jpg')}" data-loop="${LOOPS[src][2]||''}"`:'muted preload="auto" loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${/-nurse|slogan/.test(src)?'class="say" preload="auto"':'muted preload="auto"'} src="${src}" playsinline aria-label="${/smoke|slogan/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
 // 有 film 的關卡(空腹、香菸)右側固定有這顆按鈕,隨時可以看動畫
 const filmBtn=c=>c.film?`<button class="sub" id="see"${$('replay')?.textContent==='重看動畫'?' hidden':''} style="align-self:flex-start">▶ 看動畫了解原因</button>`:'';
 let last='';
@@ -439,10 +441,11 @@ const draw=()=>{
    const o=st.spot===null?null:c.h[st.spot];
    document.querySelectorAll('.spot[data-h]').forEach((b,i)=>{b.classList.toggle('seen',st.seen.includes(i));b.setAttribute('aria-pressed',i===st.spot)});
    h=`<h2>${o?o[0]:c.q}</h2><p>${o?o[1]:c.t}</p>${o&&o[4]?`<img class="close" src="${o[4]}" alt="${o[0]}的樣子">`:''}<div class="go">${back}${st.seen.length<c.h.length?`<span class="todo">還有 ${c.h.length-st.seen.length} 個標籤沒點</span>`:next}</div>`;
-  }else h=`<h2>${c.q}</h2>${c.t?`<p>${c.t}</p>`:""}<div id="choices">${c.a.map((x,i)=>`<button data-a="${i}">${x[0]}</button>`).join('')}</div>${filmBtn(c)}<div class="go">${st.s?back:''}</div>`;
+  }else if(c.solo)h=`<div class="go">${back}${next}</div>`;
+  else h=`<h2>${c.q}</h2>${c.t?`<p>${c.t}</p>`:""}<div id="choices">${c.a.map((x,i)=>`<button data-a="${i}">${x[0]}</button>`).join('')}</div>${filmBtn(c)}<div class="go">${st.s?back:''}</div>`;
  }
  if($('see'))$('see').hidden=$('replay').textContent==='重看動畫';
- if(w&&w===c.film&&($('choices')||st.p!==null&&$('talk').firstChild))return; // 接播動畫時右邊說明不重畫
+ if(w&&w===c.film&&!c.solo&&($('choices')||st.p!==null&&$('talk').firstChild))return; // 接播動畫時右邊說明不重畫
  $('talk').className=cls;$('talk').innerHTML=h;$('talk').scrollTop=0;
 };
 // 聲音：bgm 循環播放，有人說話時轉小；class="say" 的動畫自己帶語音，其他畫面播 audio/<關卡圖名>.mp3，選項是 audio/<關卡圖名>-<第幾個>.mp3
@@ -490,13 +493,13 @@ $('seek').addEventListener('input',()=>{const c=isFilm();if(c)seek($('seek').val
 // 圖片或影片載入失敗時自動重試三次;開始後先把各關圖片載好,避免中途換關時圖不見
 document.addEventListener('error',e=>{const x=e.target;if(!/^(IMG|VIDEO)$/.test(x.tagName))return;const n=+x.dataset.r||0;if(n>2)return;x.dataset.r=n+1;setTimeout(()=>{x.src=x.getAttribute('src');if(x.matches('.say'))x.load()},700*(n+1))},true);
 const keep=[],preload=()=>{if(keep.length)return;for(const n of new Set(S.flatMap(c=>[c.img,...(c.a||[]).map(a=>a[2])]).filter(n=>n&&!/[<.]/.test(n)))){const i=new Image();i.src=`img/${n}.jpg`;keep.push(i)}
- for(const c of S)if(!c.end)for(const k of [c.talk?'':c.img,...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
+ for(const c of S)if(!c.end&&!c.solo)for(const k of [c.talk?'':c.img,...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
 let cut=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
-const quiet=()=>{if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(LOOP)}; // 護理師動畫只留呼吸,不出聲
-const go=i=>{hush();st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(!S[i].film)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(bgm.paused)play(bgm);again?quiet():speak();scrollTo(0,0);$('talk').focus({preventScroll:true})};
+const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const e=()=>{c.currentTime=15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(LOOP)}; // 護理師動畫只留呼吸,不出聲
+const go=i=>{hush();st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(bgm.paused)play(bgm);again?quiet():speak();scrollTo(0,0);$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
 const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||''};
 
