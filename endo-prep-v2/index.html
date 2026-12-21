@@ -191,7 +191,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><button class="main" id="start">開始</button></div><span class="version">成人及陪同親友｜V1.2 · 2026/12/20</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><button class="main" id="start">開始</button></div><span class="version">成人及陪同親友｜V1.3 · 2026/12/21</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <main id="main" hidden>
@@ -207,7 +207,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
   <div id="line"></div>
   <section id="sheet" hidden>
    <h2>出門前確認單</h2>
-   <p class="tip">請對照通知單填寫，午夜是當天 00:00。不確定就留白，先問檢查單位。這張單不會推算禁食時間。</p>
+   <p class="tip">請對照通知單填寫，午夜是當天 00:00。不確定就留白，先問檢查單位。這張單不會推算禁食時間。<b>本衛教教材不取代醫護人員說明。</b></p>
    <div class="fill" id="fill"></div>
    <div id="warn" role="status"></div><div id="ticks"></div><div id="help"></div>
   </section>
@@ -236,7 +236,7 @@ const $=i=>document.getElementById(i);
 
 // 內容都在這裡改。a: [選項文字, 是否正確, 畫面, 說話的人, 台詞, 標題, 說明]
 // 誤吸動畫:空腹關護理師說完後自動接播,檳榔關選錯時播 betel-flash-nurse(前段較快、食物卡住時閃光停 5 秒),口白另外配。字幕跟著錄音走：[第幾秒出現, 這一句]。一次放完整的一句，不要拆成半句
-const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽煙都不行喔！']],''];
+const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽菸都不行喔！']],''];
 const S=[
 // 第一幕:醫師評估。字幕第三格是說話的人;做法 tools/visit.sh
 {n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0,'麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡。','阿伯'],[6.88,'伯伯好，我先看一下您的病歷哦。','麻醉科醫師'],[13.46,'您之前開過膝蓋，那次麻醉醒來還好嗎？','麻醉科醫師'],[18.17,'十年前那次哦？有點頭暈、有吐啦。','阿伯'],[22.92,'這麼久了還要講哦？','阿伯'],[25.62,'要啊！每次麻醉後的反應，都要告訴我們哦。','麻醉科醫師'],[30.92,'這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。','麻醉科醫師'],[38.5,'過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。','麻醉科醫師'],[44.96,'記得要按照時間，不能吃東西哦。','麻醉科醫師'],[50.83,'等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。','麻醉科醫師']],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明']},
@@ -248,7 +248,7 @@ const S=[
  ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。清腸藥和配水請照通知單安排。時間有衝突，先聯絡檢查單位，別自己猜。']]},
 {n:'檳榔',img:'betel',alt:'朋友拿一袋檳榔給阿伯，阿伯伸手要拿',who:'朋友',line:'來啦！食一粒檳榔！',
  q:'檢查當天，<br>朋友請吃檳榔',t:'',
- a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0,'還記得前面說的嗎？'],[2.7,'麻醉前吃東西，容易讓食物跑到氣管裡，很危險哦！'],[12.7,'所以要按照我們交代的時間，不能吃東西也不能喝水。'],[20,'連檳榔、香煙都不行哦！']],'檳榔也不能吃','檳榔也算吃東西。禁食期間不能嚼檳榔，一粒也不行。'],
+ a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0,'還記得前面說的嗎？'],[2.7,'麻醉前吃東西，容易讓食物跑到氣管裡，很危險哦！'],[12.7,'所以要按照我們交代的時間，不能吃東西也不能喝水。'],[20,'連檳榔、香菸都不行哦！']],'檳榔也不能吃','禁食期間也不能嚼檳榔或口香糖，會增加口水和胃裡的東西。'],
  ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','說得好，檳榔也要忌口','禁食期間，檳榔和食物一樣都不能吃。如果吃了，麻醉時胃裡的東西可能跑進肺部。']]},
 // film:進關時說話者講完台詞,自動接這段動畫;選項不再播
 {n:'香菸',img:'smoke',film:['video/smoke-nurse.mp4','麻醉專科護理師',[[0,'麻醉前，為什麼不能抽菸？'],[3,'吸入的菸霧會刺激呼吸道，讓痰變多。'],[7,'痰液附著在氣管內壁，越積越多。'],[11,'痰液在細支氣管內堆積，空氣能通過的空間就變小。'],[16.4,'菸霧中的一氧化碳，會降低血液攜帶氧氣的能力。'],[21.4,'請從現在開始停止抽菸，越早越好。'],[25.4,'如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']],'菸霧進入呼吸道後，痰液堆積在氣管和細支氣管，一氧化碳取代紅血球上的氧氣'],
@@ -565,7 +565,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','時間依通知單。誤食請立即告知時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','成人及陪同親友   V1.2   2026/12/20']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即告知時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','成人及陪同親友   V1.3   2026/12/21']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
