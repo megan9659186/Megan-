@@ -64,7 +64,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #line b{flex:none;color:var(--ochre);font-weight:700}
 .spot{position:absolute;transform:translate(-50%,-50%);background:var(--ochre);color:var(--dark);border-radius:99px;padding:.3em 1em;font-weight:700;border:3px solid var(--dark);white-space:nowrap}
 /* 麻醉過程的標籤:小字小框,點擊範圍另外加大(::after);圖靠右上對齊,器材不會被裁掉 */
-#in:has(>[data-h]){left:auto;right:0;top:0;transform:none}
+#in:has(>[data-h]){left:auto;right:0;top:min(0px,(100cqh - 56.25cqw)*.45);transform:none}
 #in>[data-h]{transform:none;min-height:38px;padding:0 .5em;border-width:2px;border-radius:.5em;font-size:max(17px,2.6cqw*var(--z))!important;line-height:1.35}
 #in>[data-h]::after{content:"";position:absolute;inset:-5px -8px}
 .spot.seen{background:var(--cream)}.spot[aria-pressed=true]{background:var(--olive);color:#fff}
@@ -73,7 +73,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #panel{background:var(--ochre);color:var(--dark);display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;overflow:hidden}
 #talk{padding:clamp(16px,2.2vw,40px) 6px clamp(14px,1.6vw,28px) clamp(16px,2.2vw,40px);display:flex;flex-direction:column;gap:.8em;overflow-y:auto;min-height:0}
 #talk h2{font-size:1.62em}
-#talk .close{align-self:center;flex:none;width:min(62%,30vh);height:auto;background:var(--cream);border-radius:10px;padding:10px}
+#talk .close{align-self:center;flex:none;width:min(78%,36vh);height:auto;background:none}
 #talk .go{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;padding-top:.4em}
 #choices{display:grid;gap:10px}
 #choices button{background:var(--dark);color:var(--cream);text-align:start;border-radius:8px;padding:.8em .9em;font-weight:500;line-height:1.4;font-size:1.06em}
@@ -242,7 +242,9 @@ const S=[
 {n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0,'麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡。','阿伯'],[6.88,'伯伯好，我先看一下您的病歷哦。','麻醉科醫師'],[13.46,'您之前開過膝蓋，那次麻醉醒來還好嗎？','麻醉科醫師'],[18.17,'十年前那次哦？有點頭暈、有吐啦。','阿伯'],[22.92,'這麼久了還要講哦？','阿伯'],[25.62,'要啊！每次麻醉後的反應，都要告訴我們哦。','麻醉科醫師'],[30.92,'這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。','麻醉科醫師'],[38.5,'過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。','麻醉科醫師'],[44.96,'記得要按照時間，不能吃東西哦。','麻醉科醫師'],[50.83,'等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。','麻醉科醫師']],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明']},
 {n:'空腹禁食',img:'nurse-talk',talk:1,film:ASP,alt:'麻醉專科護理師拿著衛教單向阿伯說明',who:'麻醉專科護理師',line:[[0,'伯伯您好，我是麻醉專科護理師。'],[3.85,'跟您說明一下這次麻醉檢查前禁食的重要性。'],[8.52,'要認真聽哦！']],
  q:'麻醉檢查前，<br>肚子餓了。<br>可以吃一點<br>東西嗎？',t:'',
- a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行噢','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],
+ a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行噢','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。',
+  // 第 8 項:麻吉狗說完後接播,醫師和麻醉專科護理師說明吃了怎麼辦;做法 tools/eat-duo.sh
+  ['video/eat-duo.mp4','麻醉科醫師',[[0,'禁食後吃了，或禁水後喝了？','麻醉科醫師'],[4.54,'立即告訴醫護人員吃喝了什麼、多少、幾點。','麻醉專科護理師'],[9.67,'由醫療團隊評估是否調整時間。','麻醉科醫師']],'麻醉科醫師和麻醉專科護理師站在衛教室一起說明：醫師舉起食指、攤開雙手發問；護理師手按胸口，再用手指比一、二、三；醫師伸手介紹醫療團隊，最後兩人一起微笑','▶ 聽醫師和護理師說明']],
  ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。清腸藥和配水請照通知單安排。時間有衝突，先聯絡檢查單位，別自己猜。']]},
 {n:'檳榔',img:'betel',alt:'朋友拿一袋檳榔給阿伯，阿伯伸手要拿',who:'朋友',line:'來啦！食一粒檳榔！',
  q:'檢查當天，<br>朋友請吃檳榔',t:'',
@@ -267,7 +269,7 @@ const S=[
 {n:'麻醉過程',img:'bed',alt:'阿伯躺在檢查床上，戴著鼻導管、貼著心電圖貼片、夾著血氧夾，手上接著點滴，旁邊有生理監視器',who:'麻醉醫師',line:'阿伯，我們準備讓你睡覺囉。',
  q:'進檢查室後，<br>會做什麼？',t:'請點圖上的三個標籤，看看每樣東西的用途。',
  // h: [標籤, 說明, 標籤位置, 指到器材的細線, 特寫圖];位置是圖的百分比,放在器材旁的空白處,不可蓋住器材
- h:[['點滴','麻醉藥物會從點滴管路給，您會慢慢睡著。','right:34.5%;top:27%;transform:translateY(-50%)','left:65%;top:27%;width:2.4%'],['鼻導管氧氣','放在鼻子前面的軟管，檢查過程中持續提供氧氣。','right:33.7%;top:49%;transform:translateY(-50%)','left:66.3%;top:49%;width:9.3%;transform-origin:0 0;transform:rotate(11.5deg)','img/cannula.webp'],['生理監視器','隨時看您的心跳、血壓和血氧。麻醉團隊會全程在旁邊照顧您。','right:27%;top:.6%','left:73%;top:7%;width:5.5%;transform-origin:0 0;transform:rotate(24deg)']]},
+ h:[['點滴','麻醉藥物會從點滴管路給，您會慢慢睡著。','right:34.5%;top:27%;transform:translateY(-50%)','left:65%;top:27%;width:2.4%','img/iv-line.webp'],['鼻導管氧氣','放在鼻子前面的軟管，檢查過程中持續提供氧氣。','right:33.7%;top:49%;transform:translateY(-50%)','left:66.3%;top:49%;width:9.3%;transform-origin:0 0;transform:rotate(11.5deg)','img/o2-cannula.webp'],['生理監視器','隨時看您的心跳、血壓和血氧。麻醉團隊會全程在旁邊照顧您。','right:2.5%;top:37.5%','left:87.5%;top:34%;height:3.6%','img/monitor.webp']]},
 {n:'恢復',img:'recovery',alt:'恢復室裡，阿伯躺在病床上，恢復室護理師在床邊握著阿伯的手',nurse:'pacu-front',who:'恢復室護理師',line:'阿伯，檢查結束囉，有哪裡不舒服的嗎？我們要準備回家了。',
  q:'醒來以後，<br>頭還暈暈的',t:'先讓護理師確認恢復狀況，評估可以離院後再回家。阿伯這時候該怎麼做？',
  a:[['不想麻煩人，自己下床走',0,'recovery-no','恢復室護理師','阿伯，不可以自己下床喔！麻醉後旁邊一定要有人陪才可以下來。','自己下床容易跌倒','麻醉後可能還有頭暈、嗜睡。下床前請先告訴恢復室護理師。'],
@@ -316,17 +318,19 @@ const LOOPS={'video/lung-ok.mp4':['calm','阿伯把手放在胸前，肺部被�
 // 換配音的動畫:動畫的原音在前幾秒靜音,改播新的台詞音檔,之後再放出動畫原本的音效。[台詞音檔, 原音靜音到第幾秒]
 const DUB={'video/ride-car.mp4':['audio/ride-3.mp3',4],'video/smoke-refuse.mp4':['audio/smoke-2.mp3',99]};
 const held=c=>{const d=DUB[c.getAttribute('src')];return !!d&&c.currentTime<d[1]};
-const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?`preload="auto" poster="${src.replace('video/','img/').replace('.mp4','.jpg')}" data-loop="${LOOPS[src][2]||''}"`:'muted preload="auto" loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${/-nurse|slogan|visit/.test(src)?'class="say" preload="auto"':'muted preload="auto"'} src="${src}" playsinline aria-label="${/smoke|slogan|visit|home/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
+const pic=(src,alt)=>LOOPS[src]?`<video id="clip" class="${LOOPS[src][0]}" ${/^say/.test(LOOPS[src][0])?`preload="auto" poster="${src.replace('video/','img/').replace('.mp4','.jpg')}" data-loop="${LOOPS[src][2]||''}"`:'muted preload="auto" loop'} playsinline src="${src}" aria-label="${LOOPS[src][1]}"></video>`:src.endsWith('.mp4')?`<video id="clip" ${/-nurse|slogan|visit|eat-duo/.test(src)?'class="say" preload="auto"':'muted preload="auto"'} src="${src}" playsinline aria-label="${/smoke|slogan|visit|home|eat-duo/.test(src)?alt:'誤吸動畫：胃裡的食物沿食道往上，再掉進氣管，跑進兩側肺部'}"></video>`:`<img src="img/${src}.jpg" alt="${alt}">`+(LIVE[src]?`<canvas id="live" data-n="${src}" width="1440" height="810" aria-hidden="true"></canvas>`:'');
 // 有 film 的關卡(空腹、香菸)右側固定有這顆按鈕,隨時可以看動畫
 // 這個畫面要接播的動畫:作答後有 after 就用 after
-const filmOf=()=>{const c=S[st.s];return c&&(st.p!==null&&c.after||c.film)};
-const filmBtn=c=>filmOf()?`<button class="sub" id="see"${$('replay')?.textContent==='重看動畫'?' hidden':''} style="align-self:flex-start">▶ ${st.p!==null&&c.after?'聽護理師提醒':'看動畫了解原因'}</button>`:'';
+// 作答後接播:選項自己的第 8 項優先,再來是整關的 after
+const AF=()=>{const c=S[st.s];return st.p!==null&&c?(c.a?.[st.p]?.[7]||c.after):undefined};
+const filmOf=()=>{const c=S[st.s];return c&&(AF()||c.film)};
+const filmBtn=c=>filmOf()?`<button class="sub" id="see"${$('replay')?.textContent==='重看動畫'?' hidden':''} style="align-self:flex-start">${AF()?AF()[4]||'▶ 聽護理師提醒':'▶ 看動畫了解原因'}</button>`:'';
 let last='';
 // 動畫先在背後載好、重複使用同一個元素;換畫面時先留住上一個畫面(#hold),等新畫面真的出現才淡出,中間不會空白或停頓
 const pool={};
 const vid=h=>{const k=/ src="([^"]+)"/.exec(h)[1];if(!pool[k]){const d=document.createElement('div');d.innerHTML=h;pool[k]=d.firstChild}return pool[k]};
 const artOf=c=>c.talk?`<video id="clip" class="say fill" data-loop="10.7" src="video/${c.img}.mp4" poster="img/${c.img}.jpg" preload="auto" playsinline aria-label="${c.alt}"></video>`:pic(c.img,c.alt);
-const warm=i=>{const c=S[i];if(!c||c.end)return;for(const h of [artOf(c),...[c.film,c.after].filter(Boolean).map(f=>pic(f[0],f[3])),...(c.a||[]).map(a=>pic(a[2],a[5].replace('<br>','')))])if(h.startsWith('<video'))vid(h)};
+const warm=i=>{const c=S[i];if(!c||c.end)return;for(const h of [artOf(c),...[c.film,c.after,...(c.a||[]).map(a=>a[7])].filter(Boolean).map(f=>pic(f[0],f[3])),...(c.a||[]).map(a=>pic(a[2],a[5].replace('<br>','')))])if(h.startsWith('<video'))vid(h)};
 const freeze=()=>{const A=$('art').getBoundingClientRect(),o=[...$('in').querySelectorAll(':scope>img,:scope>video,:scope>canvas')].filter(x=>x.tagName==='CANVAS'||(x.tagName==='IMG'?x.complete&&x.naturalWidth:x.readyState>1));
  if(!o.length||!A.width)return;
  const d=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas'),g=c.getContext('2d');c.id='hold';c.setAttribute('aria-hidden','true');c.width=A.width*d;c.height=A.height*d;g.scale(d,d);g.fillStyle=getComputedStyle($('in')).backgroundColor;g.fillRect(0,0,A.width,A.height);
@@ -351,6 +355,11 @@ const WAVES=[ // [顏色, 基準線, 高度, 波形]
  ['#2fe04e',41,27,t=>{const p=t/BEAT%1;return .16*bump(p,.14,.028)-.14*bump(p,.268,.011)+bump(p,RPEAK,.012)-.26*bump(p,.333,.013)+.27*bump(p,.58,.05)}],
  ['#f5e11b',84,21,t=>{const p=(t/BEAT-RPEAK-.18+9)%1;return ease(0,.2,p)*(1-ease(.2,.95,p))+.17*bump(p,.5,.06)}],
  ['#2f86f0',119,14,t=>breath(t)]];
+const BEDW=[ // 新版監視器:ECG、SpO₂、EtCO₂、RESP
+ ['#4fe03a',131,14,WAVES[0][3]],
+ ['#36d9e8',156,12,t=>{const p=(t/BEAT-RPEAK-.18+9)%1;return ease(0,.2,p)*(1-ease(.2,.95,p))+.17*bump(p,.5,.06)}],
+ ['#f2d21c',177,10,t=>{const u=(t+BREATH*9)%BREATH;return ease(.1,.35,u)*(1-ease(2.2,2.45,u))}],
+ ['#c9a0f0',195,6,t=>2*breath(t)-1]];
 let liveRun=0,ac=null,nextBeep=0;const liveImg={};
 const beepReady=()=>{try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}};
 const beep=at=>{const g=ac.createGain(),v=voice.paused?.07:.028;g.connect(ac.destination);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.006);g.gain.setValueAtTime(v,at+.075);g.gain.linearRampToValueAtTime(0,at+.11);
@@ -368,10 +377,16 @@ const screen=(g,t,m,w)=>{g.save();g.setTransform(...m);g.fillStyle='#17191b';g.b
 // 拍手:每 5 秒輕拍三下再停住;0 是手貼著阿伯,1 是抬到最高
 const pat=t=>{const u=t%5-.9;return u<0||u>=1.95?0:Math.sin(Math.PI*(u%.65)/.65)**2};
 const LIVE={
- bed:{files:['bed-bg.jpg','bed-abo.webp'],draw(g,t,[bg,abo]){
-  g.drawImage(bg,700,380,380,280,700,380,380,280);
-  heave(g,abo,breath(t)*10,{x0:700,x1:1080,up:[725,840],down:[985,1046],top:380,crest:503,base:620});g.drawImage(abo,700,620,380,40,700,620,380,40);
-  screen(g,t,[177/178,-9/178,4/132,131/132,1119,110],2.1)}},
+ // 麻醉過程(新版單張圖 img/bed.jpg,1440×810):胸腹那幾欄隨呼吸微微撐高;監視器四條波形重畫,數字照原圖
+ bed:{files:['bed-bg.jpg'],draw(g,t,[bg]){
+  g.drawImage(bg,700,470,460,200,700,470,460,200);
+  heave(g,bg,breath(t)*5,{x0:712,x1:1140,up:[712,800],down:[1050,1135],top:493,crest:528,base:652});
+  g.save();g.fillStyle='#19181c';g.fillRect(1154,112,108,90);g.beginPath();g.rect(1154,112,108,90);g.clip();
+  const L=1156,R=1259,X=t%SWEEP/SWEEP;g.lineWidth=1.7;g.lineJoin=g.lineCap='round';
+  for(const [c,y,h,f] of BEDW){g.strokeStyle=c;g.beginPath();let pen=0;
+   for(let i=0;i<=200;i++){const u=i/200;if(u>X&&u<X+.07){pen=0;continue}const at=t-(X-u+(u>X?1:0))*SWEEP,v=y-h*f(at+SWEEP*9);pen?g.lineTo(L+u*(R-L),v):g.moveTo(L+u*(R-L),v);pen=1}
+   g.stroke()}
+  g.restore()}},
  recovery:{files:['rec-bg.jpg','rec-nurse.webp','rec-abo.webp','rec-arm.webp'],draw(g,t,[bg,nurse,abo,arm]){
   g.drawImage(bg,480,200,430,380,480,200,430,380);
   // 護理師:以腰部為底,吸氣時上半身微微撐高;前手跟著一起動
@@ -483,11 +498,11 @@ const sayClip=()=>document.querySelector('#clip.say');
 const FILM_GAP=2;let gap=0;
 const hush=()=>{clearTimeout(gap);sayClip()?.pause();voice.pause();unduck()};
 // 這一關的動畫還沒播過:開場台詞或選項配音講完就接播;搶先作答又直接按「下一步」的,也先播一次
-const after=()=>st.p!==null&&!!S[st.s]?.after&&st.film!==st.s; // after 每次作答都播
+const after=()=>!!AF()&&st.film!==st.s; // after 每次作答都播
 const unseen=()=>!!S[st.s]?.film&&!heard.has(st.s)&&st.film!==st.s||after()&&!heard.has('a'+st.s);
 const waitFilm=()=>(unseen()||after())&&!sayClip();
 voice.onended=voice.onerror=()=>{unduck();clearTimeout(gap);if(!waitFilm())return;const s=st.s;gap=setTimeout(()=>{if(st.s===s&&waitFilm())film()},FILM_GAP*1000)};
-const film=()=>{st.film=st.shown=st.s;heard.add(st.s);if(st.p!==null&&S[st.s].after)heard.add('a'+st.s);draw();speak()};
+const film=()=>{st.film=st.shown=st.s;heard.add(st.s);if(AF())heard.add('a'+st.s);draw();speak()};
 const speak=(from=0)=>{
  const c=sayClip();
  if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?'':'-'+(st.p+1)}.mp3`;voice.muted=muted;bgm.volume=.4;voice.play().catch(e=>{if(e.name!=='AbortError')voice.onended()});return}
