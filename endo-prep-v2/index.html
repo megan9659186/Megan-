@@ -182,11 +182,19 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 .fill .wide{grid-column:1/-1}
 #cover .version{position:absolute;bottom:5px;left:6px;background:#fff2db;color:#402b21;border-radius:5px;padding:4px 8px;font-size:14px;z-index:5}
 
+#refs{flex:1;min-width:0;overflow:auto;background:var(--cream);color:var(--dark);padding:clamp(16px,2.2vw,40px);line-height:1.65;overflow-wrap:anywhere}
+#refs h2{font-size:1.35em}#refs h3{margin:1.3em 0 .4em}#refs p{margin:.8em 0}
+#refs table{width:100%;border-collapse:collapse;margin:1em 0;background:#fffaf0;font-variant-numeric:tabular-nums}
+#refs th,#refs td{padding:.55em .3em;border-bottom:1px solid #cdb68d;text-align:center}
+#refs th:first-child{text-align:left;padding-left:.65em}#refs thead{background:#435538;color:white}
+#refs td{font-weight:bold;color:#344b2d}#refs .bib{padding-left:1.27cm;text-indent:-1.27cm;line-height:2;text-align:left;font-weight:400}
+#refs a{color:#205e67;text-decoration:underline}#refs em{font-style:italic}
+@media(max-width:700px) and (orientation:portrait){#refs{overflow:visible}}
 </style>
 </head>
 <body>
 <header id="bar" hidden>
- <div id="prog"><p id="step"></p><div id="rail" role="progressbar" aria-label="衛教進度" aria-valuemin="1"><i></i></div></div>
+ <div id="prog"><p id="step"></p><div id="rail" role="progressbar" aria-label="衛教進度" aria-valuemin="0"><i></i></div></div>
  <div class="tools"><button id="menu">查看<wbr>章節</button><button id="big" aria-pressed="true">大字</button><button id="mute" aria-pressed="false" aria-label="靜音" title="靜音"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
 </header>
 <section id="cover">
@@ -206,10 +214,29 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
    </div></div>
   <div id="line"></div>
   <section id="sheet" hidden>
-   <h2>出門前確認單</h2>
+   <div id="checkBody"><h2>出門前確認單</h2>
    <p class="tip">請對照通知單填寫，午夜是當天 00:00。不確定就留白，先問檢查單位。這張單不會推算禁食時間。<b>本衛教教材不取代醫護人員說明。</b></p>
    <div class="fill" id="fill"></div>
-   <div id="warn" role="status"></div><div id="ticks"></div><div id="help"></div>
+   <div id="warn" role="status"></div><div id="ticks"></div><div id="help"></div></div><article id="refs" hidden tabindex="0" aria-label="參考文獻資料">
+<h2>花東地區的嚼檳榔與吸菸盛行率</h2>
+<table><caption style="text-align:left;font-weight:700;padding-bottom:.6em">2018 年｜18 歲以上全體人口（男女合計）</caption><thead><tr><th scope="col">調查指標</th><th scope="col">花蓮縣</th><th scope="col">臺東縣</th></tr></thead>
+<tbody><tr><th scope="row">嚼檳榔率</th><td>8.1%</td><td>11.0%</td></tr>
+<tr><th scope="row">目前吸菸率</th><td>15.9%</td><td>17.6%</td></tr></tbody></table>
+<p><strong>嚼檳榔率</strong>指最近 6 個月曾嚼檳榔的比例（衛生福利部國民健康署，2020，表 2-3-3，第 78 頁）。</p>
+<p><strong>目前吸菸率</strong>指累計吸菸超過 100 支，且最近 30 天內曾使用菸品的比例（衛生福利部國民健康署，2020，表 2-1-9，第 61 頁）。</p>
+<p>表中數據反映 2018 年的調查結果。本教材以這些資料說明為何將檳榔與吸菸列入衛教情境。</p>
+<h3>衛教內容依據</h3>
+<p>空腹與口香糖說明參考健康成人接受預定鎮靜檢查的禁食指引（Joshi et al., 2023）。GLP-1 受體促效劑的用藥提醒參考多學會共識（Kindel et al., 2025）。</p>
+
+<p>依本院檢查前準備規定，禁食期間請勿嚼食檳榔。咀嚼過程中，細小的檳榔渣可能隨唾液吞入胃中，影響禁食準備。若已嚼食，即使自覺未吞下，也請主動告知醫護人員，由麻醉醫師評估。</p>
+
+<p><strong>檢查前請勿吸菸。</strong>若已吸菸，請告訴麻醉團隊最後一次吸菸的時間。</p>
+<p>一項腹腔鏡膽囊切除手術研究發現，吸菸組在開始全身麻醉時及恢復室內較常出現血氧下降，在恢復室也較常咳嗽（Ozgunay et al., 2018）。</p>
+<p>另一項研究發現，在接受全身麻醉及氣管插管的小手術病人中，目前吸菸或曾經吸菸的人，比從未吸菸的人更常出現術中痰液較多的情形。研究人員依抽痰次數及術中處理情形判定痰量（Yamashita et al., 2004）。</p>
+<p>另一項全身麻醉下的腹腔鏡膽囊切除手術研究發現，吸菸組比未吸菸組及二手菸暴露組更常需要抽吸分泌物。研究以是否需要抽吸來判定分泌物增加（Eminoğlu &amp; Özgünay, 2022）。</p>
+<p>這三項研究都以接受全身麻醉的手術病人為對象，無法直接推算胃腸鏡鎮靜時的風險。</p>
+<h3>參考文獻</h3><p>查閱統計表時，請開啟國健署年報頁面，選取「附件」中的勘誤版 PDF，依報告內頁頁碼查找。</p><p class="bib">衛生福利部國民健康署（2020）。<em>107 年健康促進統計年報</em>（2021 年 3 月 17 日勘誤版）。 <a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886" target="_blank" rel="noopener noreferrer">https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886</a></p><p class="bib">Eminoğlu, Ş., &amp; Özgünay, Ş. E. (2022). The relationship between smoking dependence, exposure to cigarette smoke, carboxyhemoglobin and perioperative complications in patients who underwent laparoscopic cholecystectomy under general anesthesia. <em>The European Research Journal, 8</em>(2), 304–311. <a href="https://doi.org/10.18621/eurj.1065665" target="_blank" rel="noopener noreferrer">https://doi.org/10.18621/eurj.1065665</a></p>
+<p class="bib">Joshi, G. P., Abdelmalak, B. B., Weigel, W. A., Harbell, M. W., Kuo, C. I., Soriano, S. G., Stricker, P. A., Tipton, T., Grant, M. D., Marbella, A. M., Agarkar, M., Blanck, J. F., &amp; Domino, K. B. (2023). 2023 American Society of Anesthesiologists practice guidelines for preoperative fasting: Carbohydrate-containing clear liquids with or without protein, chewing gum, and pediatric fasting duration—A modular update of the 2017 American Society of Anesthesiologists practice guidelines for preoperative fasting. <em>Anesthesiology, 138</em>(2), 132–151. <a href="https://doi.org/10.1097/ALN.0000000000004381" target="_blank" rel="noopener noreferrer">https://doi.org/10.1097/ALN.0000000000004381</a></p><p class="bib">Kindel, T. L., Wang, A. Y., Wadhwa, A., Schulman, A. R., Sharaiha, R. Z., Kroh, M., Ghanem, O. M., Levy, S., Joshi, G. P., &amp; LaMasters, T. (2025). Multi-society clinical practice guidance for the safe use of glucagon-like peptide-1 receptor agonists in the perioperative period. <em>Surgical Endoscopy, 39</em>(1), 180–183. <a href="https://doi.org/10.1007/s00464-024-11263-2" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s00464-024-11263-2</a></p><p class="bib">Ozgunay, S. E., Karasu, D., Dulger, S., Yilmaz, C., &amp; Tabur, Z. (2018). Relationship between cigarette smoking and the carbon monoxide concentration in the exhaled breath with perioperative respiratory complications. <em>Brazilian Journal of Anesthesiology, 68</em>(5), 462–471. <a href="https://doi.org/10.1016/j.bjane.2018.02.003" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.bjane.2018.02.003</a></p><p class="bib">Yamashita, S., Yamaguchi, H., Sakaguchi, M., Yamamoto, S., Aoki, K., Shiga, Y., &amp; Hisajima, Y. (2004). Effect of smoking on intraoperative sputum and postoperative pulmonary complication in minor surgical patients. <em>Respiratory Medicine, 98</em>(8), 760–766. <a href="https://doi.org/10.1016/j.rmed.2004.01.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.rmed.2004.01.011</a></p><button class="sub" data-go="10">回到確認單</button></article>
   </section>
  </div>
  <section id="panel"><div id="talk" aria-live="polite" tabindex="-1"></div><div id="face"><img id="nurse" src="img/nurse-front.webp" alt="麻醉專科護理師"></div></section>
@@ -239,17 +266,17 @@ const $=i=>document.getElementById(i);
 const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽菸都不行喔！']],''];
 const S=[
 // 第一幕:醫師評估。字幕第三格是說話的人;做法 tools/visit.sh
-{n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0,'麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡。','阿伯'],[6.88,'伯伯好，我先看一下您的病歷哦。','麻醉科醫師'],[13.46,'您之前開過膝蓋，那次麻醉醒來還好嗎？','麻醉科醫師'],[18.17,'十年前那次哦？有點頭暈、有吐啦。','阿伯'],[22.92,'這麼久了還要講哦？','阿伯'],[25.62,'要啊！每次麻醉後的反應，都要告訴我們哦。','麻醉科醫師'],[30.92,'這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。','麻醉科醫師'],[38.5,'過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。','麻醉科醫師'],[44.96,'記得要按照時間，不能吃東西哦。','麻醉科醫師'],[50.83,'等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。','麻醉科醫師']],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明']},
+{n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0, "麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡檢查。", "阿伯"], [7.292, "伯伯好，我先看一下您的病歷哦。", "麻醉科醫師"], [13.875, "您之前開過膝蓋，那次麻醉醒來還好嗎？", "麻醉科醫師"], [18.458, "十年前那次哦？有點頭暈、有吐啦。", "阿伯"], [25.167, "遮爾久矣猶閣愛講", "阿伯"], [30.083, "要啊！每次麻醉後的反應，都要告訴我們哦。", "麻醉科醫師"], [35.375, "這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。", "麻醉科醫師"], [42.958, "過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。", "麻醉科醫師"], [49.417, "記得要按照時間，不能吃東西哦。", "麻醉科醫師"], [55.25, "等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。", "麻醉科醫師"]],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明']},
 {n:'空腹禁食',img:'nurse-talk',talk:1,film:ASP,alt:'麻醉專科護理師拿著衛教單向阿伯說明',who:'麻醉專科護理師',line:[[0,'伯伯您好，我是麻醉專科護理師。'],[3.85,'跟您說明一下這次麻醉檢查前禁食的重要性。'],[8.52,'要認真聽哦！']],
  q:'麻醉檢查前，<br>肚子餓了。<br>可以吃一點<br>東西嗎？',t:'',
  a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行噢','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。',
   // 第 8 項:麻吉狗說完後接播,醫師和麻醉專科護理師說明吃了怎麼辦;做法 tools/eat-duo.sh
-  ['video/eat-duo.mp4','麻醉科醫師',[[0,'禁食後吃了，或禁水後喝了？','麻醉科醫師'],[4.54,'立即告訴醫護人員吃喝了什麼、多少、幾點。','麻醉專科護理師'],[9.67,'由醫療團隊評估是否調整時間。','麻醉科醫師']],'麻醉科醫師和麻醉專科護理師站在衛教室一起說明：醫師舉起食指、攤開雙手發問；護理師手按胸口，再用手指比一、二、三；醫師伸手介紹醫療團隊，最後兩人一起微笑','▶ 聽醫師和護理師說明']],
+  ['video/eat-duo.mp4','麻醉專科護理師',[[0, "如果在禁食時間後不小心吃東西、喝水，該怎麼辦？", "麻醉專科護理師"], [6.08, "在報到之後立即向醫護團隊主動說明，", "麻醉科醫師"], [10.33333, "最後一次吃了什麼或喝了什麼？", "麻醉科醫師"], [14.41666, "幾點吃的或幾點喝的？", "麻醉科醫師"], [17.83333, "吃了多少或喝了多少？", "麻醉科醫師"]],'麻醉專科護理師詢問禁食後不小心吃喝該怎麼辦。麻醉科醫師說明報到後要告知的三件事，護理師依序比出一、二、三，最後兩人一起微笑','▶ 聽醫師和護理師說明']],
  ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。清腸藥和配水請照通知單安排。時間有衝突，先聯絡檢查單位，別自己猜。']]},
 {n:'檳榔',img:'betel',alt:'朋友拿一袋檳榔給阿伯，阿伯伸手要拿',who:'朋友',line:'來啦！食一粒檳榔！',
  q:'檢查當天，<br>朋友請吃檳榔',t:'',
- a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0,'還記得前面說的嗎？'],[2.7,'麻醉前吃東西，容易讓食物跑到氣管裡，很危險哦！'],[12.7,'所以要按照我們交代的時間，不能吃東西也不能喝水。'],[20,'連檳榔、香菸都不行哦！']],'檳榔也不能吃','禁食期間也不能嚼檳榔或口香糖，會增加口水和胃裡的東西。'],
- ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','說得好，檳榔也要忌口','禁食期間，檳榔和食物一樣都不能吃。如果吃了，麻醉時胃裡的東西可能跑進肺部。']]},
+ a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0, "叔叔，就算把檳榔渣吐掉，"], [3.95, "嚼的時候還是可能有細小的檳榔渣"], [7.75, "跟著口水一起吞進肚子裡喔！"], [13.1, "所以，禁食期間"], [16.65, "食物、"], [18.55, "食物、水、"], [20.45, "食物、水、檳榔、"], [22.35, "食物、水、檳榔、香菸都不行哦。"]],'吐掉檳榔渣，不代表完全沒吞下！','叔叔，就算把檳榔渣吐掉，嚼的時候還是可能有細小的檳榔渣跟著口水一起吞進肚子裡喔！所以，禁食期間食物、水、檳榔、香菸都不行哦。'],
+ ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','禁食期間，檳榔也要忍一下','如果已經嚼了，即使覺得自己沒有吞下，也要主動告訴醫護人員，由麻醉醫師評估。']]},
 // film:進關時說話者講完台詞,自動接這段動畫;選項不再播
 {n:'香菸',img:'smoke',film:['video/smoke-nurse.mp4','麻醉專科護理師',[[0,'麻醉前，為什麼不能抽菸？'],[3,'吸入的菸霧會刺激呼吸道，讓痰變多。'],[7,'痰液附著在氣管內壁，越積越多。'],[11,'痰液在細支氣管內堆積，空氣能通過的空間就變小。'],[16.4,'菸霧中的一氧化碳，會降低血液攜帶氧氣的能力。'],[21.4,'請從現在開始停止抽菸，越早越好。'],[25.4,'如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']],'菸霧進入呼吸道後，痰液堆積在氣管和細支氣管，一氧化碳取代紅血球上的氧氣'],
  alt:'朋友遞出一包香菸給阿伯',who:'朋友',line:'按呢喔？啊無，來食薰！',
@@ -281,7 +308,8 @@ const S=[
  ['今天在家好好休息',1,'home-tv','兒子','回家好好休息，我陪你。','回家後，請親友陪伴','麻醉後至少 24 小時內請有成人陪伴，不開車、不騎車、不喝酒、不操作機械，也不簽重要文件。若院方要求更久，請依指示。']]},
 // solo:沒有選項的關卡,進來就播 film;再回來時停在最後一個畫面,要聽再按「重看動畫」
 {n:'口號',img:'slogan',solo:1,film:['video/slogan.mp4','大家一起說','','八個角色一起說：不吃不喝肚子清，藥物遵守醫囑停，回家有人陪同行，花蓮慈院關心您！']},
-{n:'確認單',end:1,q:'準備好了嗎？',t:'確認一項再勾一項。還沒填完也能先存圖，補齊後請重新儲存。'}
+{n:'確認單',end:1,q:'準備好了嗎？',t:'確認一項再勾一項。還沒填完也能先存圖，補齊後請重新儲存。'},
+{n:'參考文獻資料',end:1,refs:1}
 ];
 const T=['不吃檳榔、不抽菸','已確認清腸藥及配水時間，或不需清腸','已確認口服藥和針劑怎麼用，或沒有用藥','已告知病史、過敏和過去麻醉反應，或皆無','若誤吃、誤喝，我知道要立即告知醫護人員','已安排成年親友陪同往返及返家照顧','麻醉後至少 24 小時不騎車、不開車','我知道哪些症狀需要立即求助'];
 const SHORT=['檳榔與菸','清腸','用藥','病史與過敏','誤食處理','成人陪同','交通','緊急求助'];
@@ -306,7 +334,7 @@ const review=()=>{
 const lack=()=>[...FIELDS.filter(([k])=>!val(k)).map(([k,l])=>[k,l]),...SHORT.map((x,i)=>['tick-'+i,x]).filter(([k])=>!$(k).checked)];
 
 let st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:1,f:{}};
-$('nav').innerHTML=S.map((x,i)=>`<button data-s="${i}">${i+1}．${x.n}</button>`).join('');
+$('nav').innerHTML=S.map((x,i)=>`<button data-s="${i}">${i||'序章'}．${x.n}</button>`).join('');
 $('ticks').innerHTML=T.map((x,i)=>`<label class="t"><input type="checkbox" id="tick-${i}">${x}</label>`).join('');
 
 // 循環小動畫:無聲、沒有控制列,台詞是另外的音檔。[樣式, 給看不到畫面的人的說明]
@@ -454,22 +482,26 @@ const liveStart=async()=>{if(liveRun||!$('live'))return;liveRun=1;let n='',g,cv,
 // 字幕：依動畫目前秒數只顯示一句
 // 目前的 [畫面,說話者,台詞]:選項的,或開場接播的動畫(st.film 等於這一關時);一般開場是 undefined
 const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return filmOf()&&st.film===st.s?filmOf():a?a.slice(2):undefined};
-const cap=()=>{const c=S[st.s],l=now()?now()[2]:c?.line;if(!Array.isArray(l))return;const t=($('clip')?.currentTime||0)+.12,[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x)e.textContent=x;if(who&&b.textContent!==who)b.textContent=who};
+const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:(clip?.currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x)e.textContent=x;if(who&&b.textContent!==who)b.textContent=who};
 const draw=()=>{
  const c=S[st.s],on=st.s>=0;
+ if(!on||c.end){last='';turn++;$('in').replaceChildren();$('hold')?.remove()}
  document.documentElement.toggleAttribute('data-big',!!st.big);$('big').setAttribute('aria-pressed',!!st.big);
  $('cover').hidden=on;$('main').hidden=$('bar').hidden=!on;if(!on)return;
  document.querySelectorAll('#nav button').forEach((b,i)=>{b.classList.toggle('done',!!st.done[i]);i===st.s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
- $('step').innerHTML=`<b>${c.n}</b><span>第 ${st.s+1} 步，共 ${S.length} 步</span>`;$('rail').setAttribute('aria-valuemax',S.length);$('rail').setAttribute('aria-valuenow',st.s+1);$('rail').firstElementChild.style.width=(st.s+1)/S.length*100+'%';
+ $('step').innerHTML=`<b>${c.n}</b><span>${st.s?'第 '+st.s+' 步':'序章'}，共 ${S.length-1} 步</span>`;$('rail').setAttribute('aria-valuemax',S.length-1);$('rail').setAttribute('aria-valuenow',st.s);$('rail').firstElementChild.style.width=st.s/(S.length-1)*100+'%';
  $('art').hidden=$('line').hidden=!!c.end;$('sheet').hidden=!c.end;
  const ns=`img/${c.nurse||'nurse-front'}.webp`;if($('nurse').getAttribute('src')!==ns){$('nurse').src=ns;$('nurse').alt=c.nurse==='doctor-front'?'麻醉科醫師':c.nurse?'恢復室護理師':'麻醉專科護理師'}
  const a=c.a&&st.p!==null?c.a[st.p]:null,back=st.s?`<button class="sub" data-go="${st.s-1}">上一步</button>`:'',next=`<button class="main" data-go="${st.s+1}">下一步</button>`;
  $('art').classList.remove('paused','act');const w=now(),film=!!w&&/\.mp4$/.test(w[0])&&!LOOPS[w[0]];$('ctl').hidden=!film;document.querySelector('.left').classList.toggle('film',film);document.querySelector('.left').classList.toggle('wide',film&&/smoke|betel/.test(w[0]));$('line').classList.toggle('cap',!film);
  let h='',cls='';
- if(c.end){
+ $('checkBody').hidden=!!c.refs;$('refs').hidden=!c.refs;
+ if(c.refs){
+  h='<h2>參考文獻資料</h2><p>往下捲動可查看六篇資料。點選連結可另開原始來源。</p><p>檢查前請依本院規定避免嚼檳榔與吸菸。禁食禁水時間依麻醉醫師或檢查單位通知，用藥請先詢問醫師。</p><div class="go"><button class="main" data-go="10">回到確認單</button></div>';
+ }else if(c.end){
   review();const all=T.length+FIELDS.length,n=T.filter((_,i)=>st.tick[i]).length+FIELDS.filter(([k])=>val(k)).length; // 時間也要選好才算準備好
   const left=lack(),open=$('rev')?.open,miss=S.map((x,i)=>[x,i]).filter(([x,i])=>x.a&&st.ans[i]===0);
-  h=`<h2>${n===all&&!$('warn').textContent?'已完成自我確認':c.q}</h2><p>${n===all&&!$('warn').textContent?'請再核對通知單。能不能做檢查，仍以醫護人員評估為準。':c.t}</p><p id="count"><b>已準備 ${n} / ${all} 項</b></p>`+(n&&n<all?`<p><b>還沒完成：</b>${left.map(x=>x[1]).join('、')}</p>`:'')+(miss.length?`<details id="rev"${open?' open':''}><summary>想再複習一下</summary><div class="miss">${miss.map(([x,i])=>`<button class="sub" data-go="${i}">${x.n}</button>`).join('')}</div></details>`:'')+`<button class="sub" id="again">從頭開始</button><div class="go">${back}<button class="main" id="save">存成圖片</button></div>`;
+  h=`<h2>${n===all&&!$('warn').textContent?'已完成自我確認':c.q}</h2><p>${n===all&&!$('warn').textContent?'請再核對通知單。能不能做檢查，仍以醫護人員評估為準。':c.t}</p><p id="count"><b>已準備 ${n} / ${all} 項</b></p>`+(n&&n<all?`<p><b>還沒完成：</b>${left.map(x=>x[1]).join('、')}</p>`:'')+(miss.length?`<details id="rev"${open?' open':''}><summary>想再複習一下</summary><div class="miss">${miss.map(([x,i])=>`<button class="sub" data-go="${i}">${x.n}</button>`).join('')}</div></details>`:'')+`<button class="sub" id="again">從頭開始</button><div class="go">${back}<button class="main" id="save">存成圖片</button></div><button class="sub" data-go="11">第 11 步・參考文獻資料 →</button>`;
  }else if(a){
   cls=a[1]?'yes':'no';setArt(pic(w[0],w===filmOf()?w[3]:a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span><button class="spot" id="replay">${film?'重看動畫':'再聽一次'}</button>`;cap();
   h=`<span class="mark">${a[1]?'答對了！':'沒關係，我們一起來看看'}</span><h2>${a[5]}</h2><p>${a[6]}</p>${hints[st.s]||""}${filmBtn(c)}<div class="go">${a[1]?`<button class="sub" id="retry">上一步</button>`+next:`<button class="main" id="retry">我知道了，再試一次</button>`}</div>`;
@@ -497,6 +529,15 @@ const sayClip=()=>document.querySelector('#clip.say');
 // 開場台詞說完後，停 FILM_GAP 秒再接播動畫；這段時間換關、作答或重播就取消
 const FILM_GAP=2;let gap=0;
 const hush=()=>{clearTimeout(gap);sayClip()?.pause();voice.pause();unduck()};
+// 換章時清除舊影片與待接播事件，避免隱藏的影片在確認單重新出聲。
+let chapterRun=0;
+const leaveChapter=()=>{
+ chapterRun++;cut=null;hush();
+ for(const v of Object.values(pool)){
+  v.ontimeupdate=v.onended=null;
+  v.pause();
+ }
+};
 // 這一關的動畫還沒播過:開場台詞或選項配音講完就接播;搶先作答又直接按「下一步」的,也先播一次
 const after=()=>!!AF()&&st.film!==st.s; // after 每次作答都播
 const unseen=()=>!!S[st.s]?.film&&!heard.has(st.s)&&st.film!==st.s||after()&&!heard.has('a'+st.s);
@@ -504,14 +545,15 @@ const waitFilm=()=>(unseen()||after())&&!sayClip();
 voice.onended=voice.onerror=()=>{unduck();clearTimeout(gap);if(!waitFilm())return;const s=st.s;gap=setTimeout(()=>{if(st.s===s&&waitFilm())film()},FILM_GAP*1000)};
 const film=()=>{st.film=st.shown=st.s;heard.add(st.s);if(AF())heard.add('a'+st.s);draw();speak()};
 const speak=(from=0)=>{
+ const run=chapterRun;if(!S[st.s]||S[st.s].end)return;
  const c=sayClip();
- if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?'':'-'+(st.p+1)}.mp3`;voice.muted=muted;bgm.volume=.4;voice.play().catch(e=>{if(e.name!=='AbortError')voice.onended()});return}
+ if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?'':'-'+(st.p+1)}.mp3`;voice.muted=muted;bgm.volume=.4;voice.play().catch(e=>{if(run===chapterRun&&e.name!=='AbortError')voice.onended()});return}
  const loop=+c.dataset.loop||(c.matches('.fill')?LOOP:0); // 從第幾秒開始循環
  const d=DUB[c.getAttribute('src')];if(d&&from<d[1]){voice.src=d[0];voice.muted=muted;play(voice)}
  if(c.currentTime!==from)c.currentTime=from;c.muted=muted||held(c);bgm.volume=from?1:.4;
  c.ontimeupdate=()=>{cap();if(d)c.muted=muted||held(c);if(loop&&c.currentTime>loop-.5){unduck();if(unseen()&&c.currentTime>loop+(/smoke-refuse/.test(c.src)?1.5:-.5))film()}};
  c.onended=()=>{unduck();if(loop){c.currentTime=loop;play(c)}};
- c.play().catch(e=>{if(e.name!=='NotAllowedError')return;unduck();c.muted=true;if(loop)c.currentTime=loop;play(c)}); // 瀏覽器不准自動出聲時改成無聲播放
+ c.play().catch(e=>{if(run!==chapterRun||c!==sayClip()||e.name!=='NotAllowedError')return;unduck();c.muted=true;if(loop)c.currentTime=loop;play(c)}); // 瀏覽器不准自動出聲時改成無聲播放
 };
 // 衛教動畫的暫停、倒退、快轉:畫面和語音一起動
 const isFilm=()=>document.querySelector('.left.film #clip');
@@ -528,18 +570,25 @@ const sync=()=>{const c=isFilm(),t=c.currentTime;if(c.matches('.say')){bgm.volum
  if(!c.paused&&t<(voice.duration||0)-.05){voice.currentTime=t;bgm.volume=.4;play(voice)}else{voice.pause();unduck()}};
 const toggle=()=>{const c=isFilm();if(c.paused){if(c.ended)c.currentTime=0;if(bgm.paused)play(bgm);play(c)}else c.pause();sync()};
 const seek=t=>{const c=isFilm(),end=c.ended;c.currentTime=Math.max(0,Math.min(t,(c.duration||0)-.05));if(end)play(c);sync();ctl()};
-for(const e of ['play','pause','timeupdate','ended','loadedmetadata','emptied'])document.addEventListener(e,x=>{if(x.target.id==='clip'){if(e==='play')x.target.dataset.on=1;ctl();if(e!=='timeupdate')wake()}},true);
+for(const e of ['play','pause','timeupdate','ended','loadedmetadata','emptied'])document.addEventListener(e,x=>{if(x.target.id==='clip'){if(e==='play'){
+ const v=x.target;v.dataset.on=1;
+ if(v.getAttribute('src')==='video/eat-duo.mp4'&&v.requestVideoFrameCallback){
+ const tick=(_,frame)=>{if(v!==$('clip')||v.paused)return;cap(frame.mediaTime);v.subFrame=v.requestVideoFrameCallback(tick)};
+ if(v.subFrame)v.cancelVideoFrameCallback(v.subFrame);
+ v.subFrame=v.requestVideoFrameCallback(tick);
+ }
+}ctl();if(e!=='timeupdate')wake()}},true);
 $('seek').addEventListener('input',()=>{const c=isFilm();if(c)seek($('seek').value/1000*c.duration)});
 // 圖片或影片載入失敗時自動重試三次;開始後先把各關圖片載好,避免中途換關時圖不見
 document.addEventListener('error',e=>{const x=e.target;if(!/^(IMG|VIDEO)$/.test(x.tagName))return;const n=+x.dataset.r||0;if(n>2)return;x.dataset.r=n+1;setTimeout(()=>{x.src=x.getAttribute('src');if(x.matches('.say'))x.load()},700*(n+1))},true);
 const keep=[],preload=()=>{if(keep.length)return;for(const n of new Set(S.flatMap(c=>[c.img,...(c.a||[]).map(a=>a[2])]).filter(n=>n&&!/[<.]/.test(n)))){const i=new Image();i.src=`img/${n}.jpg`;keep.push(i)}
  for(const c of S)if(!c.end&&!c.solo)for(const k of [c.talk?'':c.img,...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
 let cut=null;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0&&!S[st.s].end){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
-const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const e=()=>{c.currentTime=/visit/.test(c.src)?c.duration-.3:15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(+sayClip().dataset.loop||LOOP)}; // 護理師動畫只留呼吸,不出聲
-const go=i=>{hush();st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(bgm.paused)play(bgm);again?quiet():speak();scrollTo(0,0);$('talk').focus({preventScroll:true})};
+const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const run=chapterRun,e=()=>{if(run!==chapterRun||c!==sayClip())return;c.currentTime=/visit/.test(c.src)?c.duration-.3:15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(+sayClip().dataset.loop||LOOP)}; // 護理師動畫只留呼吸,不出聲
+const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(S[i].end){bgm.pause()}else{if(bgm.paused)play(bgm);again?quiet():speak()}scrollTo(0,0);$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
 const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||''};
 
@@ -607,7 +656,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='replay'){const c=$('clip');if(c&&!sayClip()){c.currentTime=0;play(c)}hush();if(bgm.paused)play(bgm);speak()}
  else if(b.id==='retry'){hush();st.p=null;st.film=null;draw();quiet();scrollTo(0,0);$('talk').focus({preventScroll:true})}
  else if(b.id==='again')$('sure').showModal();
- else if(b.id==='again-ok'){$('sure').close();auto=false;heard.clear();hush();bgm.pause();bgm.currentTime=0;st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:st.big,f:{}};putForm();draw();scrollTo(0,0)}
+ else if(b.id==='again-ok'){$('sure').close();auto=false;heard.clear();leaveChapter();bgm.pause();bgm.currentTime=0;st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:st.big,f:{}};putForm();draw();scrollTo(0,0)}
  else if(b.id==='big'){st.big=!st.big;draw()}
  else if(b.id==='mute'){muted=!muted;bgm.muted=voice.muted=muted;if(sayClip())sayClip().muted=muted||held(sayClip());b.setAttribute('aria-pressed',muted);b.title=muted?'打開聲音':'靜音'}
 });
