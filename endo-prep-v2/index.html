@@ -150,7 +150,15 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #rev summary{cursor:pointer;font-weight:700;min-height:48px;padding:.4em 0}#rev .miss{padding-bottom:6px}
 #talk .todo{background:var(--cream);border-radius:8px;padding:.35em .8em;font-weight:700;align-self:center}
 .fill select{display:block;width:100%;min-height:52px;font:inherit;font-size:max(16px,1em);font-weight:400;color:inherit;background:#fff;border:2px solid var(--dark);border-radius:6px;padding:0 .4em;margin-top:4px}
-.fill .two{display:grid;grid-template-columns:1.35fr 1fr;gap:6px}.fill .two:has(#f-date-m){grid-template-columns:1fr 1.35fr}.fill .two select{padding:0 .2em}
+.fill .two{display:grid;grid-template-columns:1.35fr 1fr;gap:6px}.fill .two select{padding:0 .2em}
+#date-btn{display:flex;align-items:center;justify-content:space-between;gap:.4em;width:100%;min-height:52px;font:inherit;font-size:max(16px,1em);color:inherit;text-align:left;background:#fff;border:2px solid var(--dark);border-radius:6px;padding:0 .5em;margin-top:4px}#date-btn svg{flex:none;width:1.2em;height:1.2em}
+/* 檢查日期的月曆 */
+#cal{width:min(94vw,440px);max-height:96dvh;overflow:auto;margin:auto;padding:12px;border:0;border-radius:10px;background:var(--cream);color:var(--dark)}#cal::backdrop{background:#000a}
+#cal .bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;font-size:20px}#cal .bar b{font-size:1.1em}
+#cal button{font:inherit;color:inherit;background:none;border-radius:8px;min-height:0;padding:0}#cal .bar button{height:46px;font-size:26px;font-weight:700;background:#fff;border:2px solid var(--dark)}#cal button:disabled{opacity:.32;cursor:default}
+#cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0;text-align:center;font-size:19px}#cal .grid span{font-weight:700;font-size:16px;line-height:1.5}#cal .grid button{height:clamp(33px,10.2dvh,48px)}
+#cal .grid button:not(:disabled){background:#fff}#cal .grid .today{box-shadow:inset 0 0 0 2px var(--olive)}#cal .grid .on{background:var(--dark)!important;color:var(--cream);font-weight:700}#cal #cal-x{width:100%;height:44px;font-size:18px;font-weight:700;border:2px solid var(--dark)}
+@media(max-height:480px){#cal{padding:8px 12px}#cal .bar button,#cal #cal-x{height:38px}#cal .grid{margin:4px 0;gap:2px}#cal .grid span{line-height:1.2}}
 #sheet .tip{margin-bottom:.8em}
 @media(max-aspect-ratio:11/10){
  header{padding:0 8px 0 14px}.tools button{min-width:50px;min-height:50px;padding:0 8px;font-size:17px;line-height:1.2}#menu{width:54px;white-space:normal}
@@ -254,6 +262,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
  <p>填好的日期、時間和打勾都會清掉。</p>
  <div class="go"><button class="main" data-close="sure">不要，留在這裡</button><button class="sub" id="again-ok">清掉，從頭開始</button></div>
 </dialog>
+<dialog id="cal" aria-label="選檢查日期"><div class="bar"><button type="button" id="cal-p" aria-label="上個月">‹</button><b id="cal-t" aria-live="polite"></b><button type="button" id="cal-n" aria-label="下個月">›</button></div><div class="grid" id="cal-g"></div><button type="button" id="cal-x">關閉</button></dialog>
 <dialog id="shot" aria-labelledby="shot-t">
  <h2 id="shot-t">確認單做好了</h2>
  <img id="shot-img" alt="">
@@ -323,17 +332,24 @@ $('help').innerHTML=hints[1]+tell+danger;
 const FIELDS=[['f-date','檢查日期'],['f-in','報到時間'],['f-food','開始禁食'],['f-water','開始禁水']];
 const FKEYS=[...FIELDS.map(([k])=>k),'f-food-day','f-water-day'];
 const pad=n=>String(n).padStart(2,'0'),opts=(n,f,s=0)=>Array.from({length:n},(_,i)=>`<option value="${pad(i+s)}">${f(i+s)}</option>`).join('');
-const HOURS=opts(24,h=>(h===0?'午夜 0':h<6?'凌晨 '+h:h<12?'早上 '+h:h===12?'中午 12':h<18?'下午 '+(h-12):'晚上 '+(h-12))+' 點'),MONTHS=opts(12,m=>m+' 月',1),MINS=[0,5,10,15,20,25,30,35,40,45,50,55,59].map(m=>`<option value="${pad(m)}">${pad(m)} 分</option>`).join('');
-$('fill').innerHTML=FIELDS.map(([k,l],i)=>`<div><label for="${k==='f-in'?k:k+(i?'-day':'-m')}">${l}</label>${i>1?`<select aria-label="${l}日期" id="${k}-day"><option value="">選哪一天</option><option value="prev">檢查前一天</option><option value="same">檢查當天</option></select>`:''}${k==='f-in'?`<select id="${k}"><option value="">選早上或下午</option><option>早上</option><option>下午</option></select>`:`<input id="${k}" type="hidden"><span class="two">${i?`<select id="${k}-h" aria-label="${l}幾點"><option value="">選幾點</option>${HOURS}</select><select id="${k}-n" aria-label="${l}幾分"><option value="">分</option>${MINS}</select>`:`<select id="${k}-m" aria-label="檢查日期幾月"><option value="">選月份</option>${MONTHS}</select><select id="${k}-d" aria-label="檢查日期幾日"><option value="">選日期</option></select>`}</span>`}</div>`).join('');
-// 日期和時間都用下拉選單:瀏覽器內建的日曆、時鐘視窗在嵌入頁或通訊軟體裡可能打不開。選好後寫進隱藏欄位
-const days=()=>{const m=+$('f-date-m').value,e=$('f-date-d'),old=e.value;e.innerHTML='<option value="">選日期</option>';if(!m)return;
- const now=new Date();let y=now.getFullYear();if(new Date(y,m,0)<now&&now-new Date(y,m,0)>180*864e5)y++;else if(new Date(y,m-1,1)-now>270*864e5)y--; // 過去半年內算今年(會提醒已過),更早的月份算明年
- e.dataset.y=y;for(let d=1;d<=new Date(y,m,0).getDate();d++)e.add(new Option(`${d} 日 週${'日一二三四五六'[new Date(y,m-1,d).getDay()]}`,pad(d)));e.value=[...e.options].some(o=>o.value===old)?old:''};
+const HOURS=opts(24,h=>(h===0?'午夜 0':h<6?'凌晨 '+h:h<12?'早上 '+h:h===12?'中午 12':h<18?'下午 '+(h-12):'晚上 '+(h-12))+' 點'),MINS=[0,5,10,15,20,25,30,35,40,45,50,55,59].map(m=>`<option value="${pad(m)}">${pad(m)} 分</option>`).join('');
+$('fill').innerHTML=FIELDS.map(([k,l],i)=>`<div><label for="${k==='f-in'?k:i?k+'-day':'date-btn'}">${l}</label>${i>1?`<select aria-label="${l}日期" id="${k}-day"><option value="">選哪一天</option><option value="prev">檢查前一天</option><option value="same">檢查當天</option></select>`:''}${k==='f-in'?`<select id="${k}"><option value="">選早上或下午</option><option>早上</option><option>下午</option></select>`:`<input id="${k}" type="hidden">${i?`<span class="two"><select id="${k}-h" aria-label="${l}幾點"><option value="">選幾點</option>${HOURS}</select><select id="${k}-n" aria-label="${l}幾分"><option value="">分</option>${MINS}</select></span>`:`<button type="button" id="date-btn" aria-haspopup="dialog"></button>`}`}</div>`).join('');
+// 日期用自己畫的月曆、時間用下拉選單:瀏覽器內建的日曆、時鐘視窗在嵌入頁或通訊軟體裡可能打不開。選好後寫進隱藏欄位
+const WEEK='日一二三四五六',iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;let calM=null;
+const calDraw=()=>{const y=calM.getFullYear(),m=calM.getMonth(),t=new Date(),today=iso(t),on=$('f-date').value;
+ $('cal-t').textContent=`${y} 年 ${m+1} 月`;$('cal-p').disabled=calM<=new Date(t.getFullYear(),t.getMonth(),1);
+ $('cal-g').innerHTML=[...WEEK].map(w=>`<span aria-hidden="true">${w}</span>`).join('')+Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{const d=new Date(y,m,i+1),v=iso(d);
+  return `<button type="button" data-day="${v}"${i?'':` style="grid-column:${d.getDay()+1}"`} class="${v===today?'today ':''}${v===on?'on':''}"${v<today?' disabled':''} aria-label="${m+1} 月 ${i+1} 日 週${WEEK[d.getDay()]}${v===today?'，今天':''}"${v===on?' aria-current="date"':''}>${i+1}</button>`}).join('')};
+const calMove=n=>{calM=new Date(calM.getFullYear(),calM.getMonth()+n,1);calDraw()};
+$('cal-p').onclick=()=>calMove(-1);$('cal-n').onclick=()=>calMove(1);$('cal-x').onclick=()=>$('cal').close();
+$('cal').onclick=e=>{if(e.target===$('cal')){$('cal').close();return}const v=e.target.closest('[data-day]')?.dataset.day;if(!v)return;
+ $('f-date').value=v;$('cal').close();dateBtn();for(const t of ['input','change'])$('f-date').dispatchEvent(new Event(t,{bubbles:true}))};
+const dateBtn=()=>{const v=$('f-date').value,d=new Date(v+'T12:00');$('date-btn').innerHTML=`<span>${v?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} 週${WEEK[d.getDay()]}`:'選年月日'}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>`};
+$('date-btn').onclick=()=>{const v=$('f-date').value,d=v?new Date(v+'T12:00'):new Date(),t=new Date();if(d<t)d.setTime(+t);calM=new Date(d.getFullYear(),d.getMonth(),1);calDraw();$('cal').showModal()};
+dateBtn();
 const syncIn=e=>{const id=e.target.id;
- if(id==='f-date-m')days();
- for(const k of ['f-food','f-water']){if(id===k+'-h'){if(!$(k+'-h').value)$(k+'-n').value='';else if(!$(k+'-n').value)$(k+'-n').value='00'}$(k).value=$(k+'-h').value&&$(k+'-n').value?$(k+'-h').value+':'+$(k+'-n').value:''}
- const d=$('f-date-d');$('f-date').value=d.value?`${d.dataset.y}-${$('f-date-m').value}-${d.value}`:''};
-const syncOut=()=>{const [,m='',d='']=$('f-date').value.split('-');$('f-date-m').value=m;days();$('f-date-d').value=d;for(const k of ['f-food','f-water']){const [h,n='']=$(k).value.split(':');$(k+'-h').value=h;$(k+'-n').value=n}};
+ for(const k of ['f-food','f-water']){if(id===k+'-h'){if(!$(k+'-h').value)$(k+'-n').value='';else if(!$(k+'-n').value)$(k+'-n').value='00'}$(k).value=$(k+'-h').value&&$(k+'-n').value?$(k+'-h').value+':'+$(k+'-n').value:''}};
+const syncOut=()=>{dateBtn();for(const k of ['f-food','f-water']){const [h,n='']=$(k).value.split(':');$(k+'-h').value=h;$(k+'-n').value=n}};
 $('fill').addEventListener('input',syncIn);
 const dateStr=(prev=false)=>{const d=new Date($('f-date').value+'T12:00');if(isNaN(+d))return '';if(prev)d.setDate(d.getDate()-1);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（週'+'日一二三四五六'[d.getDay()]+'）'};
 const val=k=>{const v=$(k).value;if(k==='f-date')return dateStr();if(k==='f-in')return v;
