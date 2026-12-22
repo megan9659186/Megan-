@@ -200,7 +200,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><button class="main" id="start">開始</button></div><span class="version">成人及陪同親友｜V1.4 · 2026/12/22</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><button class="main" id="start">開始</button></div><span class="version">V1.4 · 2026/12/22</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <main id="main" hidden>
@@ -615,7 +615,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','成人及陪同親友   V1.4   2026/12/22']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V1.4   2026/12/22']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
