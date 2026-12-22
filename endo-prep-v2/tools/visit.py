@@ -77,7 +77,7 @@ MX,MY=OX+round((98-76+585-585)*S)+4,OY+REST+round((20+(746*1.0-433)*1.0)*S)
 # ---------- 時間表:依配音長度 ----------
 def wav(n):
     w=wave.open(V+n+'.wav');a=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768;sr=w.getframerate();n2=int(len(a)*48000/sr);return np.interp(np.arange(n2)*sr/48000,np.arange(len(a)),a)
-GAP=dict(a1=.9,d1=.55,d2=3.4,a2=.6,a3=.3,d3=.5,d4=.8,d5=.45,d6=.4,d7=2.3);A={};T={};E={};t=0
+GAP=dict(a1=.9,d1=.55,d2=3.4,a2=.6,a3=.3,d3=.5,d31=.7,d32=.55,d33=.6,d4=1.0,d5=.45,d6=.4,d7=2.3);A={};T={};E={};t=0
 for n in GAP:
     a=wav(n);t+=GAP[n];T[n]=round(t*FPS)/FPS;A[n]=a;t=E[n]=T[n]+len(a)/48000
 DUR=round((t+2.2)*FPS)/FPS;N=round(DUR*FPS)
@@ -99,9 +99,9 @@ inn=lambda t,a,b:a<=t<b
 # 醫師看電腦的時段、抬頭看阿伯的時間
 PC0,PC1=E['d1']-.1,T['d2']+1.55
 def blink(t,L):return any(abs(t-b)<.085 for b in L)
-BD=[3.1,PC0+1.3,PC0+2.9,T['a2']+1.6,T['a3']+1,T['d3']+2.6,T['d4']+1.2,T['d4']+4.6,T['d5']+2.1,T['d5']+5,T['d6']+2,T['d7']-.6,T['d7']+3,DUR-.8]
-BA=[2.2,5.6,T['d1']+2,PC0+1.8,T['d2']+1.5,T['d2']+3.6,T['a2']+3.1,T['d3']+1.4,T['d3']+3.9,T['d4']+2.4,T['d4']+6,T['d5']+3,T['d6']+1.1,T['d7']+1.6,T['d7']+4.6]
-GES=[(T['d3']-.1,E['d3']+.1),(T['d4']+.3,E['d5']-.1),(T['d7']-.15,E['d7']+.2)]
+BD=[T['d31']+2,T['d31']+5.6,T['d32']+1.9,T['d33']-.3,T['d33']+2.5,3.1,PC0+1.3,PC0+2.9,T['a2']+1.6,T['a3']+1,T['d3']+2.6,T['d4']+1.2,T['d4']+4.6,T['d5']+2.1,T['d5']+5,T['d6']+2,T['d7']-.6,T['d7']+3,DUR-.8]
+BA=[T['d31']+.9,T['d31']+4.4,T['d32']+.8,T['d33']+2.9,2.2,5.6,T['d1']+2,PC0+1.8,T['d2']+1.5,T['d2']+3.6,T['a2']+3.1,T['d3']+1.4,T['d3']+3.9,T['d4']+2.4,T['d4']+6,T['d5']+3,T['d6']+1.1,T['d7']+1.6,T['d7']+4.6]
+GES=[(T['d3']-.1,E['d31']-.2),(T['d4']+.3,E['d5']-.1),(T['d7']-.15,E['d7']+.2)]
 def doc(t):                 # 回傳 [(圖, 角度, 濃度)]
     m=mouth('d',t);up=0 if t<PC0 or t>=PC1 else 1;smile=not m and (t<T['d1'] or inn(t,E['d3'],T['d4']) or t>E['d6'])
     def pick(pc):
@@ -112,11 +112,11 @@ def doc(t):                 # 回傳 [(圖, 角度, 濃度)]
         u=(t-c+.17)/.34
         if 0<u<1:e=float(ss(u));sg=-1 if b else 1;return [(pick(a),sg*6*e+w,1) if u<.5 else (pick(b),-sg*6*(1-e)+w,1)]   # 直接換,不疊影
     return [(pick(up),w,1)]
-NOD=T['d7']-2.15
+NODS=(T['d7']-2.15,E['d32']-.35)   # 第二個:聽完假牙、牙齒鬆動後點頭
 def nod(t):                 # 0 正常、2 最低;兩下
-    u=t-NOD
-    if u<0 or u>=1.9:return 0
-    return 2*(1-cos(2*pi*u/.95))/2
+    for n in NODS:
+        if 0<=t-n<1.9:return 2*(1-cos(2*pi*(t-n)/.95))/2
+    return 0
 def abo(t):
     m=mouth('a',t);n=nod(t);w=.5*sin(t*1.1+1)+(.5*sin(t*3.7) if m else 0)
     if n>.02:
@@ -142,14 +142,19 @@ def arms(t):                # 回傳 [(姿勢, 前臂角度, 平移, 濃度)]、
 def font(s):
     for f in ('/System/Library/Fonts/PingFang.ttc','/System/Library/Fonts/STHeiti Medium.ttc'):
         if os.path.exists(f):return ImageFont.truetype(f,s)
-def card(im,txt):
-    k=2;R=98*k;w=R*2+16*k;c=Image.new('RGBA',(w,w+52*k),(0,0,0,0));g=ImageDraw.Draw(c);g.ellipse((4*k,4*k,w-4*k,w-4*k),fill=(248,234,208,255))
+def card(im,txt,r=98):
+    k=2;R=r*k;w=R*2+16*k;ls=txt.split('/');c=Image.new('RGBA',(w,w+(18+34*len(ls))*k),(0,0,0,0));g=ImageDraw.Draw(c);g.ellipse((4*k,4*k,w-4*k,w-4*k),fill=(248,234,208,255))
     q=Image.new('L',(R*2,R*2),0);ImageDraw.Draw(q).ellipse((5*k,5*k,R*2-5*k,R*2-5*k),fill=255);c.paste(im.resize((R*2,R*2),Image.LANCZOS),(8*k,8*k),q)
-    f=font(30*k);l=g.textlength(txt,font=f);x=w/2;g.rounded_rectangle((x-l/2-18*k,w-22*k,x+l/2+18*k,w+26*k),12*k,fill=(248,234,208,255));g.text((x,w+2*k),txt,font=f,fill=(42,33,28,255),anchor='mm')
+    f=font(30*k);l=max(g.textlength(q,font=f) for q in ls);x=w/2;g.rounded_rectangle((x-l/2-18*k,w-22*k,x+l/2+18*k,w+(34*len(ls)-8)*k),12*k,fill=(248,234,208,255))
+    for i,q in enumerate(ls):g.text((x,w+(2+34*i)*k),q,font=f,fill=(42,33,28,255),anchor='mm')
     a=np.asarray(c.resize((c.width//k,c.height//k),Image.LANCZOS)).astype(np.float32)/255;a=a.copy();a[...,:3]*=a[...,3:];a[...,:3]*=np.array([.98,.93,.86]);return a
 iv=Image.open(HERE+'../img/bed-bg.jpg').convert('RGB').crop((884,104,1114,334))
 cn=Image.new('RGB',(900,900),(239,216,178));_c=Image.open(HERE+'../img/cannula.webp').convert('RGBA');cn.paste(_c,(130,130),_c)
-CARDS=[(card(iv,'點滴'),660,T['d4']+1.75),(card(cn,'鼻導管'),893,T['d4']+4.65)];COUT=T['d5']+.2
+_s=Image.open(HERE+'visit-cards.png').convert('RGB');cell=lambda i:_s.crop((i*400,0,i*400+400,400))   # 問病史的小圖,見 visit-cards.html
+_o1,_o2,_o3,_o4=E['d31']+.15,E['d32']+.15,E['d33']+.35,T['d5']+.2
+CARDS=[(card(cell(0),'慢性病',82),578,T['d31']+.1,_o1),(card(cell(1),'藥物過敏',82),760,T['d31']+1.15,_o1),(card(cell(2),'嚴重打鼾/呼吸中止',82),942,T['d31']+2.75,_o1),
+ (card(cell(3),'活動假牙'),660,T['d32']+.15,_o2),(card(cell(4),'牙齒鬆動'),893,T['d32']+1.05,_o2),(card(cell(6),'發燒、咳嗽'),660,T['d33']+.8,_o3),(card(cell(5),'先聯絡醫院'),893,T['d33']+2.65,_o3),
+ (card(iv,'點滴'),660,T['d4']+1.75,_o4),(card(cn,'鼻導管'),893,T['d4']+4.65,_o4)]
 def frame(t):
     c=BASE.copy();A_,on,q=arms(t)
     if not on:over(c,MOUSE,MX,MY)
@@ -168,7 +173,7 @@ def frame(t):
         b=amp*(1-cos(2*pi*(t+ph)/per))/2;R=c[y0:y1+6,x0:x1];Y,X=np.mgrid[y0:y1,x0:x1].astype(np.float32)
         w=ss((X-fl[0])/(fl[1]-fl[0]))*ss((fr[1]-X)/(fr[1]-fr[0]))*ss((base-Y)/(base-top))*ss((Y-y0)/30)
         o=samp(np.dstack([np.pad(R,((0,0),(0,1),(0,0)),'edge'),np.ones((R.shape[0],R.shape[1]+1),np.float32)]),X-x0,Y-y0+b*w);c[y0:y1,x0:x1]=o[...,:3]
-    for im,cx,a in CARDS:
+    for im,cx,a,COUT in CARDS:
         u=np.clip((t-a)/.45,0,1)*np.clip((COUT+.4-t)/.4,0,1)
         if u>0:
             u=float(ss(u));s=.86+.14*u;l=rs(im,s) if s<1 else im;over(c,l*u,cx-l.shape[1]/2,215-l.shape[0]/2+round(3*sin(t*1.6+cx)))
@@ -187,4 +192,4 @@ if __name__=='__main__':
     w=wave.open(OUT+'visit.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes((np.clip(x,-1,1)*32767).astype(np.int16).tobytes());w.close()
     json.dump({'dur':DUR,'t':T,'e':E},open(OUT+'cues.json','w'))
     import multiprocessing as mp
-    with mp.get_context('fork').Pool(9) as p:p.map(save,range(N),chunksize=12)
+    with mp.get_context('fork').Pool(9) as p:p.map(save,range(*map(int,os.environ.get('ONLY',f'0 {N}').split())),chunksize=12)  # ONLY='起 迄' 只重畫部分影格

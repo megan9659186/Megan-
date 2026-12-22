@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>無痛胃腸鏡互動衛教（第二版）</title>
-<meta name="claude:search" content="無痛胃腸鏡檢查前準備的互動衛教網頁，第二版。開場是麻醉科醫師評估的動畫，接著用點選題介紹禁食、用藥、交通、麻醉過程與恢復，最後填寫出門前確認單並存成圖片。手繪紙紋插畫風格。">
-<meta name="claude:search" content="無痛胃鏡、大腸鏡檢查前準備的橫式互動衛教網頁。使用者跟著護理師點選情境選項，看空腹、檳榔、香菸、糖尿病藥、交通、麻醉過程與恢復的結果，最後填寫出門前確認單。暖色手繪插畫風格，類似互動繪本或視覺小說。">
+<meta name="claude:search" content="無痛胃腸鏡檢查前準備的互動衛教網頁，第二版。開場是麻醉科醫師評估的動畫，接著用點選題介紹禁食、用藥、交通、麻醉過程與恢復，最後填寫確認單並存成圖片。手繪紙紋插畫風格。">
+<meta name="claude:search" content="無痛胃鏡、大腸鏡檢查前準備的橫式互動衛教網頁。使用者跟著護理師點選情境選項，看空腹、檳榔、香菸、糖尿病藥、交通、麻醉過程與恢復的結果，最後填寫確認單。暖色手繪插畫風格，類似互動繪本或視覺小說。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap">
 <style>
@@ -150,6 +150,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #rev summary{cursor:pointer;font-weight:700;min-height:48px;padding:.4em 0}#rev .miss{padding-bottom:6px}
 #talk .todo{background:var(--cream);border-radius:8px;padding:.35em .8em;font-weight:700;align-self:center}
 .fill select{display:block;width:100%;min-height:52px;font:inherit;font-size:max(16px,1em);font-weight:400;color:inherit;background:#fff;border:2px solid var(--dark);border-radius:6px;padding:0 .4em;margin-top:4px}
+.fill .two{display:grid;grid-template-columns:1.35fr 1fr;gap:6px}.fill .two:has(#f-date-m){grid-template-columns:1fr 1.35fr}.fill .two select{padding:0 .2em}
 #sheet .tip{margin-bottom:.8em}
 @media(max-aspect-ratio:11/10){
  header{padding:0 8px 0 14px}.tools button{min-width:50px;min-height:50px;padding:0 8px;font-size:17px;line-height:1.2}#menu{width:54px;white-space:normal}
@@ -179,6 +180,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 .safety{display:block;padding:.65em .8em;background:#fff5df;border-left:5px solid #974321;border-radius:6px;margin:.6em 0;color:#462d1d;font-size:.94em}
 .safety b,.safety a,#warn{color:#8b3119;font-weight:700}
 .safety summary{cursor:pointer;font-weight:700}
+@media(max-height:480px){#talk .tell{font-size:.9em;line-height:1.4;padding:.35em .6em;margin:.2em 0}}
 .fill>div,.fill input{min-width:0;max-width:100%}
 .fill .wide{grid-column:1/-1}
 #cover .version{position:absolute;bottom:5px;left:6px;background:#fff2db;color:#402b21;border-radius:5px;padding:4px 8px;font-size:14px;z-index:5}
@@ -215,7 +217,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
    </div></div>
   <div id="line"></div>
   <section id="sheet" hidden>
-   <div id="checkBody"><h2>出門前確認單</h2>
+   <div id="checkBody"><h2>確認單</h2>
    <p class="tip">請對照通知單填寫，午夜是當天 00:00。不確定就留白，先問檢查單位。這張單不會推算禁食時間。<b>本衛教教材不取代醫護人員說明。</b></p>
    <div class="fill" id="fill"></div>
    <div id="warn" role="status"></div><div id="ticks"></div><div id="help"></div></div><article id="refs" hidden tabindex="0" aria-label="參考文獻資料">
@@ -267,10 +269,10 @@ const $=i=>document.getElementById(i);
 const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽菸都不行喔！']],''];
 const S=[
 // 第一幕:醫師評估。字幕第三格是說話的人;做法 tools/visit.sh
-{n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0, "麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡檢查。", "阿伯"], [7.292, "伯伯好，我先看一下您的病歷哦。", "麻醉科醫師"], [13.875, "您之前開過膝蓋，那次麻醉醒來還好嗎？", "麻醉科醫師"], [18.458, "十年前那次哦？有點頭暈、有吐啦。", "阿伯"], [25.167, "這麼久了還要講哦？", "阿伯"], [30.083, "要啊！每次麻醉後的反應，都要告訴我們哦。", "麻醉科醫師"], [35.375, "這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。", "麻醉科醫師"], [42.958, "過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。", "麻醉科醫師"], [49.417, "記得要按照時間，不能吃東西哦。", "麻醉科醫師"], [55.25, "等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。", "麻醉科醫師"]],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明']},
+{n:'醫師評估',img:'visit',solo:1,nurse:'doctor-front',q:'麻醉科醫師<br>先評估身體狀況',film:['video/visit.mp4','阿伯',[[0, "麻醉科醫師你好，我要做麻醉胃鏡和大腸鏡檢查。", "阿伯"], [7.29, "伯伯好，我先看一下您的病歷哦。", "麻醉科醫師"], [13.88, "您之前開過膝蓋，那次麻醉醒來還好嗎？", "麻醉科醫師"], [18.46, "十年前那次哦？有點頭暈、有吐啦。", "阿伯"], [25.17, "這麼久了還要講哦？", "阿伯"], [30.09, "要啊！每次麻醉後的反應，都要告訴我們哦。", "麻醉科醫師"], [35.3, "有慢性病、藥物過敏，", "麻醉科醫師"], [37.65, "或是睡覺打鼾很嚴重、會呼吸中止，都要告訴我們。", "麻醉科醫師"], [43.25, "有活動假牙或牙齒鬆動，也要說哦。", "麻醉科醫師"], [47.92, "最近如果有發燒、咳嗽，要先聯絡醫院。", "麻醉科醫師"], [53.13, "這次和上次不一樣，會從點滴給藥，讓您睡著，鼻子會戴呼吸的管子。", "麻醉科醫師"], [60.71, "過程中可能會醒來，但不太會不舒服，我們都在旁邊照顧您。", "麻醉科醫師"], [67.17, "記得要按照時間，不能吃東西哦。", "麻醉科醫師"], [73.0, "等一下到旁邊的衛教室，麻醉專科護理師會跟您說明注意事項。", "麻醉科醫師"]],'診間裡，阿伯坐在椅子上和麻醉科醫師說話，醫師移動滑鼠看電腦上的病歷，再向阿伯說明；說到慢性病、藥物過敏、打鼾、假牙、發燒咳嗽時，旁邊浮出對應的小圖']},
 {n:'空腹禁食',img:'nurse-talk',talk:1,film:ASP,alt:'麻醉專科護理師拿著衛教單向阿伯說明',who:'麻醉專科護理師',line:[[0,'伯伯您好，我是麻醉專科護理師。'],[3.85,'跟您說明一下這次麻醉檢查前禁食的重要性。'],[8.52,'要認真聽哦！']],
  q:'麻醉檢查前，<br>肚子餓了。<br>可以吃一點<br>東西嗎？',t:'',
- a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行噢','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。',
+ a:[['可以吃東西。<br>吃一點稀飯墊墊肚子！',0,'video/dog-hungry.mp4','麻吉狗','肚子好餓喔……可是吃一點點也不行哦','食物可能跑進肺部','麻醉睡著時，保護呼吸道的反射會變弱。胃裡還有食物或液體，就有可能跑進肺部，造成危險。',
   // 第 8 項:麻吉狗說完後接播,醫師和麻醉專科護理師說明吃了怎麼辦;做法 tools/eat-duo.sh
   ['video/eat-duo.mp4','麻醉專科護理師',[[0,'如果在禁食時間後不小心吃東西、喝水，該怎麼辦？','麻醉專科護理師'],[6.08,'請立即聯絡檢查單位，報到時，也要主動說明這三件事。','麻醉科醫師'],[12.96,'最後一次吃了什麼或喝了什麼？','麻醉科醫師'],[17.04,'幾點吃的或幾點喝的？','麻醉科醫師'],[20.46,'吃了多少或喝了多少？','麻醉科醫師']],'麻醉專科護理師詢問禁食後不小心吃喝該怎麼辦。麻醉科醫師舉起食指，說明要立即聯絡檢查單位，報到時也要告知三件事，護理師依序比出一、二、三，最後兩人一起微笑','▶ 聽醫師和護理師說明']],
  ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。清腸藥和配水請照通知單安排。時間有衝突，先聯絡檢查單位，別自己猜。']]},
@@ -280,7 +282,7 @@ const S=[
  ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','禁食期間，檳榔也要忍一下','如果已經嚼了，即使覺得自己沒有吞下，也要主動告訴醫護人員，由麻醉醫師評估。']]},
 // film:進關時說話者講完台詞,自動接這段動畫;選項不再播
 {n:'香菸',img:'smoke',film:['video/smoke-nurse.mp4','麻醉專科護理師',[[0,'麻醉前，為什麼不能抽菸？'],[3,'吸入的菸霧會刺激呼吸道，讓痰變多。'],[7,'痰液附著在氣管內壁，越積越多。'],[11,'痰液在細支氣管內堆積，空氣能通過的空間就變小。'],[16.4,'菸霧中的一氧化碳，會降低血液攜帶氧氣的能力。'],[21.4,'請從現在開始停止抽菸，越早越好。'],[25.4,'如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']],'菸霧進入呼吸道後，痰液堆積在氣管和細支氣管，一氧化碳取代紅血球上的氧氣'],
- alt:'朋友遞出一包香菸給阿伯',who:'朋友',line:'按呢喔？啊無，來食薰！',
+ alt:'朋友遞出一包香菸給阿伯',who:'朋友',line:'按呢喔？啊無，來抽菸！',
  q:'不吃檳榔，<br>那抽根菸呢？',t:'香菸不是食物，可以抽嗎？',
  a:[['抽菸不算吃東西，可以',0,'smoke-no','香菸人','母湯喔！抽菸會刺激呼吸道！','抽菸會增加麻醉風險','抽菸會刺激呼吸道，也可能增加麻醉時的呼吸道風險。'],
  ['不抽，保護呼吸道',1,'video/smoke-refuse.mp4','阿伯','這嘛袂使啦！','對，檢查前不抽菸','抽菸會刺激呼吸道。如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']]},
@@ -315,11 +317,24 @@ const S=[
 const T=['不吃檳榔、不抽菸','已確認清腸藥及配水時間，或不需清腸','已確認口服藥和針劑怎麼用，或沒有用藥','已告知病史、過敏和過去麻醉反應，或皆無','若誤吃、誤喝，我知道要立即聯絡檢查單位，報到時再告知','已安排成年親友陪同往返及返家照顧','麻醉後至少 24 小時不騎車、不開車','我知道哪些症狀需要立即求助'];
 const SHORT=['檳榔與菸','清腸','用藥','病史與過敏','誤食處理','成人陪同','交通','緊急求助'];
 const danger='<aside class="safety"><b>呼吸困難、叫不醒，立即撥 <a href="tel:119">119</a>。</b><br>劇烈或加重的胸痛、腹痛，吐血或大量血便，請立即到急診。不要自行開車。其他持續不適，請聯絡檢查單位。<br>花蓮慈院總機 <a href="tel:038561825">03-8561825</a>，請轉檢查單位。</aside>';
-const hints={1:'<aside class="safety"><b>禁食後吃了，或禁水後喝了？</b><br>立即聯絡檢查單位，報到時也要告訴醫護人員：吃喝了什麼、幾點、多少。由醫療團隊評估是否調整時間。</aside>',4:'<details class="safety"><summary>麻醉前還要告訴醫師什麼？</summary>慢性病、嚴重打鼾或睡眠呼吸中止、藥物過敏、以前麻醉不舒服、活動假牙或牙齒鬆動，都請主動說。最近有發燒、咳嗽也要先聯絡醫院。</details>',8:danger};
-$('help').innerHTML=hints[1]+hints[4]+danger;
+const tell='<aside class="safety tell"><b>麻醉前還要告訴醫師什麼？</b><br>慢性病、嚴重打鼾或睡眠呼吸中止、藥物過敏、以前麻醉不舒服、活動假牙或牙齒鬆動，都請主動說。最近有發燒、咳嗽也要先聯絡醫院。</aside>';
+const hints={1:'<aside class="safety"><b>禁食後吃了，或禁水後喝了？</b><br>立即聯絡檢查單位，報到時也要告訴醫護人員：吃喝了什麼、幾點、多少。由醫療團隊評估是否調整時間。</aside>',8:danger};
+$('help').innerHTML=hints[1]+tell+danger;
 const FIELDS=[['f-date','檢查日期'],['f-in','報到時間'],['f-food','開始禁食'],['f-water','開始禁水']];
 const FKEYS=[...FIELDS.map(([k])=>k),'f-food-day','f-water-day'];
-$('fill').innerHTML=FIELDS.map(([k,l],i)=>`<div><label for="${k}">${l}</label>${i>1?`<select aria-label="${l}日期" id="${k}-day"><option value="">選哪一天</option><option value="prev">檢查前一天</option><option value="same">檢查當天</option></select>`:''}<input id="${k}" type="${i?'time':'date'}"></div>`).join('');
+const pad=n=>String(n).padStart(2,'0'),opts=(n,f,s=0)=>Array.from({length:n},(_,i)=>`<option value="${pad(i+s)}">${f(i+s)}</option>`).join('');
+const HOURS=opts(24,h=>(h===0?'午夜 0':h<6?'凌晨 '+h:h<12?'早上 '+h:h===12?'中午 12':h<18?'下午 '+(h-12):'晚上 '+(h-12))+' 點'),MONTHS=opts(12,m=>m+' 月',1),MINS=[0,5,10,15,20,25,30,35,40,45,50,55,59].map(m=>`<option value="${pad(m)}">${pad(m)} 分</option>`).join('');
+$('fill').innerHTML=FIELDS.map(([k,l],i)=>`<div><label for="${k==='f-in'?k:k+(i?'-day':'-m')}">${l}</label>${i>1?`<select aria-label="${l}日期" id="${k}-day"><option value="">選哪一天</option><option value="prev">檢查前一天</option><option value="same">檢查當天</option></select>`:''}${k==='f-in'?`<select id="${k}"><option value="">選早上或下午</option><option>早上</option><option>下午</option></select>`:`<input id="${k}" type="hidden"><span class="two">${i?`<select id="${k}-h" aria-label="${l}幾點"><option value="">選幾點</option>${HOURS}</select><select id="${k}-n" aria-label="${l}幾分"><option value="">分</option>${MINS}</select>`:`<select id="${k}-m" aria-label="檢查日期幾月"><option value="">選月份</option>${MONTHS}</select><select id="${k}-d" aria-label="檢查日期幾日"><option value="">選日期</option></select>`}</span>`}</div>`).join('');
+// 日期和時間都用下拉選單:瀏覽器內建的日曆、時鐘視窗在嵌入頁或通訊軟體裡可能打不開。選好後寫進隱藏欄位
+const days=()=>{const m=+$('f-date-m').value,e=$('f-date-d'),old=e.value;e.innerHTML='<option value="">選日期</option>';if(!m)return;
+ const now=new Date();let y=now.getFullYear();if(new Date(y,m,0)<now&&now-new Date(y,m,0)>180*864e5)y++;else if(new Date(y,m-1,1)-now>270*864e5)y--; // 過去半年內算今年(會提醒已過),更早的月份算明年
+ e.dataset.y=y;for(let d=1;d<=new Date(y,m,0).getDate();d++)e.add(new Option(`${d} 日 週${'日一二三四五六'[new Date(y,m-1,d).getDay()]}`,pad(d)));e.value=[...e.options].some(o=>o.value===old)?old:''};
+const syncIn=e=>{const id=e.target.id;
+ if(id==='f-date-m')days();
+ for(const k of ['f-food','f-water']){if(id===k+'-h'){if(!$(k+'-h').value)$(k+'-n').value='';else if(!$(k+'-n').value)$(k+'-n').value='00'}$(k).value=$(k+'-h').value&&$(k+'-n').value?$(k+'-h').value+':'+$(k+'-n').value:''}
+ const d=$('f-date-d');$('f-date').value=d.value?`${d.dataset.y}-${$('f-date-m').value}-${d.value}`:''};
+const syncOut=()=>{const [,m='',d='']=$('f-date').value.split('-');$('f-date-m').value=m;days();$('f-date-d').value=d;for(const k of ['f-food','f-water']){const [h,n='']=$(k).value.split(':');$(k+'-h').value=h;$(k+'-n').value=n}};
+$('fill').addEventListener('input',syncIn);
 const dateStr=(prev=false)=>{const d=new Date($('f-date').value+'T12:00');if(isNaN(+d))return '';if(prev)d.setDate(d.getDate()-1);return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（週'+'日一二三四五六'[d.getDay()]+'）'};
 const val=k=>{const v=$(k).value;if(k==='f-date')return dateStr();if(k==='f-in')return v;
 const day=$(k+'-day').value;if(!day||!v)return '';
@@ -328,7 +343,9 @@ const review=()=>{
  const warnings=[];
  const d=$('f-date').value;
  if(d&&new Date(d+'T23:59:59')<new Date())warnings.push('檢查日期已過，請核對。');
- for(const [k,l] of FIELDS.slice(2))if($(k+'-day').value==='same'&&$(k).value&&$('f-in').value&&$(k).value>=$('f-in').value)warnings.push(l+'時間未早於報到時間，請向院方確認。');
+ // 報到只選早上或下午:當天的禁食、禁水時間若已過那個時段(早上到 12:00、下午到 18:00),就提醒確認
+ const end={早上:'12:00',下午:'18:00'}[$('f-in').value];
+ for(const [k,l] of FIELDS.slice(2))if(end&&$(k+'-day').value==='same'&&$(k).value>=end)warnings.push(l+'時間未早於報到時間，請向院方確認。');
  $('warn').textContent=warnings.join(' ');
  return !warnings.length;
 };
@@ -513,7 +530,7 @@ const draw=()=>{
    const o=st.spot===null?null:c.h[st.spot];
    document.querySelectorAll('.spot[data-h]').forEach((b,i)=>{b.classList.toggle('seen',st.seen.includes(i));b.setAttribute('aria-pressed',i===st.spot)});
    h=`<h2>${o?o[0]:c.q}</h2><p>${o?o[1]:c.t}</p>${o&&o[4]?`<img class="close" src="${o[4]}" alt="${o[0]}的樣子">`:''}<div class="go">${back}${st.seen.length<c.h.length?`<span class="todo">還有 ${c.h.length-st.seen.length} 個標籤沒點</span>`:next}</div>`;
-  }else if(c.solo)h=`${c.q?`<h2>${c.q}</h2>`:''}<div class="go">${back}${next}</div>`;
+  }else if(c.solo)h=`${c.q?`<h2>${c.q}</h2>${st.s?'':tell}`:''}<div class="go">${back}${next}</div>`;
   else h=`<h2>${c.q}</h2>${c.t?`<p>${c.t}</p>`:""}<div id="choices">${c.a.map((x,i)=>`<button data-a="${i}">${x[0]}</button>`).join('')}</div>${filmBtn(c)}<div class="go">${st.s?back:''}</div>`;
  }
  if($('see'))$('see').hidden=$('replay').textContent==='重看動畫';
@@ -591,7 +608,7 @@ let heard=new Set();
 const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const run=chapterRun,e=()=>{if(run!==chapterRun||c!==sayClip())return;c.currentTime=/visit/.test(c.src)?c.duration-.3:15.5};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(+sayClip().dataset.loop||LOOP)}; // 護理師動畫只留呼吸,不出聲
 const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(S[i].end){bgm.pause()}else{if(bgm.paused)play(bgm);again?quiet():speak()}scrollTo(0,0);$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
-const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||''};
+const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||'';syncOut()};
 
 // 確認單做成圖片:只在病人自己的手機裡產生,不上傳。網頁不能自動寫入相簿,所以填完自動跳出圖片,由病人按一下儲存
 let shot=null,auto=false;
@@ -599,14 +616,14 @@ const full=()=>review()&&FIELDS.every(([k])=>val(k))&&T.every((_,i)=>$('tick-'+i
 const makeShot=async()=>{
  if(!review()){$('warn').scrollIntoView({block:'center'});return}
  const W=1080,P=72,sans='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif',serif='900 76px "Noto Serif TC","Songti TC",serif';
- const all=T.join('')+FIELDS.map(([k,l])=>l+val(k)).join('')+'無痛胃腸鏡出門前確認單';
+ const all=T.join('')+FIELDS.map(([k,l])=>l+val(k)).join('')+'無痛胃腸鏡確認單';
  await Promise.race([Promise.all([document.fonts.load(serif,all),document.fonts.load('700 44px "Noto Sans TC"',all),document.fonts.load('400 44px "Noto Sans TC"',all)]).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
  const v=document.createElement('canvas'),g=v.getContext('2d');
  const wrap=(t,w)=>{const o=[''];for(const ch of t){if(g.measureText(o.at(-1)+ch).width>w&&o.at(-1))o.push('');o[o.length-1]+=ch}return o};
  // 先量高度,再畫一次
  const paint=()=>{let y=250;
   g.fillStyle='#f8ead0';g.fillRect(0,0,W,v.height);g.fillStyle='#2a211c';g.fillRect(0,0,W,190);
-  g.textBaseline='alphabetic';g.fillStyle='#f8ead0';g.font='700 40px '+sans;g.fillText('無痛胃腸鏡',P,70);g.font=serif;g.fillText('出門前確認單',P,155);
+  g.textBaseline='alphabetic';g.fillStyle='#f8ead0';g.font='700 40px '+sans;g.fillText('無痛胃腸鏡',P,70);g.font=serif;g.fillText('確認單',P,155);
   for(const [k,l] of FIELDS){const t=val(k);g.fillStyle='#2a211c';g.font='700 38px '+sans;g.fillText(l,P,y+8);
    g.font='700 56px '+sans;const ls=wrap(t||'還沒填，請問醫護人員',W-P*2-56),h=ls.length*72+36;
    g.fillStyle='#fff';g.fillRect(P,y+30,W-P*2,h);g.strokeStyle='#2a211c';g.lineWidth=4;g.strokeRect(P,y+30,W-P*2,h);
@@ -619,7 +636,7 @@ const makeShot=async()=>{
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
- $('shot-img').src=url;$('shot-img').alt='出門前確認單。'+FIELDS.map(([k,l])=>l+'：'+(val(k)||'還沒填')).join('。');
+ $('shot-img').src=url;$('shot-img').alt='確認單。'+FIELDS.map(([k,l])=>l+'：'+(val(k)||'還沒填')).join('。');
  const left=lack();$('shot-t').textContent=left.length?`還有 ${left.length} 項沒完成`:'確認單圖片做好了';$('shot-left').textContent=left.map(x=>x[1]).join('、');$('shot-left').hidden=!left.length;$('shot-close').textContent=left.length?'回去填完':'關閉';$('shot-close').className=left.length?'main':'sub';$('shot-save').className=left.length?'sub':'main';
  if(!$('shot').open)$('shot').showModal();
 };
