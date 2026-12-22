@@ -3,13 +3,19 @@
 import fs from "node:fs";import os from "node:os";import path from "node:path";
 export const CAST={醫師:{model:"zh_en_male_2",pitch:1,speed:.97},護理師:{model:"zh_en_female_2",pitch:1,speed:.92}};
 export const LINES={
- d1:{who:"醫師",text:"禁食後吃了，或禁水後喝了？"},
- n1:{who:"護理師",text:"立即告訴醫護人員吃喝了什麼、多少、幾點。",say:"立即告訴醫護人員，吃喝了什麼、多少、幾點。"},
- d2:{who:"醫師",text:"由醫療團隊評估是否調整時間。"}};
+ n1:{who:"護理師",text:"如果在禁食時間後不小心吃東西、喝水，該怎麼辦？"},
+ d1:{who:"醫師",text:"請立即聯絡檢查單位，報到時，也要主動說明這三件事。"},
+ d2:{who:"醫師",text:"最後一次吃了什麼或喝了什麼？"},
+ d3:{who:"醫師",text:"幾點吃的或幾點喝的？"},
+ d4:{who:"醫師",text:"吃了多少或喝了多少？"},
+ // 檳榔關選錯(betel-flash-nurse)的第一句,見 betel-voice.sh
+ b0:{who:"護理師",text:"伯伯，就算把檳榔渣吐掉，"}};
+// d2~d4 錄好後放慢成 0.83 倍(護理師比 1、2、3 才跟得上);只重錄幾句時,把代號接在資料夾後面
 const OUT=process.argv[2];
 if(OUT){
  const key=fs.readFileSync(path.join(os.homedir(),".yating_key"),"utf8").trim();fs.mkdirSync(OUT,{recursive:true});
- for(const[id,L]of Object.entries(LINES)){
+ const only=process.argv.slice(3);
+ for(const[id,L]of Object.entries(LINES)){if(only.length&&!only.includes(id))continue;
   const r=await fetch("https://tts.api.yating.tw/v2/speeches/short",{method:"POST",headers:{key,"Content-Type":"application/json"},
    body:JSON.stringify({input:{text:L.say??L.text,type:"text"},voice:{...CAST[L.who],energy:1},audioConfig:{encoding:"LINEAR16",sampleRate:"22K"}})});
   const b=await r.json();if(!b.audioContent){console.log("✗",id,r.status,b.message);continue}
