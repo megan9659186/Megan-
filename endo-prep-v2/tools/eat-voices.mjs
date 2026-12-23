@@ -1,7 +1,9 @@
 // 空腹禁食「禁食後吃了」醫師＋麻醉專科護理師:video/eat-duo.mp4,見 eat-duo.sh
 // 用法:node tools/eat-voices.mjs <輸出資料夾>  (金鑰 ~/.yating_key)
 import fs from "node:fs";import os from "node:os";import path from "node:path";
-export const CAST={醫師:{model:"zh_en_male_2",pitch:1,speed:.97},護理師:{model:"zh_en_female_2",pitch:1,speed:.92}};
+export const CAST={醫師:{model:"zh_en_male_2",pitch:1,speed:.97},護理師:{model:"zh_en_female_2",pitch:1,speed:.92},
+ // 藥人:同事換過的 pill-1、pill-2 不是雅婷的聲線,這是最接近的
+ 藥人:{model:"zh_en_female_2",pitch:1.35,speed:.95}};
 export const LINES={
  n1:{who:"護理師",text:"如果在禁食時間後不小心吃東西、喝水，該怎麼辦？"},
  d1:{who:"醫師",text:"請立即聯絡檢查單位，報到時，也要主動說明這三件事。"},
@@ -9,7 +11,24 @@ export const LINES={
  d3:{who:"醫師",text:"幾點吃的或幾點喝的？"},
  d4:{who:"醫師",text:"吃了多少或喝了多少？"},
  // 檳榔關選錯(betel-flash-nurse)的第一句,見 betel-voice.sh
- b0:{who:"護理師",text:"伯伯，就算把檳榔渣吐掉，"}};
+ b0:{who:"護理師",text:"伯伯，就算把檳榔渣吐掉，"},
+ // 開場操作說明 audio/how.mp3(三句接起來,見 how.sh)
+ h1:{who:"護理師",text:"請先打開聲音。"},
+ h2:{who:"護理師",text:"看完動畫，用手指點選答案。"},
+ h3:{who:"護理師",text:"選錯沒關係，可以再試一次哦！"},
+ // 開場白 video/intro.mp4(麻醉專科護理師帶路,見 intro.sh)
+ w1:{who:"護理師",text:"您好，我是花蓮慈濟醫院的麻醉專科護理師。"},
+ w2:{who:"護理師",text:"接下來，由我陪您一起認識麻醉胃鏡和大腸鏡檢查。"},
+ w3:{who:"護理師",text:"首先，麻醉科醫師會評估您的身體狀況。"},
+ w4:{who:"護理師",text:"接著，我會說明檢查前要做好哪些準備。"},
+ w5:{who:"護理師",text:"檢查當天，帶您看看麻醉是怎麼進行的。"},
+ w6:{who:"護理師",text:"檢查結束後，也會提醒您回家要注意的事。"},
+ w7:{who:"護理師",text:"現在，先來看看怎麼操作吧！"},
+ // 糖尿病藥第三個選項、麻醉過程三樣東西,見 extra-voice.sh
+ p3:{who:"藥人",text:"沒錯，要聽麻醉醫師的話哦！"},
+ k1:{who:"護理師",text:"麻醉藥物會從點滴管路給，您會慢慢睡著。"},
+ k2:{who:"護理師",text:"這條軟管會放在您的鼻子前面，檢查過程中會持續提供氧氣。"},
+ k3:{who:"護理師",text:"檢查過程中，我們會在旁邊隨時照看您的心跳、血壓和血氧。麻醉團隊會全程在旁邊照顧您。"}};
 // d2~d4 錄好後放慢成 0.83 倍(護理師比 1、2、3 才跟得上);只重錄幾句時,把代號接在資料夾後面
 const OUT=process.argv[2];
 if(OUT){

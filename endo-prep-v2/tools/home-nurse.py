@@ -215,35 +215,37 @@ def font(s):
 def board(w,h):
     c=Image.new('RGBA',((w+24)*K_,(h+24)*K_),(0,0,0,0));g=ImageDraw.Draw(c);b=lambda o,f,**k:g.rounded_rectangle(((8+o)*K_,(6+o)*K_,(8+o+w)*K_,(6+o+h)*K_),26*K_,fill=f,**k);b(7,(120,70,40,70));b(0,CREAM,outline=INK,width=5*K_);return c,g
 def tx(g,x,y,s,size,fill=INK):g.text(((8+x)*K_,(6+y)*K_),s,font=font(size),fill=fill,anchor='mm',stroke_width=round(size*K_/60),stroke_fill=fill)
-def done(c):
-    a=np.asarray(c.resize((c.width//K_,c.height//K_),Image.LANCZOS)).astype(np.float32)/255;a=a.copy();a[...,:3]*=a[...,3:];return a
+def done(c,k=1):   # k:放大倍數(2026-12-23 Megan 要求字卡放大)
+    a=np.asarray(c.resize((round(c.width*k/K_),round(c.height*k/K_)),Image.LANCZOS)).astype(np.float32)/255;a=a.copy();a[...,:3]*=a[...,3:];return a
 def phone(g,cx,cy,s,col):  # 話筒
     c=Image.new('RGBA',g._image.size,(0,0,0,0));q=ImageDraw.Draw(c);X=lambda v:(8+cx)*K_+v*s*K_;Y=lambda v:(6+cy)*K_+v*s*K_
     q.arc((X(-40),Y(-34),X(40),Y(46)),198,342,fill=col,width=round(17*s*K_))
     for d in (-1,1):q.rounded_rectangle((X(d*33-15),Y(-8),X(d*33+15),Y(22)),6*s*K_,fill=col)
     c=c.rotate(135,center=((8+cx)*K_,(6+cy)*K_),resample=Image.BICUBIC);g._image.alpha_composite(c)
 def b119():
-    c,g=board(500,270);phone(g,100,135,1.35,RED);tx(g,320,112,'119',150,RED);tx(g,320,218,'立即撥打',44);return done(c)
+    c,g=board(500,270);phone(g,100,135,1.35,RED);tx(g,320,112,'119',150,RED);tx(g,320,218,'立即撥打',50);return done(c,1.5)
 def chips(n):
-    c,g=board(560,300)
-    for i,s in enumerate(('劇烈或加重的胸痛、腹痛','吐血','大量血便')[:n]):
-        y=62+i*88;g.ellipse([(8+34)*K_,(6+y-9)*K_,(8+52)*K_,(6+y+9)*K_],fill=RED);g.text(((8+68)*K_,(6+y)*K_),s,font=font(37),fill=INK,anchor='lm',stroke_width=2,stroke_fill=INK)
+    c,g=board(640,510);y=78
+    for ls in (('劇烈或加重的','胸痛、腹痛'),('吐血',),('大量血便',))[:n]:
+        g.ellipse([(8+38)*K_,(6+y-14)*K_,(8+66)*K_,(6+y+14)*K_],fill=RED)
+        for l in ls:g.text(((8+92)*K_,(6+y)*K_),l,font=font(80),fill=INK,anchor='lm',stroke_width=3,stroke_fill=INK);y+=100
+        y+=18
     return done(c)
 def er():
     c,g=board(500,300);r=lambda x0,y0,x1,y1,f,o=INK:g.rectangle(((8+x0)*K_,(6+y0)*K_,(8+x1)*K_,(6+y1)*K_),fill=f,outline=o,width=4*K_)
     r(95,110,405,262,(226,205,170,255));r(130,40,370,118,RED);tx(g,250,79,'急診',56,CREAM)
     for x in (115,335):
         for y in (135,190):r(x,y,x+50,y+36,(122,150,160,255))
-    r(195,150,250,262,(90,115,122,255));r(250,150,305,262,(90,115,122,255));g.line(((8+60)*K_,(6+264)*K_,(8+440)*K_,(6+264)*K_),fill=INK,width=5*K_);return done(c)
+    r(195,150,250,262,(90,115,122,255));r(250,150,305,262,(90,115,122,255));g.line(((8+60)*K_,(6+264)*K_,(8+440)*K_,(6+264)*K_),fill=INK,width=5*K_);return done(c,1.45)
 def nocar():
     c,g=board(400,330);X=lambda v:(8+v)*K_;Y=lambda v:(6+v)*K_;G=(125,133,84,255)
     g.polygon([(X(135),Y(150)),(X(165),Y(108)),(X(238),Y(108)),(X(272),Y(150))],fill=G,outline=INK,width=4*K_);g.polygon([(X(152),Y(148)),(X(172),Y(119)),(X(196),Y(119)),(X(196),Y(148))],fill=(200,214,214,255));g.polygon([(X(206),Y(148)),(X(206),Y(119)),(X(233),Y(119)),(X(254),Y(148))],fill=(200,214,214,255))
     g.rounded_rectangle((X(105),Y(148),X(298),Y(200)),16*K_,fill=G,outline=INK,width=4*K_)
     for x in (150,252):g.ellipse((X(x-23),Y(178),X(x+23),Y(224)),fill=INK);g.ellipse((X(x-9),Y(192),X(x+9),Y(210)),fill=(190,180,165,255))
-    g.ellipse((X(75),Y(35),X(325),Y(285)),outline=RED,width=20*K_);d=115*.7071;g.line((X(200-d),Y(160-d),X(200+d),Y(160+d)),fill=RED,width=20*K_);return done(c)
+    g.ellipse((X(75),Y(35),X(325),Y(285)),outline=RED,width=20*K_);d=115*.7071;g.line((X(200-d),Y(160-d),X(200+d),Y(160+d)),fill=RED,width=20*K_);return done(c,1.5)
 def tel(a,b,s):
-    c,g=board(560,250);phone(g,86,125,1.1,(77,84,41,255));tx(g,338,78,a,42);tx(g,338,165,b,s,RED);return done(c)
-CARD=[(b119(),at('s1',.42),T['s2']-.2)]+[(chips(i+1),T['s2']+.1 if i==0 else at('s2',(0,.4,.54)[i]),at('s2',(.4,.54,.7)[i]),i) for i in range(3)]+[(er(),at('s2',.7)+.3,T['s3']-.2),(nocar(),T['s3'],E['s3']+.4),(tel('其他持續不適','聯絡檢查單位',52),at('s4',.12),T['s5']-.05),(tel('花蓮慈院總機','03-8561825',66),T['s5']+.2,DUR+9)]
+    c,g=board(780,330);phone(g,112,165,1.5,(77,84,41,255));tx(g,484,97,a,72);tx(g,484,222,b,s,RED);return done(c)
+CARD=[(b119(),at('s1',.42),T['s2']-.2)]+[(chips(i+1),T['s2']+.1 if i==0 else at('s2',(0,.4,.54)[i]),at('s2',(.4,.54,.7)[i]),i) for i in range(3)]+[(er(),at('s2',.7)+.3,T['s3']-.2),(nocar(),T['s3'],E['s3']+.4),(tel('其他持續不適','聯絡檢查單位',82),at('s4',.12),T['s5']-.05),(tel('花蓮慈院總機','03-8561825',98),T['s5']+.2,DUR+9)]
 def frame(t):
     c=PLATE.copy();arm(c,'R',pose(t,'R'));arm(c,'L',pose(t,'L'));head(c,t)
     b=3*(1-cos(2*pi*t/4))/2;x0,x1,y0,y1=250,930,10,760;R=c[y0:y1+8,x0:x1];Y,X=np.mgrid[y0:y1,x0:x1].astype(np.float32)
@@ -254,7 +256,7 @@ def frame(t):
             u=min(1,(t-a)/.35) if i[0]==0 else 1;u*=min(1,(z+.3-t)/.3) if i[0]==2 else 1
         else:u=np.clip((t-a)/.35,0,1)*np.clip((z+.25-t)/.25,0,1)
         if u>0:
-            u=float(ss(u));s=.9+.1*u;l=rs(im,s) if s<.999 else im;over(c,l*u,1262-l.shape[1]/2,285-l.shape[0]/2)
+            u=float(ss(u));s=.9+.1*u;l=rs(im,s) if s<.999 else im;over(c,l*u,1225-l.shape[1]/2,(335 if l.shape[0]>370 else 245)-l.shape[0]/2)
     return c
 def save(i):Image.fromarray((np.clip(frame(i/FPS),0,1)*255+.5).astype(np.uint8)).resize((1440,810),Image.LANCZOS).save(OUT+f'frames/{i:05d}.jpg',quality=95,subsampling=0)
 if __name__=='__main__':
