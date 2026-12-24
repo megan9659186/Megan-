@@ -138,23 +138,28 @@ def arms(t):                # 回傳 [(姿勢, 前臂角度, 平移, 濃度)]、
     if q<=0:return [(k,0,mx,my,1)],True,0
     if q>=1:return [(0,sp,0,0,1)],False,1
     e=float(ss(q));f=float(ss((q-.44)/.12));return [(1,-15*e,0,0,1),(0,15*(1-e)+sp*e,0,0,f)],False,e
-# ---------- 說到點滴、鼻導管時浮出的小圖(都用網頁現有的圖) ----------
+# ---------- 說到重點時出現的大方塊 ----------
 def font(s):
     for f in ('/System/Library/Fonts/PingFang.ttc','/System/Library/Fonts/STHeiti Medium.ttc'):
         if os.path.exists(f):return ImageFont.truetype(f,s)
-def card(im,txt,r=98):
-    k=2;R=r*k;w=R*2+16*k;ls=txt.split('/');c=Image.new('RGBA',(w,w+(18+34*len(ls))*k),(0,0,0,0));g=ImageDraw.Draw(c);g.ellipse((4*k,4*k,w-4*k,w-4*k),fill=(248,234,208,255))
-    q=Image.new('L',(R*2,R*2),0);ImageDraw.Draw(q).ellipse((5*k,5*k,R*2-5*k,R*2-5*k),fill=255);c.paste(im.resize((R*2,R*2),Image.LANCZOS),(8*k,8*k),q)
-    f=font(30*k);l=max(g.textlength(q,font=f) for q in ls);x=w/2;g.rounded_rectangle((x-l/2-18*k,w-22*k,x+l/2+18*k,w+(34*len(ls)-8)*k),12*k,fill=(248,234,208,255))
-    for i,q in enumerate(ls):g.text((x,w+(2+34*i)*k),q,font=f,fill=(42,33,28,255),anchor='mm')
-    a=np.asarray(c.resize((c.width//k,c.height//k),Image.LANCZOS)).astype(np.float32)/255;a=a.copy();a[...,:3]*=a[...,3:];a[...,:3]*=np.array([.98,.93,.86]);return a
-iv=Image.open(HERE+'../img/bed-bg.jpg').convert('RGB').crop((884,104,1114,334))
-cn=Image.new('RGB',(900,900),(239,216,178));_c=Image.open(HERE+'../img/cannula.webp').convert('RGBA');cn.paste(_c,(130,130),_c)
-_s=Image.open(HERE+'visit-cards.png').convert('RGB');cell=lambda i:_s.crop((i*400,0,i*400+400,400))   # 問病史的小圖,見 visit-cards.html
-_o1,_o2,_o3,_o4=E['d31']+.15,E['d32']+.15,E['d33']+.35,T['d5']+.2
-CARDS=[(card(cell(0),'慢性病',82),578,T['d31']+.1,_o1),(card(cell(1),'藥物過敏',82),760,T['d31']+1.15,_o1),(card(cell(2),'嚴重打鼾/呼吸中止',82),942,T['d31']+2.75,_o1),
- (card(cell(3),'活動假牙'),660,T['d32']+.15,_o2),(card(cell(4),'牙齒鬆動'),893,T['d32']+1.05,_o2),(card(cell(6),'發燒、咳嗽'),660,T['d33']+.8,_o3),(card(cell(5),'先聯絡醫院'),893,T['d33']+2.65,_o3),
- (card(iv,'點滴'),660,T['d4']+1.75,_o4),(card(cn,'鼻導管'),893,T['d4']+4.65,_o4)]
+# 醫師說明重點時:人物變成偏白的淡背景,大方塊一塊一塊拼滿畫面(2026-12-24 Megan:原本的泡泡太小)。下緣留給網頁字幕
+def tile(im,txt,w,h,bg,z=1,dy=0,fs=56):  # im 圖、z 圖的大小(相對方塊寬)、dy 往下移
+    k=2;ls=txt.split('/');lh=(fs+10)*len(ls)+22;c=Image.new('RGBA',(w*k,h*k),bg+(255,));im=im.convert('RGBA');iw=round(w*z*k);ih=round(iw*im.height/im.width);c.alpha_composite(im.resize((iw,ih),Image.LANCZOS),(max(0,(w*k-iw)//2),0) if dy is None else (max(0,(w*k-iw)//2),max(0,round(((h-lh)*k-ih)/2+dy*k))))
+    g=ImageDraw.Draw(c);g.rectangle((0,(h-lh)*k,w*k,h*k),fill=(255,248,234,255));f=font(fs*k)
+    for n,q in enumerate(ls):
+        for d in ((0,0),(1,0),(0,1),(1,1)):g.text((w*k/2+d[0],(h-lh+11+(fs+10)*(n+.5))*k+d[1]),q,font=f,fill=(42,33,28,255),anchor='mm')
+    m=Image.new('L',c.size,0);ImageDraw.Draw(m).rounded_rectangle((0,0,w*k-1,h*k-1),26*k,fill=255);o=[]
+    for col,b in (((92,62,44),5),((201,72,38),13)):   # 一般外框、正在說的那塊用粗紅框
+        q=c.copy();ImageDraw.Draw(q).rounded_rectangle((0,0,w*k-1,h*k-1),26*k,outline=col+(255,),width=b*k);q.putalpha(m);a=np.asarray(q.resize((w,h),Image.LANCZOS)).astype(np.float32)/255;a=a.copy();a[...,:3]*=a[...,3:];o.append(a)
+    return o
+_s=Image.open(HERE+'visit-cards.png').convert('RGB');cell=lambda i:_s.crop((i*400+4,4,i*400+392,392))   # 小圖見 visit-cards.html
+G1,G2,G3=(169,201,164),(239,216,178),(128,157,172);U,GP,X0,Y0=318,18,173,26;at=lambda c,r:(X0+c*(U+GP),Y0+r*(U+GP));BIG=U*2+GP
+_a,_b=T['d4']+1.3,T['d5']+.2
+sq=lambda i,txt,c,r,t0,z=.72,dy=0,fs=56:(tile(cell(i),txt,U,U,_s.getpixel((i*400+8,8)),z,dy,fs),at(c,r),t0,_a)
+CARDS=[sq(0,'慢性病',0,0,T['d31']+.1),sq(1,'藥物過敏',1,0,T['d31']+1.15),sq(2,'嚴重打鼾/呼吸中止',2,0,T['d31']+2.75,1,20,48),sq(3,'活動假牙',3,0,T['d32']+.15),
+ sq(4,'牙齒鬆動',0,1,T['d32']+1.05),sq(6,'發燒、咳嗽',1,1,T['d33']+.8,.72),(tile(cell(5),'先聯絡醫院',BIG,U,_s.getpixel((5*400+8,8)),.36,0,64),at(2,1),T['d33']+2.65,_a),
+ (tile(Image.open(HERE+'../img/iv-line.webp'),'點滴',BIG,BIG,(247,228,196),.9,0,78),at(0,0),T['d4']+1.6,_b),(tile(Image.open(HERE+'../img/o2-cannula.webp'),'鼻導管',BIG,BIG,(214,229,208),.9,0,78),at(2,0),T['d4']+4.5,_b)]
+PALE=(T['d31']-.35,_b+.1)   # 人物變淡的時段
 def frame(t):
     c=BASE.copy();A_,on,q=arms(t)
     if not on:over(c,MOUSE,MX,MY)
@@ -173,10 +178,13 @@ def frame(t):
         b=amp*(1-cos(2*pi*(t+ph)/per))/2;R=c[y0:y1+6,x0:x1];Y,X=np.mgrid[y0:y1,x0:x1].astype(np.float32)
         w=ss((X-fl[0])/(fl[1]-fl[0]))*ss((fr[1]-X)/(fr[1]-fr[0]))*ss((base-Y)/(base-top))*ss((Y-y0)/30)
         o=samp(np.dstack([np.pad(R,((0,0),(0,1),(0,0)),'edge'),np.ones((R.shape[0],R.shape[1]+1),np.float32)]),X-x0,Y-y0+b*w);c[y0:y1,x0:x1]=o[...,:3]
-    for im,cx,a,COUT in CARDS:
-        u=np.clip((t-a)/.45,0,1)*np.clip((COUT+.4-t)/.4,0,1)
+    p=.84*float(ss((t-PALE[0])/.6)*ss((PALE[1]+.6-t)/.6))
+    if p>0:c=c*(1-p)+np.array([.985,.957,.905],np.float32)*p
+    now_=max([a for _,_,a,z in CARDS if a<=t<z],default=0)
+    for im,(x,y),a,z in CARDS:
+        u=np.clip((t-a)/.4,0,1)*np.clip((z+.3-t)/.3,0,1)
         if u>0:
-            u=float(ss(u));s=.86+.14*u;l=rs(im,s) if s<1 else im;over(c,l*u,cx-l.shape[1]/2,215-l.shape[0]/2+round(3*sin(t*1.6+cx)))
+            u=float(ss(u));k=.88+.12*u if t<z else 1;l=im[1 if a==now_ else 0];w0,h0=l.shape[1],l.shape[0];l=rs(l,k) if k<1 else l;over(c,l*u,x+(w0-l.shape[1])/2,y+(h0-l.shape[0])/2)
     return c
 def save(i):
     Image.fromarray((np.clip(frame(i/FPS),0,1)*255+.5).astype(np.uint8)).resize((1440,810),Image.LANCZOS).save(OUT+f'frames/{i:05d}.jpg',quality=95,subsampling=0)
