@@ -226,8 +226,8 @@ say('w1',.35);say('w2',.3)
 for n in ('w3','w4','w5','w6'):t+=.5;WK.append((t,t+WALK));t+=WALK;say(n,.4)
 say('w7',.45);t+=.5;WK.append((t,t+WALK));t+=WALK
 # 操作說明:每一步都說完、停一下,才換下一步(2026-12-24 Megan:長輩來不及看)
-say('h1',.9);t+=2.6;DM={'watch':t};say('h2a',.6);t+=2.6;DM['quiz']=t;say('h2b',1.3);t+=1.3;DM['tap1']=t
-t+=4.2;DM['quiz2']=t;t+=3.0;DM['tap2']=t;say('h3a',1.3);t+=1.6;say('h3b',.2);t+=.9;DM['tap3']=t;t+=3.9;DM['tap4']=t;t+=3.4
+say('h1',.9);t+=2.1;DM={'watch':t};say('h2a',.6);t+=2.1;DM['quiz']=t;say('h2b',1.1);t+=1.1;DM['tap1']=t
+t+=3.6;DM['quiz2']=t;t+=2.6;DM['tap2']=t;say('h3a',1.1);t+=1.3;say('h3b',.2);t+=.8;DM['tap3']=t;t+=3.3;DM['tap4']=t;t+=2.9   # 2026-12-24 Megan:語速不變,停頓再短一點點
 say('h4',0);say('h5',.7);t+=1.2   # 結尾:告訴病人說明結束、可以按開始了
 DUR=round((t+.4)*FPS)/FPS;N=round(DUR*FPS)
 def lips(a):
@@ -249,17 +249,17 @@ BL=[TT[n]+d for n,d in (('w1',1.35),('w2',1.0),('w2',3.9),('w3',2.6),('w4',2.4),
 ST=[(TT['w3']+.1,EE['w3']),(TT['w4']+.1,EE['w4']),(TT['w5']+.1,EE['w5']),(TT['w6']+.1,EE['w6']),(TT['h1'],DM['watch']+.3)]
 def gest(t):return max(ss((t-a)/.6)*ss((b-.1-t)/.8) for a,b in ST+[(TT['w2']+.9,EE['w2']-.3)])
 DEMO=P+'tools/intro/demo/';dm=lambda n:Image.open(DEMO+n+'.jpg').convert('RGB').resize((PW,PH),Image.LANCZOS)
-DI={n:dm(n) for n in ['sound0','sound1','sound2','quiz','ok','no']+[f'watch{i:02d}' for i in range(24)]};RC=json.load(open(DEMO+'rects.json'))
+DI={n:dm(n) for n in ['sound0','sound1','sound2','quiz','quizok','ok','no']+[f'watch{i:02d}' for i in range(24)]};RC=json.load(open(DEMO+'rects.json'))
 hd=Image.open(DEMO+'hand.png');HAND=hd.resize((150,150),Image.LANCZOS);TIP=(22.5/48,6.5/48)
 def demo(t):                 # 操作示範:喇叭 → 看動畫 → 點答案 → 選錯再試一次
-    m=DM;cut_=[(-9,None),(m['watch'],'w'),(m['quiz'],'quiz'),(m['tap1']+.75,'ok'),(m['quiz2'],'quiz'),(m['tap2']+.75,'no'),(m['tap3']+.75,'quiz'),(m['tap4']+.75,'ok')];n=[c for c in cut_ if c[0]<=t][-1]
+    m=DM;cut_=[(-9,None),(m['watch'],'w'),(m['quiz'],'quiz'),(m['tap1']+.1,'quizok'),(m['tap1']+1.15,'ok'),(m['quiz2'],'quiz'),(m['tap2']+.75,'no'),(m['tap3']+.75,'quiz'),(m['tap4']+.1,'quizok'),(m['tap4']+1.15,'ok')];n=[c for c in cut_ if c[0]<=t][-1]
     def pic(c,t):
         if c[1] is None:return DI['sound%d'%(int(max(0,t-TT['h1'])*3.2)%3 if t>TT['h1'] else 2)]
         k=int(max(0,t-c[0])*9)%46;return DI['watch%02d'%(k if k<24 else 46-k)] if c[1]=='w' else DI[c[1]]
-    im=pic(n,t);i=cut_.index(n);f=ss((t-n[0])/.4)
+    im=pic(n,t);i=cut_.index(n);f=ss((t-n[0])/(.12 if n[1]=='quizok' else .4))
     if i and f<1:im=Image.blend(pic(cut_[i-1],n[0]),im,f)
     im=im.copy();top=None
-    for k,at0,come in (('ok',m['tap1'],1.9),('no',m['tap2'],1.7),('retry',m['tap3'],1.7),('ok',m['tap4'],1.7)):
+    for k,at0,come in (('ok',m['tap1'],1.7),('no',m['tap2'],1.5),('retry',m['tap3'],1.5),('ok',m['tap4'],1.5)):
         if at0-come<=t<at0+1.1:
             u=ss((t-at0+come)/(come-.3));x,y=RC[k][0]*PW+30,RC[k][1]*PH+4;bx,by=PW*.86,PH*1.12;d=t-at0
             if 0<=d<.75:
@@ -309,6 +309,8 @@ if __name__=='__main__':
         sys.exit()
     x=np.zeros(int(DUR*48000)+1)
     for n in A:i=int(TT[n]*48000);a=A[n][:len(x)-i];x[i:i+len(a)]+=a
+    dg=wav('ding')*.8                                # 選對的音效,和網頁同一個(tools/ding.py)
+    for k in ('tap1','tap4'):i=int((DM[k]+.08)*48000);x[i:i+len(dg)]+=dg
     w=wave.open(OUT+'voice.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(48000);w.writeframes((np.clip(x,-1,1)*32767).astype(np.int16).tobytes());w.close()
     import multiprocessing as mp
     with mp.get_context('fork').Pool(8) as p:p.map(save,range(N),chunksize=12)

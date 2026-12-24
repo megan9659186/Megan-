@@ -10,12 +10,12 @@ await p.click('#skip');await p.waitForTimeout(500);
 const rect=async(k,q)=>{const r=await p.locator(q).first().boundingBox();R[k]=[(r.x+r.width*.5)/844,(r.y+r.height*.5)/475,r.width/844,r.height/475]};
 await p.evaluate(()=>{const q=document.querySelector('#quiz'),b=[...q.querySelectorAll('button[data-a]')];document.querySelector('#step').innerHTML='<b>操作示範</b><span>練習一次</span>';
  const h=q.querySelector('h1,h2,h3');h.textContent='今天來做什麼檢查？';[...q.querySelectorAll('p')].forEach(x=>{if(x.id!=='hint')x.textContent='這是練習，選選看。'});
- const set=(x,t)=>{x.textContent=t};set(b[0],'麻醉胃腸鏡檢查');set(b[1],'視力檢查');b.slice(2).forEach(x=>x.remove());dispatchEvent(new Event('resize'))});
-await p.waitForTimeout(300);await shot('quiz');await rect('ok','#quiz [data-a="0"]');await rect('no','#quiz [data-a="1"]');
-const end=async(n,ok)=>{await p.evaluate(ok=>{document.querySelector('#quiz').hidden=true;const m=document.querySelector('#main');m.classList.remove('asking','look');m.classList.add('full');document.querySelector('#replay').hidden=false;document.querySelector('#replay').textContent='再聽一次';document.querySelector('#ctl').hidden=true;
- document.querySelector('#in').innerHTML='<img src="img/hospital.jpg" alt="">';document.querySelector('#line').innerHTML='<b>麻醉專科護理師</b><span>'+(ok?'答對了，就是這樣！':'選錯沒關係，可以再試一次。')+'</span>';
- document.querySelector('#talk').innerHTML=`<div class="body${ok?' after':''}"><span class="mark">${ok?'答對了！':'沒關係，我們一起來看看'}</span><h2>${ok?'選好答案，<br>就會看到說明':'看完說明，<br>再選一次'}</h2></div><div class="go">${ok?'<button class="main">下一步</button>':'<button class="main" id="tryit">我知道了，再試一次</button>'}</div>`;
- document.querySelector('#talk .mark').style.background=ok?'#4d5a2b':'#8f2f16';dispatchEvent(new Event('resize'))},ok);await p.waitForTimeout(500);await shot(n);if(!ok)await rect('retry','#tryit')};
+ const set=(x,t)=>{const k=x.querySelector('.tick');k.firstChild.textContent=t.slice(-1);x.replaceChildren(t.slice(0,-1),k)};set(b[0],'麻醉胃腸鏡檢查');set(b[1],'視力檢查');b.slice(2).forEach(x=>x.remove());dispatchEvent(new Event('resize'))});
+await p.waitForTimeout(300);await shot('quiz');await p.evaluate(()=>{document.querySelector('#choices').className='done';document.querySelector('#quiz [data-a="0"]').classList.add('right')});await p.waitForTimeout(500);await shot('quizok');await rect('ok','#quiz [data-a="0"]');await rect('no','#quiz [data-a="1"]');
+const end=async(n,ok)=>{await p.evaluate(ok=>{document.querySelector('#quiz').hidden=true;const m=document.querySelector('#main');m.classList.remove('asking','look');m.classList.add('full');document.querySelector('#over').hidden=true;document.querySelector('#ctl').hidden=true;
+ document.querySelector('#in').innerHTML='<img src="img/hospital.jpg" alt="">';document.querySelector('#line').innerHTML='<b>麻醉專科護理師</b><span>'+(ok?'沒錯，就是這樣！':'選錯沒關係，可以再試一次。')+'</span>';
+ document.querySelector('#talk').innerHTML=`<div class="body"><h2>${ok?'選好答案，<br>就會看到說明':'看完說明，<br>再選一次'}</h2></div><div class="go">${ok?'<button class="main">下一步</button>':'<button class="main" id="tryit">我知道了，再試一次</button>'}</div>`;
+ dispatchEvent(new Event('resize'))},ok);await p.waitForTimeout(500);await shot(n);if(!ok)await rect('retry','#tryit')};
 await end('ok',1);await end('no',0);
 // 喇叭、手指
 const q=await b.newPage({viewport:{width:784,height:441}});const sp=n=>`<body style="margin:0;height:441px;display:grid;place-items:center;background:#fae8ce"><svg width="330" height="330" viewBox="0 0 48 48" fill="none" stroke="#2a211c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v12h8l11 9V9L15 18Z" fill="#e8a544"/>${n>0?'<path d="M32 17a10 10 0 0 1 0 14"/>':''}${n>1?'<path d="M37 12a17 17 0 0 1 0 24"/>':''}</svg></body>`;
