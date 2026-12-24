@@ -276,7 +276,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 @media(max-aspect-ratio:11/10){main.asking #face{display:none}main.asking #panel{padding-bottom:10px}}
 /* ===== 2026-12-24 手機:直式的題目直接蓋在動畫的位置(和橫式一樣);畫面盡量滿版 ===== */
 @media(max-aspect-ratio:11/10){
- body{min-height:100vh;min-height:100svh}main{background:var(--ochre)}
+ body{min-height:100vh;min-height:100svh}main{background:var(--ochre)}.left:not(.film)>#line{background:var(--dark)}
  main.asking{display:flex;flex-direction:column}main.asking .left{flex:1 0 auto;position:relative}
  main.asking #art{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9}main.asking #line{display:none!important}
  #quiz{flex:1 0 auto;position:relative;z-index:5;gap:.7em;padding:20px 16px;background:linear-gradient(rgba(250,238,216,.86),rgba(250,238,216,.9) 42vw,#faeed8 56vw);animation:fade .4s}
@@ -315,7 +315,7 @@ header{padding-top:env(safe-area-inset-top,0px)!important;padding-left:max(12px,
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V1.6 · 2026/12/24</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V2.1 · 2026/12/24</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -392,7 +392,7 @@ header{padding-top:env(safe-area-inset-top,0px)!important;padding-left:max(12px,
 {
 const $=i=>document.getElementById(i);
 
-// 內容都在這裡改。a: [選項文字, 是否正確, 畫面, 說話的人, 台詞, 標題, 說明]
+// 內容都在這裡改。a: [選項文字, 是否正確, 畫面, 說話的人, 台詞, 標題, ''(原本的說明文字,2026-12-24 Megan 決定不要,保留空位)]
 // 誤吸動畫:空腹關護理師說完後自動接播,檳榔關選錯時播 betel-flash-nurse(前段較快、食物卡住時閃光停 5 秒),口白另外配。字幕跟著錄音走：[第幾秒出現, 這一句]。一次放完整的一句，不要拆成半句
 const ASP=['video/betel-nurse.mp4','麻醉專科護理師',[[0,'麻醉的時候，人睡著了，保護呼吸道的反射會變弱。'],[5.2,'如果胃裡還有食物或液體，就有可能跑進肺部，造成危險。'],[14.1,'所以一定要按照我們交代的時間，不能吃東西，也不能喝水。'],[21.5,'連檳榔、抽菸都不行喔！']],''];
 const S=[
@@ -404,40 +404,40 @@ const S=[
 
   // 第 8 項:麻吉狗說完後接播,醫師和麻醉專科護理師說明吃了怎麼辦;做法 tools/eat-duo.sh
   ['video/eat-duo.mp4','麻醉專科護理師',[[0,'如果在禁食時間後不小心吃東西、喝水，該怎麼辦？','麻醉專科護理師'],[6.08,'請立即聯絡檢查單位，報到時，也要主動說明這三件事。','麻醉科醫師'],[12.96,'最後一次吃了什麼或喝了什麼？','麻醉科醫師'],[17.04,'幾點吃的或幾點喝的？','麻醉科醫師'],[20.46,'吃了多少或喝了多少？','麻醉科醫師']],'麻醉專科護理師詢問禁食後不小心吃喝該怎麼辦。麻醉科醫師舉起食指，說明要立即聯絡檢查單位，報到時也要告知三件事，護理師依序比出一、二、三，最後兩人一起微笑','▶ 聽醫師和護理師說明']],
- ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','請按照麻醉醫師交代的時間禁食、禁水。清腸藥和配水請照通知單安排。時間有衝突，先聯絡檢查單位，別自己猜。']]},
+ ['<span style="word-break:keep-all">按照麻醉醫師指示<wbr>交代的時間<wbr>不吃東西、<wbr>也不喝水。</span>',1,'video/lung-ok.mp4','阿伯','原來是為了保護我的肺，我知影矣！','空腹，是為了保護肺部','']]},
 {n:'檳榔',img:'betel',alt:'朋友拿一袋檳榔給阿伯，阿伯伸手要拿',who:'朋友',line:'來啦！食一粒檳榔！',
  q:'檢查當天，<br>朋友請吃檳榔',t:'',
- a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0,'伯伯，就算把檳榔渣吐掉，'],[3.95,'嚼的時候還是可能有細小的檳榔渣跟著口水一起吞進肚子裡喔！'],[13.1,'所以，禁食期間食物、水、檳榔、香菸都不行哦。']],'吐掉檳榔渣，不代表完全沒吞下！','伯伯，就算把檳榔渣吐掉，嚼的時候還是可能有細小的檳榔渣跟著口水一起吞進肚子裡喔！所以，禁食期間食物、水、檳榔、香菸都不行哦。'],
- ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','禁食期間，檳榔也要忍一下','如果已經嚼了，即使覺得自己沒有吞下，也要主動告訴醫護人員，由麻醉醫師評估。']]},
+ a:[['檳榔不會吞下去啦，<br>可以吃沒關係。',0,'video/betel-flash-nurse.mp4',ASP[1],[[0,'伯伯，就算把檳榔渣吐掉，'],[3.95,'嚼的時候還是可能有細小的檳榔渣跟著口水一起吞進肚子裡喔！'],[13.1,'所以，禁食期間食物、水、檳榔、香菸都不行哦。']],'吐掉檳榔渣，不代表完全沒吞下！',''],
+ ['謝謝，今天不能吃',1,'video/betel-refuse.mp4','阿伯','袂使啦！我今日欲做檢查！','禁食期間，檳榔也要忍一下','']]},
 // film:進關時說話者講完台詞,自動接這段動畫;選項不再播
 {n:'香菸',img:'smoke',film:['video/smoke-nurse.mp4','麻醉專科護理師',[[0,'麻醉前，為什麼不能抽菸？'],[3,'吸入的菸霧會刺激呼吸道，讓痰變多。'],[7,'痰液附著在氣管內壁，越積越多。'],[11,'痰液在細支氣管內堆積，空氣能通過的空間就變小。'],[16.4,'菸霧中的一氧化碳，會降低血液攜帶氧氣的能力。'],[21.4,'請從現在開始停止抽菸，越早越好。'],[25.4,'如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']],'菸霧進入呼吸道後，痰液堆積在氣管和細支氣管，一氧化碳取代紅血球上的氧氣'],
  alt:'朋友遞出一包香菸給阿伯',who:'朋友',line:'按呢喔？啊無，來抽菸！',
  q:'不吃檳榔，<br>那抽根菸呢？',t:'香菸不是食物，可以抽嗎？',
- a:[['抽菸不算吃東西，可以',0,'smoke-no','香菸人','母湯喔！抽菸會刺激呼吸道！','抽菸會增加麻醉風險','抽菸會刺激呼吸道，也可能增加麻醉時的呼吸道風險。'],
- ['不抽，保護呼吸道',1,'video/smoke-refuse.mp4','阿伯','這嘛袂使啦！','對，檢查前不抽菸','抽菸會刺激呼吸道。如果已經抽了，請告訴麻醉團隊最後一次抽菸的時間。']]},
+ a:[['抽菸不算吃東西，可以',0,'smoke-no','香菸人','母湯喔！抽菸會刺激呼吸道！','抽菸會增加麻醉風險',''],
+ ['不抽，保護呼吸道',1,'video/smoke-refuse.mp4','阿伯','這嘛袂使啦！','對，檢查前不抽菸','']]},
 {n:'糖尿病藥',img:'pill',alt:'阿伯正要從藥盒拿藥',who:'兒子',line:'爸！要吃糖尿病的藥了喔！',
  q:'今天的糖尿病藥，<br>要吃嗎？',t:'阿伯正在禁食，藥盒也打開了。',
- a:[['照平常的量吃',0,'pill-eat','','等一下！今天要做麻醉，又正在禁食！不可以吃喔！','可能讓血糖降得太低','空腹時，有些糖尿病藥物可能會讓血糖降得太低。不能自己照平常的方式吃。'],
- ['今天乾脆自己停藥',0,'pill-stop','','不能自己亂吃，也不能自己亂停喔！','也不要自己停藥','每種藥的調整方式不同，有些還需要提前調整。一定要先問麻醉醫師。'],
- ['照麻醉醫師交代的方式',1,'pill-happy','藥人',[[0,'沒錯，要聽麻醉醫師的話哦！','藥人'],[3.2,'對齁！麻醉醫師有講過！','阿伯']],'糖尿病用藥，<br>依麻醉醫師指示調整','請提早帶藥單或藥袋詢問醫師，包含胰島素、減重針、抗凝血藥和保健食品。問清楚哪天開始調整、何時恢復，別自行停藥或改劑量。']]},
+ a:[['照平常的量吃',0,'pill-eat','','等一下！今天要做麻醉，又正在禁食！不可以吃喔！','可能讓血糖降得太低',''],
+ ['今天乾脆自己停藥',0,'pill-stop','','不能自己亂吃，也不能自己亂停喔！','也不要自己停藥',''],
+ ['照麻醉醫師交代的方式',1,'pill-happy','藥人',[[0,'沒錯，要聽麻醉醫師的話哦！','藥人'],[3.2,'對齁！麻醉醫師有講過！','阿伯']],'糖尿病用藥，<br>依麻醉醫師指示調整','']]},
 {n:'交通',img:'ride',alt:'兒子把安全帽遞給阿伯',who:'兒子',line:'爸，那我們可以準備出門了！',
  q:'要怎麼去醫院、<br>怎麼回家？',t:'想一想，做完麻醉以後，阿伯會是什麼狀況？',
- a:[['騎機車，比較快',0,'video/dizzy.mp4','阿伯','我麻醉做完，若頭眩眩，坐摩托車摔落去，按怎辦？','坐機車可能會摔下來','麻醉後可能仍有頭暈、嗜睡及反應變慢的情形。不可騎車，讓人載也不安全。'],
- ['阿伯自己開車來回',0,'video/dizzy.mp4','阿伯','頭殼猶咧眩，哪會當駛車？','麻醉後不可自己開車','麻醉後反應會變慢，不可自行開車或騎車。請安排親友陪同返家。'],
- ['兒子開車，全程陪同',1,'video/ride-car.mp4','兒子','沒錯，我去拿汽車鑰匙。','有人陪、搭汽車，最安心','請安排成年親友全程陪同，建議搭汽車回家。沒有人能陪，請事先聯絡檢查單位。']]},
+ a:[['騎機車，比較快',0,'video/dizzy.mp4','阿伯','我麻醉做完，若頭眩眩，坐摩托車摔落去，按怎辦？','坐機車可能會摔下來',''],
+ ['阿伯自己開車來回',0,'video/dizzy.mp4','阿伯','頭殼猶咧眩，哪會當駛車？','麻醉後不可自己開車',''],
+ ['兒子開車，全程陪同',1,'video/ride-car.mp4','兒子','沒錯，我去拿汽車鑰匙。','有人陪、搭汽車，最安心','']]},
 {n:'麻醉過程',img:'bed',alt:'阿伯躺在檢查床上，戴著鼻導管、貼著心電圖貼片、夾著血氧夾，手上接著點滴，旁邊有生理監視器',who:'麻醉醫師',line:'阿伯，我們準備讓你睡覺囉。',
  q:'進檢查室後，<br>會做什麼？',t:'請用手指點一點畫面上的三樣東西，聽聽看它們的用途。',
  // h: [標籤, 說明, 標籤位置, 指到器材的細線, 特寫圖, 分句字幕(秒數照 audio/bed-h 錄音)];位置是圖的百分比,放在器材旁的空白處,不可蓋住器材
  h:[['點滴','麻醉藥物會從點滴管路給，您會慢慢睡著。','right:34.5%;top:27%;transform:translateY(-50%)','left:65%;top:27%;width:2.4%','img/iv-line.webp'],['鼻導管氧氣','這條軟管會放在您的鼻子前面，檢查過程中會持續提供氧氣。','right:33.7%;top:49%;transform:translateY(-50%)','left:66.3%;top:49%;width:9.3%;transform-origin:0 0;transform:rotate(11.5deg)','img/o2-cannula.webp'],['生理監視器','檢查過程中，我們會在旁邊隨時照看您的心跳、血壓和血氧。麻醉團隊會全程在旁邊照顧您。','right:2.5%;top:37.5%','left:87.5%;top:34%;height:3.6%','img/monitor.webp',[[0,'檢查過程中，我們會在旁邊隨時照看您的心跳、血壓和血氧。'],[5.8,'麻醉團隊會全程在旁邊照顧您。']]]]},
 {n:'恢復',img:'recovery',alt:'恢復室裡，阿伯躺在病床上，恢復室護理師在床邊握著阿伯的手',nurse:'pacu-front',who:'恢復室護理師',line:'阿伯，檢查結束囉，有哪裡不舒服的嗎？我們要準備回家了。',
  q:'醒來以後，<br>頭還暈暈的',t:'先讓護理師確認恢復狀況，評估可以離院後再回家。阿伯這時候該怎麼做？',
- a:[['不想麻煩人，自己下床走',0,'recovery-no','恢復室護理師','阿伯，不可以自己下床喔！麻醉後旁邊一定要有人陪才可以下來。','自己下床容易跌倒','麻醉後可能還有頭暈、嗜睡。下床前請先告訴恢復室護理師。'],
- ['跟恢復室護理師說頭暈',1,'recovery-ok','恢復室護理師','那我請家屬幫你借輪椅，這樣比較安全。','不舒服，一定要說','恢復室護理師會確認您的狀況，需要時可以借輪椅，再請家屬陪您回家。']]},
+ a:[['不想麻煩人，自己下床走',0,'recovery-no','恢復室護理師','阿伯，不可以自己下床喔！麻醉後旁邊一定要有人陪才可以下來。','自己下床容易跌倒',''],
+ ['跟恢復室護理師說頭暈',1,'recovery-ok','恢復室護理師','那我請家屬幫你借輪椅，這樣比較安全。','不舒服，一定要說','']]},
 // after:兩個選項的台詞講完後都接播這段(恢復室護理師唸安全提醒);做法 tools/home-nurse.sh
 {n:'回家後',after:['video/home-nurse.mp4','恢復室護理師',[[0,'呼吸困難、叫不醒，立即撥 119。'],[6.33,'劇烈或加重的胸痛、腹痛，吐血或大量血便，請立即到急診。'],[13.92,'不要自行開車。'],[16.62,'其他持續不適，請聯絡檢查單位。'],[21.33,'花蓮慈院總機 03-8561825，請轉檢查單位。']],'恢復室護理師一邊說明一邊比手勢：舉起手機、手放在肚子上、伸手比停、攤開手掌，旁邊出現 119、急診、不要開車和醫院總機的圖'],img:'car',alt:'阿伯坐在車裡看著窗外，山、房子和電線桿一直往後移動',nurse:'pacu-front',who:'阿伯',line:'檢查做完了，我要找朋友聊天。',
  q:'回到家，<br>可以騎車出門嗎？',t:'阿伯覺得自己精神不錯，想騎機車去聊天。',
- a:[['精神很好，可以騎車出門',0,'home-no','兒子','爸～今天不要騎機車去找朋友聊天哦！','麻醉後 24 小時內不要騎車','就算覺得清醒，反應仍可能比平常慢。麻醉後至少 24 小時內不要騎車或開車。'],
- ['今天在家好好休息',1,'home-tv','兒子','回家好好休息，我陪你。','回家後，請親友陪伴','麻醉後至少 24 小時內請有成人陪伴，不開車、不騎車、不喝酒、不操作機械，也不簽重要文件。若院方要求更久，請依指示。']]},
+ a:[['精神很好，可以騎車出門',0,'home-no','兒子','爸～今天不要騎機車去找朋友聊天哦！','麻醉後 24 小時內<br>不要騎車',''],
+ ['今天在家好好休息',1,'home-tv','兒子','回家好好休息，我陪你。','回家後，請親友陪伴','']]},
 // solo:沒有選項的關卡,進來就播 film;再回來時停在最後一個畫面,要聽再按「重看動畫」
 {n:'終章',img:'slogan',solo:1,film:['video/slogan.mp4','大家一起說','','八個角色一起說：不吃不喝肚子清，藥物遵守醫囑停，回家有人陪同行，花蓮慈院關心您！']},
 {n:'確認單',end:1,q:'準備好了嗎？',t:'確認一項再勾一項。還沒填完也能先存圖，補齊後請重新儲存。'},
@@ -675,7 +675,7 @@ const draw=()=>{
   h=`<h2>${n===all&&!$('warn').textContent?'已完成自我確認':c.q}</h2><p>${n===all&&!$('warn').textContent?'請再核對通知單。能不能做檢查，仍以醫護人員評估為準。':c.t}</p><p id="count"><b>已準備 ${n} / ${all} 項</b></p>`+(n&&n<all?`<p><b>還沒完成：</b>${left.map(x=>x[1]).join('、')}</p>`:'')+(miss.length?`<details id="rev"${open?' open':''}><summary>想再複習一下</summary><div class="miss">${miss.map(([x,i])=>`<button class="sub" data-go="${i}">${x.n}</button>`).join('')}</div></details>`:'')+`<button class="sub" id="again">從頭開始</button><div class="go">${back}<button class="main" id="save">存成圖片</button></div><button class="sub" data-go="11">第 11 步・參考文獻資料 →</button>`;
  }else if(a){
   cls=a[1]?'yes':'no';setArt(pic(w[0],w===filmOf()?w[3]:a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span><button class="spot" id="replay">${film?'重看動畫':'再聽一次'}</button>`;cap();
-  h=`<span class="mark">${a[1]?'答對了！':'沒關係，我們一起來看看'}</span>${a[5]?`<h2>${a[5]}</h2><p>${a[6]}</p>`:''}${hints[st.s]||""}${filmBtn(c)}<div class="go">${a[1]?`<button class="sub" id="retry">上一步</button>`+next:`<button class="main" id="retry">我知道了，再試一次</button>`}</div>`;
+  h=`<span class="mark">${a[1]?'答對了！':'沒關係，我們一起來看看'}</span>${a[5]?`<h2>${a[5]}</h2>`:''}${hints[st.s]||""}${filmBtn(c)}<div class="go">${a[1]?`<button class="sub" id="retry">上一步</button>`+next:`<button class="main" id="retry">我知道了，再試一次</button>`}</div>`;
  }else{
   if(w)setArt(pic(w[0],w[3]));else setArt(artOf(c)+(c.h?c.h.map((x,i)=>(x[3]?`<i class="lead" style="${x[3]}"></i>`:'')+`<button class="spot" data-h="${i}" style="${x[2]}">${x[0]}</button>`).join(''):''));
   const sp=c.h&&st.spot!==null?c.h[st.spot]:null; // 點了麻醉過程的東西:字幕換成麻醉專科護理師的說明
@@ -733,6 +733,12 @@ const speak=(from=0)=>{
  c.onended=()=>{unduck();if(loop){c.currentTime=loop;play(c)}};
  c.play().catch(e=>{if(run!==chapterRun||c!==sayClip()||e.name!=='NotAllowedError')return;unduck();c.muted=true;if(loop)c.currentTime=loop;play(c)}); // 瀏覽器不准自動出聲時改成無聲播放
 };
+// 手機點一下影片就暫停或播放:iPhone 點影片不一定會送出 click,而且手指按下時按鈕剛好浮出來,click 會落在按鈕上變成按兩次,所以改用手指離開的那一刻判斷
+const tapFilm=(g,hit,go)=>{let d=null,last=-1e9;
+ g.addEventListener('pointerdown',e=>{last=-1e9;d=e.isPrimary&&e.pointerType!=='mouse'&&hit(e.target)?[e.clientX,e.clientY,e.timeStamp]:null},true);
+ g.addEventListener('pointercancel',()=>{d=null});
+ g.addEventListener('pointerup',e=>{if(!d)return;const [x,y,t]=d;d=null;if(Math.hypot(e.clientX-x,e.clientY-y)>12||e.timeStamp-t>800)return;last=performance.now();go()});
+ g.addEventListener('click',e=>{if(performance.now()-last<600){e.stopPropagation();e.preventDefault()}},true)};
 // 衛教動畫的暫停、倒退、快轉:畫面和語音一起動
 const isFilm=()=>document.querySelector('.left.film #clip');
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -742,11 +748,12 @@ const ctl=()=>{const c=isFilm();if(!c)return;const d=c.duration||0,p=c.paused;
 // 2 秒沒動作就把中間三顆按鈕收起來(暫停時也是),播放中連進度條一起收;點影片、移動滑鼠、按鍵盤會再出現
 let idle;const wake=()=>{$('art').classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{$('art').classList.remove('act');const c=isFilm();if(c&&!c.paused)$('art').classList.add('idle')},2000)};
 $('art').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')$('art').classList.add('act');wake()});
-$('art').addEventListener('pointerleave',()=>$('art').classList.remove('act'));
+$('art').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('art').classList.remove('act')}); // 手指離開螢幕也會觸發 pointerleave,按鈕要留 2 秒才按得到
 for(const e of ['pointerdown','focusin','keydown'])$('art').addEventListener(e,()=>{$('art').classList.add('act');wake()});
 const sync=()=>{const c=isFilm(),t=c.currentTime;if(c.matches('.say')){bgm.volume=c.paused?1:.4;return} // 無聲動畫的台詞是另一個音檔
  if(!c.paused&&t<(voice.duration||0)-.05){voice.currentTime=t;bgm.volume=.4;play(voice)}else{voice.pause();unduck()}};
 const toggle=()=>{const c=isFilm();if(c.paused){if(c.ended)c.currentTime=0;if(bgm.paused)play(bgm);play(c)}else c.pause();sync()};
+tapFilm($('art'),x=>x.id==='clip'&&!!isFilm(),toggle);
 const seek=t=>{const c=isFilm(),end=c.ended;c.currentTime=Math.max(0,Math.min(t,(c.duration||0)-.05));if(end)play(c);sync();ctl()};
 for(const e of ['play','pause','timeupdate','ended','loadedmetadata','emptied'])document.addEventListener(e,x=>{if(x.target.id==='clip'){if(e==='play'){
  const v=x.target;v.dataset.on=1;
@@ -764,7 +771,7 @@ const keep=[],preload=()=>{if(keep.length)return;for(const n of new Set(S.flatMa
  for(const c of S)if(!c.end&&!c.solo)for(const k of [c.talk?'':c.img,...(c.h||[]).map((_,i)=>`${c.img}-h${i+1}`),...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
 let cut=null;
 // 開場:[開始秒數, 字幕]、HOWAT(操作說明開始的秒數),都照 tools/intro.sh 印出的數字
-const INTRO=[[2.2,'您好，我是花蓮慈濟醫院的麻醉專科護理師。'],[6.8,'接下來，由我陪您一起認識麻醉胃鏡和大腸鏡檢查。'],[14.4,'首先，麻醉科醫師會評估您的身體狀況。'],[20.8,'接著，我會說明檢查前要做好哪些準備。'],[27.2,'檢查當天，帶您看看麻醉是怎麼進行的。'],[33.7,'檢查結束後，也會提醒您回家要注意的事。'],[38,'現在，先來看看怎麼操作吧！'],[43.5,'請先打開聲音。'],[45.6,'看完動畫，用手指點選答案。'],[53.4,'選錯沒關係，可以再試一次哦！']],HOWAT=40.8,iv=$('intro-v'),ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};let icon='';
+const INTRO=[[2.2,'您好，我是花蓮慈濟醫院的麻醉專科護理師。'],[6.8,'接下來，由我陪您一起認識麻醉胃鏡和大腸鏡檢查。'],[14.4,'首先，麻醉科醫師會評估您的身體狀況。'],[20.8,'接著，我會說明檢查前要做好哪些準備。'],[27.2,'檢查當天，帶您看看麻醉是怎麼進行的。'],[33.7,'檢查結束後，也會提醒您回家要注意的事。'],[38,'現在，先來看看怎麼操作吧！'],[43.9,'請先打開聲音。'],[48.7,'看完動畫，用手指點選答案。'],[66,'選錯沒關係，可以再試一次。'],[79.4,'操作說明就到這裡。'],[82.1,'準備好了，請按下面的按鈕，我們一起開始吧！']],HOWAT=40.8,NUDGE=82.1,iv=$('intro-v'),ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};let icon='';
 const introPlay=()=>{bgm.volume=.4;if(bgm.paused)play(bgm);iv.play().catch(e=>{if(!st.intro)return;if(e.name==='NotAllowedError'){iv.muted=true;play(iv)}else if(e.name!=='AbortError')introDone()})};
 const introOpen=(t=0)=>{st.intro=1;draw();up();iv.currentTime=t;iv.muted=muted;introPlay();introSync();$('intro-skip').focus({preventScroll:true})};
 const introDone=()=>{if(!st.intro)return;st.intro=0;iv.pause();const k=st.back;st.back=null;if(k==null)heard.clear();go(k??0)};
@@ -773,14 +780,14 @@ const introSkip=()=>{if(iv.currentTime<HOWAT-.05){iv.currentTime=HOWAT;introPlay
 const introSeek=t=>{iv.currentTime=Math.max(0,Math.min((iv.duration||0)-.05,t));introSync()};
 const introToggle=()=>{if(iv.ended)iv.currentTime=st.back==null?0:HOWAT;if(iv.paused)introPlay();else{iv.pause();bgm.pause()}};
 const introSync=()=>{const t=iv.currentTime,x=INTRO.filter(x=>x[0]<=t+.1).pop()?.[1]||'',h=t>=HOWAT-.05,i=iv.ended?'again':iv.paused?'play':'pause',k=h?st.back==null?'我知道了，開始':'回到剛才的地方':'跳過介紹';
- if($('intro-t').textContent!==x)$('intro-t').textContent=x;if($('intro-skip').textContent!==k)$('intro-skip').textContent=k;$('intro').classList.toggle('how',h);$('intro').classList.toggle('end',iv.ended);
+ if($('intro-t').textContent!==x)$('intro-t').textContent=x;if($('intro-skip').textContent!==k)$('intro-skip').textContent=k;$('intro').classList.toggle('how',h);$('intro').classList.toggle('end',iv.ended||t>=NUDGE);
  if(icon!==i){icon=i;$('i-pp').innerHTML=i==='pause'?ICON.pause:ICON.play;$('i-pp').setAttribute('aria-label',{pause:'暫停',play:'播放',again:'再看一次'}[i])}
  if(iv.duration){$('i-seek').value=t/iv.duration*1000;$('i-seek').setAttribute('aria-valuetext',mmss(t));$('i-time').textContent=mmss(t)+' / '+mmss(iv.duration)}};
 // 按鈕出現 2 秒後淡出(暫停或播放都一樣);進度條播放時淡出、暫停時留著,和關卡動畫相同
 let iIdle;const iWake=(show=1)=>{const x=$('intro').classList;x.remove('idle');if(show)x.add('act');clearTimeout(iIdle);iIdle=setTimeout(()=>{x.remove('act');if(!iv.paused)x.add('idle')},2000)};
 {const g=document.querySelector('#intro .stage');g.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')iWake()});for(const e of ['pointerdown','focusin','keydown'])g.addEventListener(e,()=>iWake());for(const e of ['play','pause','ended'])iv.addEventListener(e,()=>iWake())}
 new ResizeObserver(()=>{const c=document.querySelector('#intro .cap').offsetHeight;if(c)$('intro').style.setProperty('--ih',c+'px')}).observe(document.querySelector('#intro .cap'));
-for(const e of ['timeupdate','play','pause','ended','seeked','loadedmetadata'])iv.addEventListener(e,introSync);iv.addEventListener('error',introDone);iv.onclick=introToggle;$('i-seek').oninput=e=>introSeek(e.target.value/1000*(iv.duration||0));
+for(const e of ['timeupdate','play','pause','ended','seeked','loadedmetadata'])iv.addEventListener(e,introSync);iv.addEventListener('error',introDone);iv.onclick=introToggle;tapFilm(document.querySelector('#intro .stage'),x=>x===iv,introToggle);$('i-seek').oninput=e=>introSeek(e.target.value/1000*(iv.duration||0));
 let ivCut=false;
 document.addEventListener('visibilitychange',()=>{if(st.intro){if(document.hidden){ivCut=!iv.paused;iv.pause();bgm.pause()}else if(ivCut)introPlay();return}if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;bgm.pause();hush()}else if(st.s>=0&&!S[st.s].end){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}}});
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再聽一次」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算

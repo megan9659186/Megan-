@@ -53,7 +53,8 @@ l=line([(571,740),(556,900)],1.6)[...,None];leg[...,:3]=leg[...,:3]*(1-l)+INKC*l
 for y in range(690,734):leg[y]=leg[736]
 KN=1130;TH,SH=small(cut(leg,((yy>692)*np.clip(KN+30-yy,0,1)))),small(cut(leg,np.clip(yy-KN+30,0,1)))
 def dark(pc,f):im,o=pc;a=np.asarray(im).astype(np.float32);a[...,:3]*=f;return Image.fromarray(a.astype(np.uint8),'RGBa'),o
-TH2,SH2,ARM2=dark(TH,.72),dark(SH,.72),dark(ARMS,.8);HIP,KNEE,SHO=(498,705),(472,KN),(481,372)
+# 另一側的手臂只留一點暖色陰影,太暗會像另一種膚色(2026-12-24 Megan)
+TH2,SH2,ARM2=dark(TH,.72),dark(SH,.72),dark(ARMS,np.array([.97,.935,.89],np.float32));HIP,KNEE,SHO=(498,705),(472,KN),(481,372)
 def rot(p,o,at,a):x,y=(p[0]-o[0])*K,(p[1]-o[1])*K;a=radians(a);return at[0]+cos(a)*x-sin(a)*y,at[1]+sin(a)*x+cos(a)*y
 STEP=2*(1519-705)*K*sin(radians(19))   # 一步的長度
 def walker(cv,x,y,ph,amp,sx=1):          # ph:每步 pi;amp 0 站好
@@ -203,7 +204,10 @@ def zoom(im,z,cx=.5,cy=.5):w,h=im.width/z,im.height/z;x,y=(im.width-w)*cx,(im.he
 
 # ---------- 時間表 ----------
 def wav(n):w=wave.open(P+f'tools/intro/{n}.wav');a=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768;sr=w.getframerate();m=int(len(a)*48000/sr);return np.interp(np.arange(m)*sr/48000,np.arange(len(a)),a)
-A={f'w{i}':wav(f'w{i}') for i in range(1,8)};A.update({f'h{i}':wav(f'h{i}') for i in (1,2,3)})
+A={f'w{i}':wav(f'w{i}') for i in range(1,8)};
+def slow(a,k):               # 語速變慢、音調不變
+    p=subprocess.run([FF,'-loglevel','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af',f'atempo={k}','-f','f32le','-'],input=a.astype(np.float32).tobytes(),stdout=subprocess.PIPE).stdout;return np.frombuffer(p,np.float32)
+A.update({f'h{i}':slow(wav(f'h{i}'),.84) for i in (1,2,3,4,5)})   # 操作說明給長輩看,說慢一點
 for k_,a in A.items():j=np.where(np.abs(a)>.01)[0];A[k_]=a[max(0,j[0]-1200):j[-1]+3000]
 # h2、h3 在逗號處切成兩段,中間留時間給示範
 def split(a):
@@ -213,7 +217,7 @@ def split(a):
         if .2*len(q)<i<.85*len(q) and c>best[0]:best=(c,i)
     m=(best[1]-best[0]//2)*480;return a[:m],a[m:]
 for h in ('h2','h3'):A[h+'a'],A[h+'b']=split(A.pop(h))
-A={k:A[k] for k in ('w1','w2','w3','w4','w5','w6','w7','h1','h2a','h2b','h3a','h3b')}
+A={k:A[k] for k in ('w1','w2','w3','w4','w5','w6','w7','h1','h2a','h2b','h3a','h3b','h4','h5')}
 WALK0,WALK,TURN=1.7,1.75,.42;TT={};EE={};WK=[];t=WALK0+.15
 def say(n,g):
     global t
@@ -221,8 +225,10 @@ def say(n,g):
 say('w1',.35);say('w2',.3)
 for n in ('w3','w4','w5','w6'):t+=.5;WK.append((t,t+WALK));t+=WALK;say(n,.4)
 say('w7',.45);t+=.5;WK.append((t,t+WALK));t+=WALK
-say('h1',.5);DM={'watch':t+.45};say('h2a',.7);t+=.9;DM['quiz']=t;say('h2b',.35);DM['tap1']=t+.15
-t+=1.9;DM['quiz2']=t;DM['tap2']=t+1.15;t+=1.3;say('h3a',.35);say('h3b',.25);DM['tap3']=t+.1;DM['tap4']=t+1.55;t+=3.1
+# 操作說明:每一步都說完、停一下,才換下一步(2026-12-24 Megan:長輩來不及看)
+say('h1',.9);t+=2.6;DM={'watch':t};say('h2a',.6);t+=2.6;DM['quiz']=t;say('h2b',1.3);t+=1.3;DM['tap1']=t
+t+=4.2;DM['quiz2']=t;t+=3.0;DM['tap2']=t;say('h3a',1.3);t+=1.6;say('h3b',.2);t+=.9;DM['tap3']=t;t+=3.9;DM['tap4']=t;t+=3.4
+say('h4',0);say('h5',.7);t+=1.2   # 結尾:告訴病人說明結束、可以按開始了
 DUR=round((t+.4)*FPS)/FPS;N=round(DUR*FPS)
 def lips(a):
     h=2000;r=np.array([np.sqrt((a[i:i+h]**2).mean()) for i in range(0,len(a),h)]);r=r/(np.percentile(r,92)+1e-6);r=np.convolve(np.pad(r,1,'edge'),[.25,.5,.25],'valid');g=np.where(r<.17,0,np.where(r<.62,1,2));o=[];c,k,n=0,9,0
@@ -239,28 +245,28 @@ def mouth(t):
 ease=lambda p,r=.18:(lambda p:(p*p/(2*r) if p<r else p-r/2 if p<1-r else (1-r)-(1-p)**2/(2*r))/(1-r))(min(1,max(0,p)))
 def cam(t):return sum(ease((t-a)/(b-a))*(W if i==0 else GAP_) for i,(a,b) in enumerate(WK))
 NX=236;NY=52
-BL=[TT[n]+d for n,d in (('w1',1.35),('w2',1.0),('w2',3.9),('w3',2.6),('w4',2.4),('w5',1.0),('w6',2.7),('w7',1.0))]+[EE['w1']+.05,EE['h1']+.3,EE['h2a']+.4,DM['tap1']+.7,EE['h3a']+.1,DM['tap4']+.8]
+BL=[TT[n]+d for n,d in (('w1',1.35),('w2',1.0),('w2',3.9),('w3',2.6),('w4',2.4),('w5',1.0),('w6',2.7),('w7',1.0))]+[EE['w1']+.05,EE['h1']+.3,EE['h1']+2.2,EE['h2a']+.5,EE['h2a']+2.3,EE['h2b']+.5,DM['tap1']+1.2,DM['quiz2']+.6,DM['tap2']-.4,EE['h3a']+.8,EE['h3b']+.5,DM['tap3']+1.8,DM['tap4']+.9,DM['tap4']+2.9,EE['h4']+.2,TT['h5']+1.6,EE['h5']+.3]
 ST=[(TT['w3']+.1,EE['w3']),(TT['w4']+.1,EE['w4']),(TT['w5']+.1,EE['w5']),(TT['w6']+.1,EE['w6']),(TT['h1'],DM['watch']+.3)]
 def gest(t):return max(ss((t-a)/.6)*ss((b-.1-t)/.8) for a,b in ST+[(TT['w2']+.9,EE['w2']-.3)])
 DEMO=P+'tools/intro/demo/';dm=lambda n:Image.open(DEMO+n+'.jpg').convert('RGB').resize((PW,PH),Image.LANCZOS)
 DI={n:dm(n) for n in ['sound0','sound1','sound2','quiz','ok','no']+[f'watch{i:02d}' for i in range(24)]};RC=json.load(open(DEMO+'rects.json'))
 hd=Image.open(DEMO+'hand.png');HAND=hd.resize((150,150),Image.LANCZOS);TIP=(22.5/48,6.5/48)
 def demo(t):                 # 操作示範:喇叭 → 看動畫 → 點答案 → 選錯再試一次
-    m=DM;cut_=[(-9,None),(m['watch'],'w'),(m['quiz'],'quiz'),(m['tap1']+.3,'ok'),(m['quiz2'],'quiz'),(m['tap2']+.3,'no'),(m['tap3']+.3,'quiz'),(m['tap4']+.3,'ok')];n=[c for c in cut_ if c[0]<=t][-1]
+    m=DM;cut_=[(-9,None),(m['watch'],'w'),(m['quiz'],'quiz'),(m['tap1']+.75,'ok'),(m['quiz2'],'quiz'),(m['tap2']+.75,'no'),(m['tap3']+.75,'quiz'),(m['tap4']+.75,'ok')];n=[c for c in cut_ if c[0]<=t][-1]
     def pic(c,t):
         if c[1] is None:return DI['sound%d'%(int(max(0,t-TT['h1'])*3.2)%3 if t>TT['h1'] else 2)]
-        return DI['watch%02d'%min(23,int((t-c[0])*12))] if c[1]=='w' else DI[c[1]]
-    im=pic(n,t);i=cut_.index(n);f=ss((t-n[0])/.22)
+        k=int(max(0,t-c[0])*9)%46;return DI['watch%02d'%(k if k<24 else 46-k)] if c[1]=='w' else DI[c[1]]
+    im=pic(n,t);i=cut_.index(n);f=ss((t-n[0])/.4)
     if i and f<1:im=Image.blend(pic(cut_[i-1],n[0]),im,f)
     im=im.copy();top=None
-    for k,at0,come in (('ok',m['tap1'],.9),('no',m['tap2'],.8),('retry',m['tap3'],.9),('ok',m['tap4'],.8)):
-        if at0-come<=t<at0+.75:
-            u=ss((t-at0+come)/(come-.12));x,y=RC[k][0]*PW+30,RC[k][1]*PH+4;bx,by=PW*.86,PH*1.12;d=t-at0
-            if 0<=d<.45:
-                l=Image.new('RGBA',im.size);g=ImageDraw.Draw(l);R=14+d*110;g.ellipse((x-R,y-R,x+R,y+R),outline=(214,82,38,int(255*(1-d/.45))),width=9);im.paste(l,(0,0),l)
+    for k,at0,come in (('ok',m['tap1'],1.9),('no',m['tap2'],1.7),('retry',m['tap3'],1.7),('ok',m['tap4'],1.7)):
+        if at0-come<=t<at0+1.1:
+            u=ss((t-at0+come)/(come-.3));x,y=RC[k][0]*PW+30,RC[k][1]*PH+4;bx,by=PW*.86,PH*1.12;d=t-at0
+            if 0<=d<.75:
+                l=Image.new('RGBA',im.size);g=ImageDraw.Draw(l);R=14+d*70;g.ellipse((x-R,y-R,x+R,y+R),outline=(214,82,38,int(255*(1-d/.75))),width=9);im.paste(l,(0,0),l)
                 bw,bh=RC[k][2]*PW/2,RC[k][3]*PH/2;g2=ImageDraw.Draw(im);cx,cy=RC[k][0]*PW,RC[k][1]*PH
-                if d<.3:g2.rounded_rectangle((cx-bw,cy-bh,cx+bw,cy+bh),8,outline=(232,120,40),width=6)
-            pr=1-.12*max(0,1-abs(d-.02)/.12);o=1-ss((d-.4)/.3);h=HAND.resize((int(150*pr),)*2,Image.BICUBIC)
+                if d<.75:g2.rounded_rectangle((cx-bw,cy-bh,cx+bw,cy+bh),8,outline=(232,120,40),width=6)
+            pr=1-.12*max(0,1-abs(d-.04)/.2);o=1-ss((d-.75)/.3);h=HAND.resize((int(150*pr),)*2,Image.BICUBIC)
             if o<1:h=h.copy();h.putalpha(h.getchannel('A').point(lambda v:int(v*o)))
             X,Y=bx+(x-bx)*u,by+(y-by)*u;top=(h,int(X-TIP[0]*h.width),int(Y-TIP[1]*h.height))
     return im,top
