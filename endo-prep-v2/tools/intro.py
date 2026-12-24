@@ -96,14 +96,56 @@ for i in range(5):
         for j,m in ((i,mouthM),)*(i>0)+((5,eyeM),)*bl:
             z=warp(j,*b[1:]);rg=(m>.02)&(m<.6)&(z[...,3]>.9)&(Href[...,0]>.7);g=np.median(Href[rg][:,:3],0)/np.median(z[rg][:,:3],0);kk=(m*Href[...,3])[...,None];o[...,:3]=o[...,:3]*(1-kk)+np.clip(z[...,:3]*g,0,1)*kk
         a=np.zeros_like(FRONT);a[Y0:Y1,X0:X1]=o;a[...,3]*=1;FACE[i,bl]=small(a)
-# 攤手的手臂:取自手臂圖,左右翻;手肘以上、以下分兩片
+# 攤手的手臂:取自手臂圖,左右翻
 sheet=arr(Image.open(D+'吃喝_5護理師手臂.png').transpose(Image.FLIP_LEFT_RIGHT));ex=sheet[...,1]-np.maximum(sheet[...,0],sheet[...,2]);sheet[...,3]=1-np.clip((ex-.05)/.6,0,1);sheet[...,1]=np.minimum(sheet[...,1],np.maximum(sheet[...,0]*.78,sheet[...,2]))
 sx0,sy0=1774-1290,500;s2=sheet[sy0:sy0+290,sx0:sx0+400];EL=(1774-1224-sx0,738-sy0);AS=.86
 g=np.median(FRONT[(fa>.98)&(yy>600)&(yy<720)][:,:3],0)/np.median(s2[(s2[...,3]>.95)&(s2[...,0]>.7)][:,:3],0);s2[...,:3]=np.clip(s2[...,:3]*g,0,1)
 EB=(652,590);big=arr(img(s2).transform(SZ,Image.AFFINE,(1/AS,0,EL[0]-EB[0]/AS,0,1/AS,EL[1]-EB[1]/AS),Image.BICUBIC));big[...,3]*=(xx>EB[0]-90)&(yy>EB[1]-230)&(xx<EB[0]+300)&(yy<EB[1]+70)
-dg=(xx-EB[0])+(yy-EB[1]);dsc=np.hypot(xx-EB[0],yy-EB[1])<17
-JD=np.zeros_like(FRONT);rr=np.hypot(xx-EB[0]-0,yy-EB[1]);JD[...,:3]=np.where(rr[...,None]<24.5,np.median(FRONT[(fa>.98)&(yy>600)&(yy<720)][:,:3],0),np.array([.45,.27,.16]));JD[...,3]=np.clip(26.5-rr,0,1);JOINT=small(JD);JD[...,:3]=np.median(FRONT[(fa>.98)&(yy>600)&(yy<720)][:,:3],0);JD[...,3]=np.clip((25-rr)/7,0,1);JTOP=small(JD)
-UP=small(cut(big,np.maximum(np.clip(.5-dg,0,1),0)*(yy<EB[1]+40)));FO=small(cut(big,np.maximum(np.clip(dg+.5,0,1),dsc)))
+# 整隻手臂不剪開:以肘窩 PV 為軸,用極座標把同一張圖連續彎曲(d=0 原圖的彎度,84 垂下)。
+# 2026-12-24 Megan:剪成兩片加圓片會像球、上下臂有空洞 → 不可再用圓片補關節
+PV=(674,569);AX0,AY0,AX1,AY1=590,400,950,930;bpm=big[AY0-30:AY1,AX0-20:AX1+30].copy();bpm[...,:3]*=bpm[...,3:]
+def samp(a,x,y):
+    x=np.clip(x,0,a.shape[1]-1.001);y=np.clip(y,0,a.shape[0]-1.001);i,j=x.astype(int),y.astype(int);u,v=(x-i)[...,None],(y-j)[...,None];return (a[j,i]*(1-u)+a[j,i+1]*u)*(1-v)+(a[j+1,i]*(1-u)+a[j+1,i+1]*u)*v
+sst=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1));PF,PU=35.,205.;cu=lambda v,n,d:np.maximum(.02,np.cos(np.radians(v-n)))/d
+PH_=np.arange(20,221.);_r=np.arange(20,95,.25)[None];_t=np.radians(PH_)[:,None];_a=samp(bpm,PV[0]+_r*np.cos(_t)-AX0+20,PV[1]+_r*np.sin(_t)-AY0+30)[...,3]
+RS_=np.array([_r[0][np.where(q>.5)[0][-1]] for q in _a]);RS_=np.convolve(np.pad(RS_,2,'edge'),np.ones(5)/5,'valid')      # 原圖手肘外緣到軸心的距離
+def bend(d,h,rows=None,tex=None):     # h:0 粗細長短對齊垂放的手臂,1 照原圖;回傳預乘 alpha 的圖
+    X,Y=np.meshgrid(np.arange(AX0,AX1,.5,np.float32),np.arange(AY0,AY1,.5,np.float32))
+    if rows is not None:     # 每一列左右緣對到垂放時的左右緣
+        L,R=(np.interp(Y[:,0],RY,q)[:,None] for q in rows);l=RL_(Y[:,:1])*(1-h)+L*h;r=RR_(Y[:,:1])*(1-h)+R*h;X=L+(X-l)*(R-L)/(r-l)
+    dx,dy=X-PV[0],Y-PV[1];r=np.hypot(dx,dy);th=(np.degrees(np.arctan2(dy,dx))+75)%360-75
+    u=np.linspace(0,1,200);n=PU-PF;c=n-d;ph=PF+n*u;tt=PF+d+c*(3*u*u-2*u**3)+n*(u-2*u*u+u**3)+n*(u**3-u*u)      # 兩端斜率 1、中間壓縮
+    f=np.where(th<PF+d,th-d,np.where(th>PU,th,np.interp(th,tt,ph)))
+    mid=(th>=PF+d)&(th<=PU);q=np.clip((th-PF-d)/(PU-PF-d),0,1);iu,ifo=cu(th,169.8,40.9),cu(th,90+d,51.)
+    src=1/np.interp(f,PH_,RS_);w=float(sst(d/60));k=sst(q);tgt=src*(1-w)+(ifo*(1-k)+iu*k)*w;win=sst(q/.18)*sst((1-q)/.18);rs=r*np.where(mid,(tgt/src)**win,1)
+    xs,ys=PV[0]+rs*np.cos(np.radians(f)),PV[1]+rs*np.sin(np.radians(f));e=(1-h)*78;fo=f<PF+1e-3;xs=np.where(fo&(rs>45),np.where(xs>800+e,xs-e,np.where(xs>748,748+(xs-748)*52/(52+e),xs)),xs)
+    o=samp(bpm if tex is None else tex,xs-AX0+20,ys-AY0+30);o[(th<d-14)|(th>284)]=0;return o
+RY=np.arange(470,790,5.);RL_=lambda y:np.interp(y,[478,560,590,600,650,700,740,770],[613,622,621,622,634,645,650,651]);RR_=lambda y:np.interp(y,[540,555,575,605,700,740,770],[655,656,661,671,671,673,682])
+_b=bend(84,0)[...,3];_e=[(lambda i:(AX0+i[0]*.5,AX0+i[-1]*.5) if len(i) else (np.nan,)*2)(np.where(_b[int((y-AY0)*2)]>.5)[0]) for y in RY];ROWS=[np.convolve(np.pad(np.array(q),2,'edge'),np.ones(5)/5,'valid') for q in zip(*_e)]
+# 垂放的手臂換算到同一張圖的座標(REST),攤手 → 垂放是連續變形,放下時手掌不會一格就換掉
+def fwd(x,y):                # 圖的座標 → 垂放時的畫面座標(bend(84,0) 的反運算)
+    d=84;x=np.where(x>800,x+78,np.where(x>748,748+(x-748)*130/52,x));dx,dy=x-PV[0],y-PV[1];r=np.hypot(dx,dy);f=(np.degrees(np.arctan2(dy,dx))+75)%360-75
+    u=np.linspace(0,1,200);n=PU-PF;c=n-d;tt=PF+d+c*(3*u*u-2*u**3)+n*(u-2*u*u+u**3)+n*(u**3-u*u);th=np.where(f<PF,f+d,np.where(f>PU,f,np.interp(f,PF+n*u,tt)))
+    q=np.clip((th-PF-d)/(PU-PF-d),0,1);k=sst(q);tgt=cu(th,90+d,51.)*(1-k)+cu(th,169.8,40.9)*k;ra=(tgt*np.interp(f,PH_,RS_))**(sst(q/.18)*sst((1-q)/.18));r=r/np.where((f>=PF)&(f<=PU),ra,1)
+    X,Y=PV[0]+r*np.cos(np.radians(th)),PV[1]+r*np.sin(np.radians(th));L,R=(np.interp(Y,RY,q_) for q_ in ROWS);l,rr_=RL_(Y),RR_(Y);return l+(X-L)*(rr_-l)/(R-L),Y
+_gx,_gy=np.meshgrid(np.arange(bpm.shape[1])+AX0-20.,np.arange(bpm.shape[0])+AY0-30.);_X,_Y=fwd(_gx,_gy)
+_f=cut(FRONT,fa*(1-side));_f[...,:3]*=_f[...,3:];REST=samp(_f,_X,_Y);REST[(_gy<548)&(_gx>690)]=0;_top=np.clip((_Y-474)/10,0,1)[...,None]
+_m=bpm[...,3:]>.3;_m=_m|np.roll(_m,1,0)|np.roll(_m,-1,0)|np.roll(_m,1,1)|np.roll(_m,-1,1);REST[_gx<786]*=_m[_gx<786]      # 手腕以上只留手臂輪廓以內,去掉邊緣雜點
+_t={};_hr=np.clip((_gx-792)/34,0,1);_hr=_hr*_hr*(3-2*_hr);_hy=588+np.clip(_gx-800,0,None)*.08
+def flip(a,w):               # 手掌以手腕到指尖為軸側轉,寬度變成 w 倍
+    k=1-(1-w)*_hr;return samp(a,_gx-AX0+20,_hy+(_gy-_hy)/k-AY0+30)
+def tex(c):                  # c:0 攤手(拇指在上) → 1 垂放(拇指在下),中間翻掌:先變窄、換面、再展開
+    if c<=0:return bpm
+    if c not in _t:
+        arm=bpm*(1-c*_top)+REST*c*_top;w=max(.42,abs(np.cos(np.pi*c)));m=float(sst((c-.44)/.12));hand=(flip(bpm,w)*(1-m) if m<1 else 0)+(flip(REST,w)*m if m>0 else 0)
+        k=np.clip((_gx-786)/10,0,1)[...,None];_t[c]=arm*(1-k)+hand*k
+    return _t[c]
+_c={}
+def armpc(g,sw):              # 攤手 g(0~1)、輕微擺動 sw 度 → 紙片(快取)
+    d=round((84*(1-g)-6*g+sw)*4)/4;h=round(float(sst(g/.55)),2);c=round((1-float(sst(g/.62)))*25)/25
+    if (d,h,c) not in _c:
+        o=bend(d,h,ROWS if h<1 else None,tex(c));im=Image.fromarray((np.clip(o,0,1)*255+.5).astype(np.uint8),'RGBa');n=(round(im.width/2*K),round(im.height/2*K));_c[d,h,c]=im.resize(n,Image.LANCZOS),(AX0,AY0)
+    return _c[d,h,c]
 NP=(511,232);FC=(511,700)
 def nurse(cv,x,y,t,m,bl,g,sx=1,nod=0):     # g:攤手 0~1
     o=(x,y+FC[1]*K);br=1+.004*sin(t*1.7);at=lambda p:(o[0]+sx*(p[0]-FC[0])*K,o[1]+br*(p[1]-FC[1])*K)
@@ -112,7 +154,7 @@ def nurse(cv,x,y,t,m,bl,g,sx=1,nod=0):     # g:攤手 0~1
     put(cv,BODY_,FC,o,0,sx,br)
     if g<=0:put(cv,FSLV,FC,o,0,sx,br)
     if g>0:
-        put(cv,JOINT,EB,at(EB),0,sx) if g<.97 else None;put(cv,UP,EB,at(EB),0,sx);put(cv,FO,EB,at(EB),84*(1-g)-6*g+1.5*sin(t*2.1)*g,sx);put(cv,JTOP,EB,at(EB),0,sx) if g<.93 else None;put(cv,FSLV,FC,o,0,sx,br)
+        put(cv,armpc(g,1.5*sin(t*2.1)*g),PV,at(PV),0,sx);put(cv,FSLV,FC,o,0,sx,br)
     q=at(NP);put(cv,FACE[m,bl],NP,(q[0],q[1]+nod*2),.9*sin(t*1.1)+nod*.8,sx)
 SHO2=(648,470);BODY_=small(BODY)
 
@@ -199,7 +241,7 @@ def cam(t):return sum(ease((t-a)/(b-a))*(W if i==0 else GAP_) for i,(a,b) in enu
 NX=236;NY=52
 BL=[TT[n]+d for n,d in (('w1',1.35),('w2',1.0),('w2',3.9),('w3',2.6),('w4',2.4),('w5',1.0),('w6',2.7),('w7',1.0))]+[EE['w1']+.05,EE['h1']+.3,EE['h2a']+.4,DM['tap1']+.7,EE['h3a']+.1,DM['tap4']+.8]
 ST=[(TT['w3']+.1,EE['w3']),(TT['w4']+.1,EE['w4']),(TT['w5']+.1,EE['w5']),(TT['w6']+.1,EE['w6']),(TT['h1'],DM['watch']+.3)]
-def gest(t):return max(ss((t-a)/.45)*ss((b+.05-t)/.4) for a,b in ST+[(TT['w2']+.9,EE['w2']-.3)])
+def gest(t):return max(ss((t-a)/.6)*ss((b-.1-t)/.8) for a,b in ST+[(TT['w2']+.9,EE['w2']-.3)])
 DEMO=P+'tools/intro/demo/';dm=lambda n:Image.open(DEMO+n+'.jpg').convert('RGB').resize((PW,PH),Image.LANCZOS)
 DI={n:dm(n) for n in ['sound0','sound1','sound2','quiz','ok','no']+[f'watch{i:02d}' for i in range(24)]};RC=json.load(open(DEMO+'rects.json'))
 hd=Image.open(DEMO+'hand.png');HAND=hd.resize((150,150),Image.LANCZOS);TIP=(22.5/48,6.5/48)
