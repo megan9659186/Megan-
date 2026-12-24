@@ -1,0 +1,13 @@
+// 每一題選對:量打勾、音效、換畫面時間;選錯:不可有打勾和音效;兩種都要有藍色外框、停 2 秒才換畫面。用法:NODE_PATH=<有 playwright-core 的 node_modules> [URL=http://127.0.0.1:8791/] node tools/tick-check.cjs
+const {chromium}=require('playwright-core');(async()=>{const B=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=no-user-gesture-required']});
+await Promise.all([['橫',874,402,1],['直',393,660,1],['電腦',1366,700,0],['小',667,331,1]].map(async([n,w,h,T])=>{const c=await B.newContext({viewport:{width:w,height:h},hasTouch:!!T,isMobile:!!T});const p=await c.newPage(),E=[],R=[];p.on('pageerror',e=>E.push(e.message));p.on('response',x=>x.status()>=400&&E.push(x.url()));
+await p.addInitScript(()=>{window.__d=0;const o=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(/ding/.test(this.src))window.__d++;return o.call(this)}});
+await p.goto(process.env.URL||'http://127.0.0.1:8791/');const k=q=>p.evaluate(q=>document.querySelector(q)?.click(),q),W=t=>p.waitForTimeout(t);await k('#start');await W(300);await k('#intro-skip');await W(300);await k('#intro-skip');await W(400);
+for(const i of [1,2,3,4,5,7,8]){const N=i===4||i===5?3:2;for(let a=0;a<N;a++){await k(`#nav [data-s="${i}"]`);await W(250);await k('#skip');await W(250);
+ const T0=Date.now(),r=await p.evaluate(async a=>{const d0=__d,q=document.querySelector(`#choices [data-a="${a}"]`),h0=q.offsetHeight,t0=performance.now();q.click();q.click();const right=q.isConnected&&q.classList.contains('right');await new Promise(r=>setTimeout(r,400));const g=q.querySelector('.tick svg'),v=g?getComputedStyle(g).opacity:'-',ring=q.isConnected&&/solid/.test(getComputedStyle(q).outlineStyle);return{right,ring,ding:__d-d0,v,h:q.isConnected?q.offsetHeight===h0:1}},a);
+ if(r.right&&(i===1||i===4||i===8))await p.screenshot({path:`${process.env.OUT||"."}/k-${n}-${i}.png`});
+ await p.waitForFunction(()=>document.querySelector('#quiz').hidden,null,{timeout:3000});const dt=Date.now()-T0;const mk=await p.evaluate(()=>/答對了|一起來看看/.test(document.querySelector('#main').innerText)?'有提示':'');
+ const ok=r.right?(r.ding===1&&r.v==='1'&&r.h&&!mk&&r.ring&&dt>1850&&dt<2400):(r.ding===0&&r.v==='-'&&r.ring&&!mk&&dt>1850&&dt<2400);R.push(ok?'✓':`✗${i}-${a}${JSON.stringify(r)}${mk}${dt}`)}}
+// 打勾後馬上離開,不可跳回
+await k('#nav [data-s="2"]');await W(250);await k('#skip');await W(200);await k('#choices [data-a="1"]');await W(150);await k('#nav [data-s="5"]');await W(2400);const s=await p.evaluate(()=>[document.querySelector('#step').textContent,document.querySelector('#main').matches('.asking')]);
+console.log(n,R.join(''),'離開後',s.join(),'錯誤',E)}));await B.close()})()
