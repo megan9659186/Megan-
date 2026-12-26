@@ -542,6 +542,8 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 .ev-card>:first-child{border-top:none}
 .ev-tog{flex:0 0 38px;height:36px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink2);font-size:14px;line-height:1;padding:0;cursor:pointer;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
 .ev-tog:active{background:var(--surface2)}
+.ev-ocr{margin-top:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--accent);border-color:var(--accent);color:#fff}
+.ev-ocr.busy{opacity:.55;pointer-events:none}
 </style>
 </head>
 <body>
@@ -811,6 +813,8 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
     <div class="hs-handle"><div class="hs-handle-bar"></div></div>
     <div class="hs-head"><div class="hs-date" id="evSheetTitle"></div></div>
     <div class="hs-body" id="evBody" style="max-height:74vh;overflow-y:auto">
+      <label class="ev-wide ev-ocr" id="ocrBtn"><span>📷 拍照或選照片，自動填入</span><input type="file" accept="image/*" style="display:none" onchange="evOcrPick(event)"></label>
+      <div class="ev-hint" id="ocrMsg"></div>
       <div class="field-label">名稱</div>
       <input class="ev-in" id="evTitle" type="text" maxlength="60">
       <div class="field-label">封面圖（可不放）</div>
@@ -2499,18 +2503,184 @@ function evCoverDraw(){
   const has=evImgOk(evCur.img);document.getElementById('evCoverTxt').textContent=has?'換一張':'選擇照片';
   document.getElementById('evCoverDel').style.display=has?'block':'none';
 }
+function evCrop(im){
+  const n=168,s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=n;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);
+  x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,n,n);return c.toDataURL('image/jpeg',.8);
+}
 function evPickImg(ev){
   const f=ev.target.files[0],cur=evCur;if(!f||!cur)return;
   const url=URL.createObjectURL(f),im=new Image();ev.target.value='';
   im.onload=function(){
-    const n=168,s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=n;
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);
-    x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,n,n);URL.revokeObjectURL(url);
-    if(evCur!==cur)return;cur.img=c.toDataURL('image/jpeg',.8);evErr('');evCoverDraw();
+    const d=evCrop(im);URL.revokeObjectURL(url);
+    if(evCur!==cur)return;cur.img=d;evErr('');evCoverDraw();
   };
   im.onerror=function(){URL.revokeObjectURL(url);if(evCur===cur)evErr('這張圖片讀不到，請換一張');};
   im.src=url;
 }
+/* ── 照片文字 → 欄位 ── */
+function ocrNorm(t){
+  t=String(t||'').replace(/[０-９Ａ-Ｚａ-ｚ：／．－～（）＠]/g,c=>c==='～'?'~':String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[–—―ー一](?=\s*(?:20\d\d|1[12]\d|\d{1,2}\s*[\/.月]))/g,'-').replace(/[〜∼]/g,'~').replace(/臺/g,'台');
+  /* 中文字之間、中文和數字之間的空白是辨識造成的 */
+  return t.split(/\r?\n/).map(l=>l.replace(/([\u3400-\u9fff（）()、，。：:「」《》・])[ \t]+(?=[\u3400-\u9fff（）()、，。：:「」《》・\d])/g,'$1').replace(/(\d)[ \t]+(?=[年月日時點:\/.\-~(])/g,'$1').replace(/([年月:\/.\-~])[ \t]+(?=\d)/g,'$1').trim()).filter(Boolean);
+}
+const OCR_WD='日一二三四五六';
+function ocrDates(line){
+  const out=[],re=/(?:(?:民國)?(20\d\d|1[12]\d)\s*[年.\/\-])?\s*(1[0-2]|0?[1-9])\s*([月.\/\-])\s*(3[01]|[12]\d|0?[1-9])(?!\d)\s*日?\s*(?:[(\[]?\s*(?:星期|週|周)?\s*([日一二三四五六])(?=[)\]\s~\-至到]|$)[)\]]?)?/g;let m;
+  while((m=re.exec(line))){
+    const before=line[m.index-1]||'';
+    if(/[\d:]/.test(before)&&!m[1])continue;
+    if(!m[1]&&m[3]!=='月'&&m[3]!=='/'&&!(m[3]==='.'&&/[~\-至到(]/.test(line)))continue;
+    if(/^\s*[:：]\d\d/.test(line.slice(re.lastIndex)))continue;
+    let y=m[1]?+m[1]:0;if(y&&y<200)y+=1911;
+    out.push({y,m:+m[2],d:+m[4],w:m[5]?OCR_WD.indexOf(m[5]):-1,i:m.index,e:re.lastIndex});
+  }
+  return out;
+}
+function ocrKey(o,y){const d=new Date(y,o.m-1,o.d);return d.getMonth()===o.m-1?dk(d):'';}
+/* 沒寫年份：先用星期對，再取離今天最近的未來 */
+function ocrYear(o,after){
+  if(o.y)return o.y;const n=new Date(),Y=n.getFullYear(),min=after||todayK();
+  const c=[Y,Y+1].filter(y=>ocrKey(o,y));
+  if(o.w>=0){const g=c.filter(y=>kd(ocrKey(o,y)).getDay()===o.w);if(g.length)return g.find(y=>ocrKey(o,y)>=min)||g[0];}
+  return c.find(y=>ocrKey(o,y)>=min)||Y;
+}
+const OCR_VENUE=[['故宮南院','其他'],['故宮博物院','台北'],['富邦美術館','台北'],['台北市立美術館','台北'],['北美館','台北'],['當代藝術館','台北'],['中正紀念堂','台北'],['國父紀念館','台北'],['歷史博物館','台北'],['華山1914','台北'],['華山文創','台北'],['松山文創','台北'],['松菸','台北'],['南港展覽館','台北'],['台大醫院','台北'],['張榮發','台北'],['世貿','台北'],['花蓮慈濟','花蓮'],['慈濟大學','花蓮'],['花蓮文創','花蓮'],['奇美博物館','其他'],['國立台灣美術館','其他'],['高雄市立美術館','其他']];
+function ocrPlace(lines){
+  let place='',city='';const all=lines.join('\n');
+  for(let i=0;i<lines.length&&!place;i++){
+    const m=lines[i].match(/(?:上課地點|展覽地點|展出地點|活動地點|課程地點|會議地點|舉辦地點|地\s*點|會\s*場|展\s*場|場\s*地|教\s*室|地\s*址)\s*[:：|｜\]】丨]?\s*(.*)$/);
+    if(m){let v=m[1].replace(/^[:：|｜\]】\s]+/,'');if(v.length<2&&lines[i+1]&&!ocrDates(lines[i+1]).length)v=lines[i+1];if(v.length>=2)place=v;}
+  }
+  const hv=OCR_VENUE.find(v=>place.includes(v[0]));if(hv&&place.indexOf(hv[0])<=2&&!/^(國立|市立)/.test(place))place=place.slice(place.indexOf(hv[0]));
+  if(!place){const l=lines.find(x=>OCR_VENUE.some(v=>x.includes(v[0])))||lines.find(x=>x.length<=30&&/(美術館|博物館|紀念館|展覽館|會議中心|藝文中心|文創園區|文化中心|圖書館|醫院|大樓|會議室|講堂)/.test(x)&&!/(主辦|協辦|指導|承辦|贊助|策劃)/.test(x));if(l)place=l;}
+  place=place.replace(/\s{2,}.*$/,'').replace(/^[^\u3400-\u9fffA-Za-z\d]+|[\s|。，、]+$/g,'').slice(0,60);
+  const src=place||all,hit=OCR_VENUE.find(v=>src.includes(v[0]));
+  if(/線上|Webex|Zoom|Teams|Google\s*Meet|視訊|直播/i.test(src))city='線上';
+  else if(hit)city=hit[1];
+  else if(/台北/.test(src))city='台北';else if(/花蓮/.test(src))city='花蓮';
+  else if(/(新北|桃園|新竹|苗栗|台中|彰化|南投|雲林|嘉義|台南|高雄|屏東|台東|宜蘭|基隆)/.test(src))city='其他';
+  return{place,city};
+}
+function ocrTime(lines){
+  const good=lines.filter(l=>!/(截止|報到|開館|休館|營業|電話|傳真)/.test(l)),ls=good.filter(l=>/時間|上課|課程/.test(l)).concat(good);
+  for(const l of ls){
+    const m=l.match(/(上午|下午|晚上|早上|AM|PM)?\s*([01]?\d|2[0-3])\s*[:：]\s*([0-5]\d)(?!\d)\s*(AM|PM)?/i);
+    if(m){let h=+m[2];if(/下午|晚上|PM/i.test((m[1]||'')+(m[4]||''))&&h<12)h+=12;return String(h).padStart(2,'0')+':'+m[3];}
+    const c=l.match(/(上午|下午|晚上|早上)\s*(1[0-2]|[1-9])\s*[點時](半)?/);
+    if(c){let h=+c[2];if(/下午|晚上/.test(c[1])&&h<12)h+=12;return String(h).padStart(2,'0')+':'+(c[3]?'30':'00');}
+  }
+  return'';
+}
+/* big：依字高由大到小的行，用來猜標題 */
+function ocrTitle(lines,big){
+  for(let i=0;i<lines.length;i++){
+    const m=lines[i].match(/(?:課程名稱|展覽名稱|活動名稱|會議名稱|研討會名稱|課程主題|活動主題|名稱|主題)\s*[:：|｜\]】]\s*(.*)$/);
+    if(m){const v=m[1].trim()||lines[i+1]||'';if(v.length>=2)return v.slice(0,60);}
+  }
+  const bad=l=>!/[\u3400-\u9fffA-Za-z]{2,}/.test(l)||ocrDates(l).length||/(地點|時間|日期|地址|主辦|協辦|指導單位|電話|報名|票價|展期|開館|休館|http|www)/i.test(l)||/^(票券|門票|入場券|電子票|全票|優待票|報名表|簡章|課程表|海報|訂單.*|購票.*)$/.test(l);
+  const cl=t=>t.replace(/^[^\u3400-\u9fffA-Za-z\d「《]+|[\s|_~\-]+$/g,'');
+  const c=(big||[]).filter(l=>l.c>=70&&!bad(l.t)&&!OCR_VENUE.some(v=>l.t.startsWith(v[0])&&l.t.length<=v[0].length+8)).sort((a,b)=>b.h-a.h);
+  if(!c.length)return cl(lines.find(l=>!bad(l)&&l.length>=4&&!OCR_VENUE.some(v=>l.includes(v[0])))||'').slice(0,60);
+  /* 標題分兩行：緊鄰、字高差不多就接起來 */
+  const a=c[0],b=c.slice(1).find(l=>l.h>a.h*.62&&l.c>=88&&Math.abs(l.y-a.y)<a.h*2.4&&l.t!==a.t);
+  return(b?(a.y<b.y?[a,b]:[b,a]):[a]).map(l=>cl(l.t)).join(' ').slice(0,60);
+}
+function ocrParse(text,big,kind){
+  const lines=ocrNorm(text),r={title:'',date:'',end:'',from:'',to:'',time:'',dl:'',place:'',city:''};
+  let main=null,best=-1;
+  lines.forEach((l,i)=>{
+    const ds=ocrDates(l);if(!ds.length)return;const ctx=(ds[0].i<4?(lines[i-1]||'').replace(/.*\d.*/,''):'')+l.slice(0,ds[0].i);
+    if(/截止|報名期|報名日|報名時|預購|早鳥|預售|訂購|購票時|列印|發票/.test(ctx)||/截止/.test(l)){if(/截止|報名/.test(ctx+l)){const o=ds[ds.length-1];r.dl=ocrKey(o,ocrYear(o));}return;}
+    /* 跨行的展期：這行以 ~ 結尾，下一行接日期 */
+    let two=ds[1]&&/[~\-至到]/.test(l.slice(ds[0].e,ds[1].i))?ds[1]:null;
+    if(!two&&/[~\-至到]\s*$/.test(l)&&lines[i+1]){const n=ocrDates(lines[i+1]);if(n.length)two=n[0];}
+    /* 2027/1/16-17、1月16日-17日 這種只寫日的 */
+    if(!two){const m=l.slice(ds[0].e).match(/^\s*(?:[~\-至到、,&]|及)\s*(3[01]|[12]\d|0?[1-9])\s*(?:日|\(|$|\s)/);if(m&&+m[1]>ds[0].d)two={y:ds[0].y,m:ds[0].m,d:+m[1],w:-1};}
+    const s=(two?3:0)+(ds[0].y?1:0)+(/(展期|展覽日期|展出|日期|時間|上課)/.test(ctx)?4:0);
+    if(s>best){best=s;main=[ds[0],two,l];}
+  });
+  if(main){
+    let a=main[0],b=main[1],y1,y2;
+    if(b){
+      if(a.y&&!b.y){y1=a.y;y2=ocrKey(b,y1)<ocrKey(a,y1)?y1+1:y1;}
+      else if(b.y&&!a.y){y2=b.y;y1=ocrKey(a,y2)>ocrKey(b,y2)?y2-1:y2;}
+      else if(a.y&&b.y){y1=a.y;y2=b.y;}
+      else{y2=ocrYear(b);y1=ocrKey(a,y2)>ocrKey(b,y2)?y2-1:y2;}
+    }else y1=ocrYear(a);
+    const k1=ocrKey(a,y1),k2=b?ocrKey(b,y2):'';
+    if(kind==='expo'){if(b){r.from=k1;r.to=k2;}else if(/[至止到]/.test(main[2]))r.to=k1;else r.date=k1;}
+    else{r.date=k1;r.end=k2&&k2>k1?k2:'';}
+  }
+  if(kind!=='expo')r.time=ocrTime(lines);
+  Object.assign(r,ocrPlace(lines));r.title=ocrTitle(lines,big);
+  return r;
+}
+/* 文字辨識在手機上跑，照片不會上傳；第一次要下載約 8 MB 的辨識工具 */
+let _ocrW=null,_ocrStep=null;
+function ocrLoad(){
+  if(_ocrW)return _ocrW;
+  _ocrW=new Promise((ok,no)=>{
+    if(window.Tesseract)return ok();
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.crossOrigin='anonymous';s.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+    s.onload=()=>ok();s.onerror=()=>{s.remove();no(new Error('net'));};document.head.appendChild(s);
+  }).then(()=>Tesseract.createWorker(['chi_tra','eng'],1,{corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',logger:m=>{if(_ocrStep)_ocrStep(m);},errorHandler:()=>{}})).catch(e=>{_ocrW=null;throw e;});
+  return _ocrW;
+}
+async function ocrRead(im){
+  const w=await ocrLoad(),L=Math.max(im.naturalWidth,im.naturalHeight);
+  async function pass(size,psm){
+    const k=Math.min(2.5,size/L),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+    await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1'});
+    const{data}=await w.recognize(c);
+    return(data.lines||[]).map(l=>({raw:l.text,t:ocrNorm(l.text)[0]||'',c:l.confidence,h:(l.bbox.y1-l.bbox.y0)/k,y:l.bbox.y0/k})).filter(l=>l.t);
+  }
+  const a=(await pass(2000,'3')).filter(l=>l.c>=40);
+  /* 大標題縮小後才認得出來，再讀一次 */
+  const b=(await pass(520,'11')).filter(l=>l.c>=55&&l.h>L*.03&&/[\u3400-\u9fff]{2,}/.test(l.t));
+  const big=a.filter(l=>l.c>=60).map(l=>{const m=b.find(z=>Math.abs(z.y-l.y)<l.h*.6);return m&&m.c>l.c?null:l;}).filter(Boolean);
+  b.forEach(l=>{if(!big.some(z=>Math.abs(z.y-l.y)<l.h*.6))big.push(l);});
+  return{text:a.map(l=>l.raw).join('\n'),big};
+}
+/* 讀照片 → 填進新增／編輯畫面；自己改過的欄位不會被蓋掉 */
+let _evAuto={},_ocrBusy=0;
+function ocrMsg(t,warn){const el=document.getElementById('ocrMsg');el.textContent=t;el.className='ev-hint'+(warn?' warn':'');}
+function evOcrPick(ev){
+  const f=ev.target.files[0],cur=evCur;if(!f||!cur||_ocrBusy)return;
+  const url=URL.createObjectURL(f),im=new Image(),btn=document.getElementById('ocrBtn');ev.target.value='';
+  const done=()=>{_ocrBusy=0;_ocrStep=null;btn.classList.remove('busy');URL.revokeObjectURL(url);};
+  _ocrBusy=1;btn.classList.add('busy');ocrMsg('讀取照片中…');
+  im.onerror=()=>{done();if(evCur===cur)ocrMsg('這張圖片讀不到，請換一張',true);};
+  im.onload=async()=>{
+    _ocrStep=m=>{if(evCur!==cur)return;if(/loading|initializ/.test(m.status))ocrMsg('準備辨識工具…第一次要下載約 8 MB，請稍等');else if(/recogniz/.test(m.status))ocrMsg('辨識文字中…');};
+    try{
+      const r=await ocrRead(im);if(evCur!==cur)return;
+      if(!evImgOk(cur.img)){cur.img=evCrop(im);evCoverDraw();}
+      evOcrFill(ocrParse(r.text,r.big,cur.kind));
+    }catch(x){if(evCur===cur)ocrMsg(navigator.onLine===false||(x&&x.message==='net')?'下載不到辨識工具，請連上網路再試一次':'這張照片辨識失敗，請換一張，或直接手動輸入',true);}
+    finally{done();}
+  };
+  im.src=url;
+}
+function evOcrFill(r){
+  const c=evCur.kind==='course',got=[],miss=[],put=(id,k,v,nm,need)=>{
+    const el=document.getElementById(id);
+    if(!v){if(need&&!el.value)miss.push(nm);return;}
+    if(el.value&&el.value!==(_evAuto[k]||''))return;
+    el.value=v;_evAuto[k]=v;got.push(nm);
+  };
+  put('evTitle','title',r.title,'名稱',true);
+  if(c){put('evDate','date',r.date,'日期',true);put('evEnd','end',r.end,'結束日');put('evTime','time',r.time,'時間',true);}
+  else{put('evFrom','from',r.from,'展期開始');put('evTo','to',r.to,'展期最後一天',true);put('evDate','date',r.date,'日期');}
+  put('evPlace','place',r.place,'地點',true);
+  if(c&&evCur.ticket==='todo')put('evDl','dl',r.dl,'報名截止日');
+  if(r.city&&!_evAuto.cityTouched){evCur.city=r.city;evFormDraw();}else evFormHint();
+  const last=c?(r.end||r.date):(r.to||r.date),old=last&&last<todayK();
+  if(!got.length){ocrMsg('沒讀到日期和地點。請拍近一點、對正文字再試，或直接手動輸入',true);return;}
+  ocrMsg('已填入：'+got.join('、')+(miss.length?'。沒讀到：'+miss.join('、'):'')+'。'+(old?'照片上的日期已經過了，請確認年份':'請核對後再儲存')+(got.includes('名稱')?'，藝術字的名稱容易讀錯':''),old);
+}
+
 /* ── 清單列 ── */
 function evRowHtml(e){
   const t=todayK(),past=evPast(e);let left='',meta=[];
@@ -2575,13 +2745,13 @@ function openEvSheet(id,dateKey,kind){
   document.getElementById('evSaved').style.display=src?'block':'none';
   document.getElementById('evDelBtn').style.display=src?'block':'none';
   document.getElementById('evDelBtn').textContent='刪除';
-  document.getElementById('evErr').textContent='';
+  document.getElementById('evErr').textContent='';ocrMsg('');_evAuto=src?{cityTouched:true}:{date:evCur.date};
   document.getElementById('evTitle').placeholder=evCur.kind==='course'?'例：超音波工作坊':'例：故宮特展';
   evFormDraw();
   document.getElementById('evOverlay').classList.add('open');document.getElementById('evBody').scrollTop=0;
 }
 function closeEvSheet(){document.getElementById('evOverlay').classList.remove('open');evCur=null;}
-function evPickCity(c){evCur.city=c;evFormDraw();}
+function evPickCity(c){_evAuto.cityTouched=true;evCur.city=c;evFormDraw();}
 function evPickTicket(c){evCur.ticket=c;evFormDraw();}
 function evFormDraw(){
   const c=evCur.kind==='course';
