@@ -539,6 +539,9 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 .lv-item .ev-name span{display:inline-block;margin-right:12px}
 .lv-item button{flex-shrink:0;min-height:40px;padding:6px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
 .ev-wide.lv-ok{background:var(--accent);border-color:var(--accent);color:#fff}
+.ev-fold{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;border-top:1px solid var(--border);font-size:15px;font-weight:600;color:var(--ink2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ev-fold:active{background:var(--surface2)}
+.ev-fold em{font-style:normal;font-size:14px;font-weight:400;color:var(--ink3);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2527,21 +2530,25 @@ function evRowHtml(e){
 }
 function evSortKey(e){return e.date||e.to||'9999';}
 function evSort(a,b){return evSortKey(a)<evSortKey(b)?-1:evSortKey(a)>evSortKey(b)?1:0;}
-let evMoreAl=false,evMoreRest=false;
+let evMoreAl=false,evListOpen=false;
+try{evListOpen=localStorage.getItem('megan_evlist_open')==='1';}catch(e){}
+function toggleEvListOpen(){evListOpen=!evListOpen;try{localStorage.setItem('megan_evlist_open',evListOpen?'1':'0');}catch(e){}renderEvBar();}
 function evAlertHtml(x){return'<div class="ev-alert'+(x.red?'':' soft')+'" onclick="'+x.open+'"><span>'+esc(x.txt)+'</span><button type="button" onclick="event.stopPropagation();'+x.act+'">'+x.btn+'</button></div>';}
 /* 上課、展覽放在同一張卡片；點「上課」「展覽」各自進到自己的清單 */
 function evCard(alerts){
   const a=dk(new Date(cy,cm,1)),b=dk(new Date(cy,cm+1,0)),t=todayK();
   const inM=eS.filter(e=>e.date&&e.date<=b&&evLast(e)>=a).sort(evSort);
   const rest=eS.filter(e=>!evPast(e)&&!inM.includes(e)&&!(e.date&&e.date<a&&evLast(e)<t)).sort(evSort);
-  const al=alerts,nR=inM.length?0:1;
+  const al=alerts;
   const half=k=>{const n=eS.filter(e=>e.kind===k&&!evPast(e)).length,nm=evName(k);return'<div class="ev-half '+k+'"><button type="button" class="go" onclick="openEvList(\''+k+'\')">'+nm+(n?'<em>'+n+'</em>':'')+'</button><button type="button" class="add" aria-label="新增'+nm+'" onclick="openEvSheet(\'\',\'\',\''+k+'\')">＋</button></div>';};
   let h='<div class="ev-card"><div class="ev-head">'+half('course')+half('expo')+'</div>';
   h+=al.slice(0,evMoreAl?99:1).map(evAlertHtml).join('');
   if(al.length>1)h+='<div class="ev-more" onclick="evMoreAl=!evMoreAl;renderEvBar()">'+(evMoreAl?'收合提醒':'還有 '+(al.length-1)+' 個提醒')+'</div>';
-  if(inM.length)h+='<div class="ev-sub">'+(cm+1)+' 月</div>'+inM.map(evRowHtml).join('');
-  const shown=rest.slice(0,evMoreRest?99:nR);
-  if(rest.length)h+=(shown.length?'<div class="ev-sub">'+(inM.length?'其他預定':(cm+1)+' 月沒有安排，其他預定')+'</div>':'')+shown.map(evRowHtml).join('')+(rest.length>nR?'<div class="ev-more" onclick="evMoreRest=!evMoreRest;renderEvBar()">'+(evMoreRest?'收合':(nR?'還有 ':'其他月份 ')+(rest.length-nR)+' 個預定')+'</div>':'');
+  if(inM.length||rest.length){
+    const sum=(cm+1)+' 月'+(inM.length?'有 '+inM.length+' 個':'沒有安排')+(rest.length?'，其他 '+rest.length+' 個':'');
+    h+='<div class="ev-fold" onclick="toggleEvListOpen()"><span>'+sum+'</span><em>'+(evListOpen?'收合 ︿':'展開 ﹀')+'</em></div>';
+    if(evListOpen)h+=inM.map(evRowHtml).join('')+(rest.length?(inM.length?'<div class="ev-sub">其他預定</div>':'')+rest.map(evRowHtml).join(''):'');
+  }
   return h+'</div>';
 }
 function evName(k){return k==='expo'?'展覽':'上課';}
