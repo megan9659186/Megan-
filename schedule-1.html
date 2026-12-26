@@ -457,6 +457,77 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 .allow-confirm.hidden{display:none}
 .allow-note{font-size:12px;color:var(--ink3);padding:8px 16px 10px;border-top:1px solid var(--border)}
 .allow-manual{width:100%;margin-top:6px;padding:4px 8px;border:1px solid var(--border);border-radius:5px;font-size:11px;background:var(--surface2);color:var(--ink);font-family:'DM Sans',sans-serif;box-sizing:border-box}
+/* ── 課程・展覽 ── */
+:root{--ev-course:#1f5f8b;--ev-course-soft:#e3eef5;--ev-expo:#8c3f73;--ev-expo-soft:#f5e6f0}
+.ev-bar{margin:0 0 14px;display:flex;flex-direction:column;gap:8px}
+.ev-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+.ev-head{display:flex;gap:8px;padding:8px}
+.ev-half{flex:1;min-width:0;display:flex;border-radius:var(--radius-sm);overflow:hidden;background:var(--ev-course-soft);color:var(--ev-course)}
+.ev-half.expo{background:var(--ev-expo-soft);color:var(--ev-expo)}
+.ev-half button{border:none;background:transparent;color:inherit;height:46px;font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ev-half .go{flex:1;min-width:0;padding:0 6px 0 14px;text-align:left;font-size:17px;font-weight:700}
+.ev-half .go em{font-style:normal;font-size:15px;font-weight:600;margin-left:7px;opacity:.85}
+.ev-half .add{flex:0 0 46px;font-size:20px;font-weight:600;background:var(--ev-course);color:#fff}
+.ev-half.expo .add{background:var(--ev-expo)}
+.ev-half button:active{opacity:.7}
+.ev-wide.ev-list-add{margin:0 0 14px;border:none;background:var(--ev-course);color:#fff}
+.ev-wide.ev-list-add.expo{background:var(--ev-expo)}
+#evOverlay{z-index:310}
+.ev-card.leave .ev-alert:first-child{border-top:none}
+.ev-lv{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 14px;font-size:14px;color:var(--ink2);cursor:pointer}
+.ev-lv b{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
+.ev-alert{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-top:1px solid #eccfc9;background:var(--red-soft);color:#7a2018;font-size:14px;line-height:1.4;font-weight:600;cursor:pointer}
+.ev-alert.soft{background:#fdf6e8;border-top-color:#ecdcae;color:#6d5200}
+.ev-alert>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ev-alert button{flex-shrink:0;min-height:36px;padding:6px 11px;border:1px solid currentColor;border-radius:var(--radius-sm);background:var(--surface);color:inherit;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
+.ev-sub{padding:7px 14px 5px;font-size:13px;font-weight:600;color:var(--ink2);border-top:1px solid var(--border);background:var(--surface2)}
+.ev-row{display:flex;align-items:center;gap:11px;padding:9px 12px;border-top:1px solid var(--border);cursor:pointer}
+.ev-sub+.ev-row{border-top:none}
+.ev-row.past{opacity:.55}
+.ev-date{flex:0 0 52px;height:52px;border-radius:10px;color:#fff;background:var(--ev-course);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:16px;line-height:1.15}
+.ev-date small{font-size:11px;font-weight:600}
+.ev-row.expo .ev-date{background:var(--ev-expo)}
+.ev-row.nodate .ev-date{background:var(--ev-expo-soft);color:var(--ev-expo);border:1.5px dashed var(--ev-expo);font-size:13px}
+.ev-row.course.nodate .ev-date{background:var(--ev-course-soft);color:var(--ev-course);border-color:var(--ev-course)}
+.ev-row .ev-date.pic,.ev-date.pic{background-color:var(--surface);background-size:cover;background-position:center;color:#1c1a18;border:2px solid var(--ev-course);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.ev-row.expo .ev-date.pic,.ev-date.pic.expo{border:2px solid var(--ev-expo)}
+.ev-date.pic small{font-weight:700}
+.ev-cover{display:flex;align-items:center;gap:10px}
+#evCoverBox{flex:0 0 52px}
+.ev-cover .ev-date.expo{background-color:var(--ev-expo)}
+.ev-cover .ev-wide{flex:1;width:auto;margin-top:0;display:flex;align-items:center;justify-content:center}
+.ev-main{flex:1;min-width:0}
+.ev-name{font-size:16px;font-weight:600;color:var(--ink);line-height:1.3;overflow-wrap:anywhere}
+.ev-meta{font-size:13px;color:var(--ink2);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.ev-meta span{display:inline-block;margin-right:9px}
+.ev-more{padding:8px 14px;border-top:1px solid var(--border);font-size:14px;font-weight:600;color:var(--ink2);text-align:center;cursor:pointer}
+.ev-meta b{color:#7a2018}
+.ev-left{flex-shrink:0;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.cell-plan.leave{border-left:none;font-weight:700;background:#fdeebc;color:#6d5200}
+.quick-plan-item.ev{background:var(--ev-course);color:#fff;border-left:none}
+.quick-plan-item.ev.expo{background:var(--ev-expo)}
+.ev-seg{display:flex;flex-wrap:wrap;gap:6px}
+.ev-seg button{flex:1;min-width:64px;min-height:44px;padding:6px 8px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink2);font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer}
+.ev-seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+#evOverlay .field-label,#evListOverlay .field-label{font-size:14px;color:var(--ink2);margin:16px 0 6px}
+.ev-in{display:block;box-sizing:border-box;width:100%;min-width:0;height:46px;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:16px;background:var(--surface);color:var(--ink);font-family:'DM Sans',sans-serif}
+#evOverlay .setup-line input,#evListOverlay .setup-line input,#evListOverlay .setup-line select{font-size:16px}
+#evOverlay .setup-line input[type=time]{display:block;box-sizing:border-box;height:46px;min-width:0;width:100%;text-align:left;-webkit-appearance:none;appearance:none}
+#evOverlay .setup-line input::-webkit-date-and-time-value{min-height:24px;text-align:left}
+.ev-hint{font-size:14px;line-height:1.5;color:var(--ink2);margin-top:8px;padding:9px 12px;border-radius:var(--radius-sm);background:var(--surface2)}
+.ev-hint.warn{background:var(--red-soft);color:#7a2018;font-weight:600}
+.ev-hint:empty{display:none}
+.ev-chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;color:var(--ink);min-height:32px}
+.ev-chk input{width:20px;height:20px;accent-color:var(--accent)}
+.ev-wide{width:100%;min-height:46px;margin-top:10px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
+.ev-empty{padding:18px 4px;text-align:center;font-size:14px;color:var(--ink3)}
+#evListBody{margin:0 -18px}
+#evOverlay .hs-btns{margin-top:16px}
+#evOverlay .hs-btns button{min-height:46px;font-size:15px}
+.ev-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;flex:0 0 auto;padding:2px 0 1px}
+.ev-dots i{display:block;box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:var(--ev-course)}
+.ev-dots i.expo{background:var(--ev-expo)}
+.ev-dots i.last{background:var(--surface);border:2px solid var(--ev-expo)}
 </style>
 </head>
 <body>
@@ -466,6 +537,7 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
   <button onclick="next()">&#8250;</button>
 </div>
 <button class="today-btn" id="todayBtn" onclick="goToday()">回到今日 ↩</button>
+<div class="ev-bar" id="evBar"></div>
 <div class="grid" id="gridHead"></div>
 <div class="grid" id="grid"></div>
 <div class="swap-bar" id="swapBar"></div>
@@ -614,6 +686,8 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
     <div class="quick-plan-preview" id="quickPlanPreview"></div>
     <div class="quick-body">
       <button class="quick-btn" onclick="quickAction('plan')"><span class="qi">📌</span>行程／圖片</button>
+      <button class="quick-btn" onclick="quickAction('course')"><span class="qi">🎓</span>上課</button>
+      <button class="quick-btn" onclick="quickAction('expo')"><span class="qi">🎫</span>展覽</button>
       <button class="quick-btn" onclick="quickAction('week')"><span class="qi">🔄</span>換號碼班（整週）</button>
       <button class="quick-btn" onclick="quickAction('day')"><span class="qi">✏️</span>修改當天班別</button>
       <button class="quick-btn" onclick="quickAction('hours')"><span class="qi">⏱</span>記錄時數（積休／年休／延年休）</button>
@@ -711,6 +785,85 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
         <button class="hs-btn-cancel" onclick="closeDaySheet()">取消</button>
         <button class="hs-btn-save" onclick="confirmDayAction()">確認</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 課程／展覽：新增・編輯浮層 -->
+<div class="hours-overlay" id="evOverlay" onclick="if(event.target===this)closeEvSheet()">
+  <div class="hours-sheet">
+    <div class="hs-handle"><div class="hs-handle-bar"></div></div>
+    <div class="hs-head"><div class="hs-date" id="evSheetTitle"></div></div>
+    <div class="hs-body" id="evBody" style="max-height:74vh;overflow-y:auto">
+      <div class="field-label">名稱</div>
+      <input class="ev-in" id="evTitle" type="text" maxlength="60">
+      <div class="field-label">封面圖（可不放）</div>
+      <div class="ev-cover">
+        <div id="evCoverBox"></div>
+        <label class="ev-wide"><span id="evCoverTxt"></span><input type="file" accept="image/*" style="display:none" onchange="evPickImg(event)"></label>
+        <button type="button" class="hs-btn-clear" id="evCoverDel" style="min-height:46px;font-size:15px" onclick="evCur.img='';evCoverDraw()">移除</button>
+      </div>
+      <div class="field-label">地點</div>
+      <div class="ev-seg" id="evCity"></div>
+      <input class="ev-in" id="evPlace" type="text" maxlength="60" placeholder="場館或教室（可不填）" style="margin-top:8px">
+      <div id="evOpenBlock">
+        <div class="field-label">展期</div>
+        <div class="setup-line"><span>開始</span><input type="date" class="hhrs" id="evFrom" onchange="evFormHint()"></div>
+        <div class="setup-line"><span>最後一天</span><input type="date" class="hhrs" id="evTo" onchange="evFormHint()"></div>
+      </div>
+      <div class="field-label" id="evDateLabel"></div>
+      <div class="setup-line"><span id="evDateSpan"></span><input type="date" class="hhrs" id="evDate" onchange="evFormHint()"></div>
+      <div class="setup-line" id="evEndLine"><span>結束日</span><input type="date" class="hhrs" id="evEnd" onchange="evFormHint()"></div>
+      <div class="setup-line"><span>時間</span><input type="time" class="hhrs" id="evTime"></div>
+      <div class="ev-hint" id="evHint"></div>
+      <label class="ev-chk" id="evLeaveRow"><input type="checkbox" id="evLeave">這天已經預假／換好班了</label>
+      <div class="field-label" id="evTicketLabel"></div>
+      <div class="ev-seg" id="evTicket"></div>
+      <div class="setup-line" id="evDlLine"><span>截止日</span><input type="date" class="hhrs" id="evDl"></div>
+      <div class="field-label">備註</div>
+      <textarea class="note-area" id="evNote" maxlength="300" placeholder="例：票在 Email、訂 7:30 的火車" style="font-size:16px"></textarea>
+      <div id="evSaved">
+        <button class="ev-wide" id="evDoneBtn" onclick="toggleEvDone()"></button>
+        <button class="ev-wide" onclick="evToPhoneCal()">加到手機行事曆（到時會跳通知）</button>
+        <button class="ev-wide" onclick="evToGoogleCal()">加到 Google 日曆</button>
+      </div>
+      <div class="ev-hint warn" id="evErr"></div>
+      <div class="hs-btns">
+        <button class="hs-btn-clear" id="evDelBtn" onclick="delEv()">刪除</button>
+        <button class="hs-btn-cancel" onclick="closeEvSheet()">取消</button>
+        <button class="hs-btn-save" onclick="saveEv()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 課程／展覽：全部清單＋預假提醒設定 -->
+<div class="hours-overlay" id="evListOverlay" onclick="if(event.target===this)closeEvList()">
+  <div class="hours-sheet">
+    <div class="hs-handle"><div class="hs-handle-bar"></div></div>
+    <div class="hs-head"><div class="hs-date" id="evListTitle"></div></div>
+    <div class="hs-body" style="max-height:74vh;overflow-y:auto">
+      <button type="button" id="evListAdd" onclick="openEvSheet('','',evListKind)"></button>
+      <div id="evListBody"></div>
+      <div id="lvBox">
+      <div class="field-label" style="margin-top:0">預假截止日怎麼算</div>
+      <select id="lvMode" class="hhrs" style="width:100%;height:46px" onchange="saveLv()">
+        <option value="">關閉</option>
+        <option value="month">每月固定一天截止</option>
+        <option value="zone">每期（4 週）開始前幾天截止</option>
+      </select>
+      <div id="lvMonth">
+        <div class="setup-line"><span>要預</span><select id="lvAhead" class="hhrs" onchange="saveLv()"><option value="1">下個月的假</option><option value="2">下下個月的假</option><option value="3">3 個月後的假</option></select></div>
+        <div class="setup-line"><span>每月</span><select id="lvDay" class="hhrs" onchange="saveLv()"></select></div>
+      </div>
+      <div id="lvZone"><div class="setup-line"><span>開始前</span><select id="lvBefore" class="hhrs" onchange="saveLv()"></select></div></div>
+      <div id="lvOn">
+        <div class="setup-line"><span>提早</span><select id="lvRemind" class="hhrs" onchange="saveLv()"><option value="3">3 天開始提醒</option><option value="5">5 天開始提醒</option><option value="7">7 天開始提醒</option><option value="10">10 天開始提醒</option><option value="14">14 天開始提醒</option></select></div>
+        <div class="ev-hint" id="lvHint"></div>
+        <button class="ev-wide" onclick="lvToPhoneCal()">把接下來 6 次截止日加到手機行事曆</button>
+      </div>
+      </div>
+      <button class="hs-btn-cancel" style="width:100%;margin-top:16px;min-height:46px;font-size:16px" onclick="closeEvList()">完成</button>
     </div>
   </div>
 </div>
@@ -1473,6 +1626,7 @@ function setAllowCntBox(inputId,countId,val,autoVal,isManual,extra){
   }
 }
 function refreshAllow(){
+  if(typeof renderEvBar==='function'&&_evReady)renderEvBar();
   const auto=calcAllow();
   const ym=cy*100+(cm+1),adj=allowAdj[ym]||{};
   const m12=adj.n12!==undefined,mE=adj.nE!==undefined,mN=adj.nN!==undefined,mDot=adj.nDot!==undefined;
@@ -1682,7 +1836,7 @@ function save(){
   try{localStorage.setItem('megan_plans',JSON.stringify(pS));}catch(e){}
 }
 function exportBackup(){
-  const keys=['megan_wswaps','megan_dswaps','megan_notes','megan_plans','megan_plan_cats','megan_hours','megan_hours_cfg','megan_allow_adj','megan_allow_confirmed','megan_swap_names','megan_setup'];
+  const keys=['megan_wswaps','megan_dswaps','megan_notes','megan_plans','megan_plan_cats','megan_hours','megan_hours_cfg','megan_allow_adj','megan_allow_confirmed','megan_swap_names','megan_setup','megan_events','megan_leave_cfg'];
   const data={_version:1,_exported:new Date().toISOString()};
   keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v;});
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
@@ -1700,10 +1854,10 @@ function importBackup(e){
       const data=JSON.parse(ev.target.result);
       if(!data._version){alert('格式不符，請選擇正確的備份檔');return;}
       if(!confirm('匯入後將覆蓋目前所有資料，確定繼續？'))return;
-      const keys=['megan_wswaps','megan_dswaps','megan_notes','megan_plans','megan_plan_cats','megan_hours','megan_hours_cfg','megan_allow_adj','megan_allow_confirmed','megan_swap_names','megan_setup'];
+      const keys=['megan_wswaps','megan_dswaps','megan_notes','megan_plans','megan_plan_cats','megan_hours','megan_hours_cfg','megan_allow_adj','megan_allow_confirmed','megan_swap_names','megan_setup','megan_events','megan_leave_cfg'];
       // 相容舊的個人版備份（其他前綴）：自動對應到通用版的 key
       Object.keys(data).forEach(k=>{if(k.charAt(0)==='_'||k.indexOf('megan_')===0)return;const t=keys.find(x=>k.endsWith('_'+x.slice(6)));if(t&&data[t]===undefined)data[t]=data[k];});
-      keys.forEach(k=>{if(data[k]!==undefined)localStorage.setItem(k,data[k]);else if(k!=='megan_setup')localStorage.removeItem(k);});
+      keys.forEach(k=>{if(data[k]!==undefined)localStorage.setItem(k,data[k]);else if(k!=='megan_setup'&&k!=='megan_events'&&k!=='megan_leave_cfg')localStorage.removeItem(k);});
       alert('匯入成功！即將重新載入。');location.reload();
     }catch(err){alert('匯入失敗：'+err.message);}
   };
@@ -1723,11 +1877,12 @@ function sc(s,holD){
   if(s.startsWith('12-8'))return's12';if(s.startsWith('E'))return'sE';if(s.startsWith('N'))return'sN';
   if(holD)return'sDhol';return'sD';
 }
+let _evReady=false;
 let cy=new Date().getFullYear(),cm=new Date().getMonth(),selKey=null,pendingKey=null,zoneViewAbs=null;
-function goToday(){const n=new Date();cy=n.getFullYear();cm=n.getMonth();render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();}
+function goToday(){const n=new Date();cy=n.getFullYear();cm=n.getMonth();render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();renderEvBar();}
 function updateTodayBtn(){const n=new Date();document.getElementById('todayBtn').style.display=(cy===n.getFullYear()&&cm===n.getMonth())?'none':'block';}
-function prev(){cm--;if(cm<0){cm=11;cy--;}render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();}
-function next(){cm++;if(cm>11){cm=0;cy++;}render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();}
+function prev(){cm--;if(cm<0){cm=11;cy--;}render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();renderEvBar();}
+function next(){cm++;if(cm>11){cm=0;cy++;}render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();renderEvBar();}
 function render(){
   const totalDays=new Date(cy,cm+1,0).getDate();
   document.getElementById('title').textContent=cy+' 年 '+(cm+1)+' 月';
@@ -1794,7 +1949,10 @@ function render(){
     const dayPlans=pS[key]?(Array.isArray(pS[key])?pS[key]:upgradePlan(pS[key])):[];
     const observance=h||MEMO[key];
     if(observance){const obs=document.createElement('div');obs.className='cell-plan observance'+(h?'':' memo');obs.textContent=observance;obs.title=observance;planArea.appendChild(obs);}
-    const planLimit=observance?2:3;
+    const evDots=evDotsEl(key);if(evDots)planArea.insertBefore(evDots,planArea.firstChild);
+    const lvDay=lvIsDeadline(key);
+    if(lvDay){const row=document.createElement('div');row.className='cell-plan leave';row.textContent='預假截止';row.onclick=function(ev){ev.stopPropagation();openEvList('leave');};planArea.appendChild(row);}
+    const planLimit=(observance?2:3)-(lvDay?1:0);
     if(dayPlans.length){
       dayPlans.slice(0,planLimit).forEach(it=>{const row=document.createElement('div');row.className='cell-plan'+(it.done?' done':'');row.style.cssText=eventStyle(it.cat);row.textContent=it.text;row.title=it.text;row.onclick=function(ev){ev.stopPropagation();openPlanSheet(key);};planArea.appendChild(row);});
       if(dayPlans.length>planLimit){const more=document.createElement('div');more.className='cell-plan-more';more.textContent='＋'+(dayPlans.length-planLimit)+' 項';planArea.appendChild(more);}
@@ -1821,8 +1979,10 @@ function renderQuickPlanPreview(key){
   const date=kd(key),{h}=getShift(date),obs=h||MEMO[key];
   const items=pS[key]?(Array.isArray(pS[key])?pS[key]:upgradePlan(pS[key])):[];
   if(obs){const row=document.createElement('div');row.className='quick-plan-item observance'+(h?'':' memo');row.textContent=obs;row.onclick=()=>quickAction('plan');el.appendChild(row);}
+  const evs=evOn(key);evs.forEach(e=>{const row=document.createElement('div');row.className='quick-plan-item ev '+e.kind;row.textContent=e.title+(e.time?'　'+e.time:'');row.onclick=()=>{closeQuickActions();openEvSheet(e.id);};el.appendChild(row);});
+  const evc=evClosing(key);evc.forEach(e=>{const row=document.createElement('div');row.className='quick-plan-item ev expo';row.textContent='展覽最後一天：'+e.title;row.onclick=()=>{closeQuickActions();openEvSheet(e.id);};el.appendChild(row);});
   items.forEach(it=>{const row=document.createElement('div');row.className='quick-plan-item'+(it.done?' done':'');row.style.cssText=eventStyle(it.cat);row.textContent=(it.done?'✓ ':'')+it.text;row.onclick=()=>quickAction('plan');el.appendChild(row);});
-  el.classList.toggle('show',!!(obs||items.length));
+  el.classList.toggle('show',!!(obs||items.length||evs.length||evc.length));
 }
 function closeQuickActions(){
   document.getElementById('quickOverlay').classList.remove('open');
@@ -1835,6 +1995,7 @@ function quickAction(action){
   if(action==='week')openWeekSheet(key);
   else if(action==='day')openDaySheet(key);
   else if(action==='plan')openPlanSheet(key);
+  else if(action==='course'||action==='expo')openEvSheet('',key,action);
   else if(action==='hours'){selKey=key;openHoursSheet();}
   else if(action==='bal')openBalSheet(key);
 }
@@ -1918,7 +2079,7 @@ function confirmDayAction(){
   save();renderRecList();render();refreshAllow();closeDaySheet();
 }
 function closeAllSheets(){
-  ['setupOverlay','weekOverlay','dayOverlay','planOverlay','hoursOverlay','quickOverlay','balOverlay','yrOverlay'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('open');});
+  ['evOverlay','evListOverlay','setupOverlay','weekOverlay','dayOverlay','planOverlay','hoursOverlay','quickOverlay','balOverlay','yrOverlay'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('open');});
   selKey=null;pendingKey=null;
 }
 function renderRecList(){
@@ -2009,7 +2170,7 @@ function delSwapName(){
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function jumpToWeek(mk){
   const d=kd(mk);cy=d.getFullYear();cm=d.getMonth();
-  render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();
+  render();renderRecList();refreshAllow();updateTodayBtn();syncZoneToMonth();renderEvBar();
   try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}
 }
 let swapConfirmKey=null,swapBarOpen=false;
@@ -2078,6 +2239,7 @@ function delRec(type,key,logIdx){
   }else if(type==='plan'){delete pS[key];}
   else{delete dS[key];delete nS[key];}
   save();renderRecList();render();renderSwapBar();
+  renderEvBar();
 }
 function toggleRecList(){const el=document.getElementById('recList'),icon=document.getElementById('recToggleIcon'),isOpen=el.style.display!=='none';el.style.display=isOpen?'none':'block';const count=el.querySelectorAll('.rec-item').length;icon.textContent=isOpen?('展開 ﹀'+(count>0?' ('+count+')':'')):'收合 ︿ ('+count+')';}
 // ── 本區間（按4週區間分組，與月曆顯示月份無關） ──
@@ -2232,12 +2394,324 @@ function saveSetup(){
   CFG.added=setupAdded.slice();_addedView=null;
   CFG.theme=setupTheme;saveCFG();applyTheme(CFG.theme);
   document.getElementById('setupOverlay').classList.remove('open');
-  renderRecList();render();refreshAllow();renderSwapBar();renderZoneRecList();
+  renderRecList();render();refreshAllow();renderSwapBar();renderZoneRecList();renderEvBar();
 }
+/* ════════ 課程・展覽＋預假提醒 ════════
+   eS：[{id,kind:'course'|'expo',title,city,place,from,to,date,end,time,ticket:'none'|'todo'|'have',dl,leave,note,done}]
+   lvC：{mode:''|'month'|'zone',day,ahead,before,remind,done:{期別:1}} */
+_evReady=true;
+let eS=[],lvC={mode:'',day:15,ahead:1,before:14,remind:7,done:{}};
+try{const v=JSON.parse(localStorage.getItem('megan_events')||'[]');if(Array.isArray(v))eS=v.filter(e=>e&&e.id&&e.title);}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('megan_leave_cfg')||'null');if(v&&typeof v==='object')lvC=Object.assign(lvC,v);if(!lvC.done||typeof lvC.done!=='object')lvC.done={};}catch(e){}
+function saveEvents(){try{localStorage.setItem('megan_events',JSON.stringify(eS));return true;}catch(e){return false;}}
+function saveLvCfg(){try{localStorage.setItem('megan_leave_cfg',JSON.stringify(lvC));}catch(e){}}
+function todayK(){return dk(new Date());}
+function dayGap(a,b){return Math.round((kd(b)-kd(a))/86400000);}
+function mdw(k){const d=kd(k);return(d.getMonth()+1)+'/'+d.getDate()+'（'+DZ[d.getDay()]+'）';}
+function leftTxt(n){return n===0?'今天':n===1?'明天':'剩 '+n+' 天';}
+function evLast(e){return e.date?((e.end&&e.end>e.date)?e.end:e.date):'';}
+function evDays(e){const out=[];if(!e.date)return out;let k=e.date,g=0;const z=evLast(e);while(k<=z&&g++<60){out.push(k);k=addDaysK(k,1);}return out;}
+function evPast(e){const t=todayK();if(e.done)return true;if(e.kind==='course')return !!e.date&&evLast(e)<t;return !!e.to&&e.to<t;}
+function evOn(key){return eS.filter(e=>e.date&&key>=e.date&&key<=evLast(e));}
+/* 那天要不要上班：休假班別或已記錄滿 8 小時休假就不用預假 */
+function mustWork(key){
+  const s=getShift(kd(key)).s;if(!s||s==='OFF'||s==='OFF.B'||s==='－'||s==='?')return'';
+  const h=hD[key];if(h&&(h.nian||0)+(h.yan||0)+(h.jijiDir==='-'?(h.jiji||0):0)>=8)return'';
+  return s;
+}
+function evWorkDays(e){return evDays(e).filter(k=>mustWork(k));}
+function evNeedLeave(e){return !e.leave&&!evPast(e)?evWorkDays(e).filter(k=>k>=todayK()):[];}
+/* 預假期別：回傳 {id,label,from,to,deadline} */
+function lvPeriodFor(key){
+  if(lvC.mode==='month'){
+    const d=kd(key),y=d.getFullYear(),m=d.getMonth(),dm=new Date(y,m-lvC.ahead,1);
+    const last=new Date(dm.getFullYear(),dm.getMonth()+1,0).getDate();
+    return{id:'m'+y+'-'+(m+1),label:(m+1)+' 月',from:dk(new Date(y,m,1)),to:dk(new Date(y,m+1,0)),deadline:dk(new Date(dm.getFullYear(),dm.getMonth(),Math.min(lvC.day,last)))};
+  }
+  if(lvC.mode==='zone'){
+    const n=absZoneNum(kd(key)),a=zoneStart(n),b=zoneEnd(n);
+    return{id:'z'+n,label:(a.getMonth()+1)+'/'+a.getDate()+'–'+(b.getMonth()+1)+'/'+b.getDate()+' 這期',from:dk(a),to:dk(b),deadline:dk(ad(a,-lvC.before))};
+  }
+  return null;
+}
+function lvUpcoming(n){
+  const out=[],t=todayK();if(!lvC.mode)return out;
+  let k=t,g=0;while(out.length<n&&g++<40){const p=lvPeriodFor(k);if(p.deadline>=t)out.push(p);k=addDaysK(p.to,1);}
+  return out;
+}
+/* ── 提醒 ── */
+function evAlerts(){
+  const t=todayK(),out=[];
+  lvUpcoming(3).forEach(p=>{
+    const n=dayGap(t,p.deadline);if(n>lvC.remind||lvC.done[p.id])return;
+    const names=eS.filter(e=>evNeedLeave(e).some(k=>k>=p.from&&k<=p.to)).map(e=>e.title);
+    out.push({kind:'leave',n,red:n<=3,txt:p.label+'的班表預假，'+mdw(p.deadline)+'截止（'+leftTxt(n)+'）'+(names.length?'。記得預：'+names.join('、'):''),btn:'已預好',act:"lvMarkDone('"+p.id+"')",open:"openEvList('leave')"});
+  });
+  eS.forEach(e=>{
+    if(e.done)return;const at=out.length;evAlertsOf(e,t,out);for(let i=at;i<out.length;i++)out[i].kind=e.kind;
+  });
+  return out.sort((a,b)=>a.n-b.n);
+}
+function evAlertsOf(e,t,out){
+    const op="openEvSheet('"+e.id+"')",name='「'+e.title+'」',doneAct="quickEvDone('"+e.id+"')";
+    if(e.kind==='expo'&&e.to){
+      const n=dayGap(t,e.to),missed=e.date&&e.date<t;
+      if(n<0){if(n>=-7)out.push({n:90,txt:name+'展期已在 '+mdw(e.to)+'結束',btn:'知道了',act:doneAct,open:op});return;}
+      if(missed)out.push({n:Math.min(n,5),red:n<=7&&e.ticket==='have',txt:name+'原定 '+mdw(e.date)+'去，看完了嗎？展到 '+mdw(e.to)+'，'+leftTxt(n),btn:'看完了',act:doneAct,open:op});
+      else if(!e.date&&n<=(e.ticket==='have'?30:14))out.push({n,red:n<=7||(e.ticket==='have'&&n<=14),txt:name+(e.ticket==='have'?'票已買，還沒排哪天去！':'還沒排哪天去。')+'展到 '+mdw(e.to)+'，'+leftTxt(n),btn:'排日期',act:op,open:op});
+    }else if(e.kind==='expo'&&e.date&&e.date<t)out.push({n:5,txt:name+'原定 '+mdw(e.date)+'去，看完了嗎？',btn:'看完了',act:doneAct,open:op});
+    if(evPast(e))return;
+    if(e.ticket==='todo'&&e.dl){
+      const n=dayGap(t,e.dl);
+      if(n>=0&&n<=14)out.push({n,red:n<=3,txt:name+(e.kind==='course'?'報名':'購票')+' '+mdw(e.dl)+'截止（'+leftTxt(n)+'）',btn:e.kind==='course'?'已報名':'已買票',act:"quickEvTicket('"+e.id+"')",open:op});
+    }
+    const w=evNeedLeave(e);
+    if(w.length){
+      const k=w[0],n=dayGap(t,k),p=lvPeriodFor(k),s=mustWork(k);let show=false,tail='';
+      if(p&&p.deadline>=t){const m=dayGap(t,p.deadline);if(m>lvC.remind||lvC.done[p.id]){show=!!lvC.done[p.id];tail='還沒勾已預假';}}
+      else if(p){show=true;tail='預假 '+mdw(p.deadline)+'已截止，要找人換班';}
+      else{show=n<=45;tail='還沒預假';}
+      if(show)out.push({n,red:n<=7,txt:mdw(k)+name+'當天是 '+s+'，'+tail,btn:'已處理',act:"quickEvLeave('"+e.id+"')",open:op});
+    }
+}
+function lvMarkDone(id){lvC.done[id]=1;saveLvCfg();evRefresh();}
+function evById(id){return eS.find(e=>e.id===id);}
+function quickEvDone(id){const e=evById(id);if(e){e.done=true;saveEvents();evRefresh();}}
+function quickEvTicket(id){const e=evById(id);if(e){e.ticket='have';saveEvents();evRefresh();}}
+function quickEvLeave(id){const e=evById(id);if(e){e.leave=true;saveEvents();evRefresh();}}
+function evRefresh(){render();renderEvBar();if(document.getElementById('evListOverlay').classList.contains('open'))renderEvList();}
+/* ── 封面圖：裁成 168px 方形小圖，跟活動存在一起（也會進備份） ── */
+function evImgOk(s){return typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);}
+function evDateBox(e){
+  let t='未排<small>日期</small>';
+  if(e.date){const d=kd(e.date);t=(d.getMonth()+1)+'/'+d.getDate()+'<small>週'+DZ[d.getDay()]+'</small>';}
+  const pic=evImgOk(e.img);
+  return'<div class="ev-date '+(e.kind==='expo'?'expo':'course')+(pic?' pic" style="background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url('+e.img+')':'')+'">'+t+'</div>';
+}
+function evCoverDraw(){
+  document.getElementById('evCoverBox').innerHTML=evDateBox(Object.assign({},evCur,{date:document.getElementById('evDate').value}));
+  const has=evImgOk(evCur.img);document.getElementById('evCoverTxt').textContent=has?'換一張':'選擇照片';
+  document.getElementById('evCoverDel').style.display=has?'block':'none';
+}
+function evPickImg(ev){
+  const f=ev.target.files[0],cur=evCur;if(!f||!cur)return;
+  const url=URL.createObjectURL(f),im=new Image();ev.target.value='';
+  im.onload=function(){
+    const n=168,s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=n;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n,n);
+    x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,n,n);URL.revokeObjectURL(url);
+    if(evCur!==cur)return;cur.img=c.toDataURL('image/jpeg',.8);evErr('');evCoverDraw();
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);if(evCur===cur)evErr('這張圖片讀不到，請換一張');};
+  im.src=url;
+}
+/* ── 清單列 ── */
+function evRowHtml(e){
+  const t=todayK(),past=evPast(e);let left='',meta=[];
+  if(e.end&&e.end>e.date)meta.push('到 '+mdw(e.end));
+  if(e.time)meta.push(e.time);
+  const loc=[e.city,e.place].filter(Boolean).join('・');if(loc)meta.push(esc(loc));
+  if(e.kind==='expo'&&e.to)meta.push('展到 '+mdw(e.to));
+  if(!past){
+    if(e.ticket==='todo')meta.push('<b>'+(e.kind==='course'?'還沒報名':'還沒買票')+'</b>');
+    if(e.ticket==='have')meta.push(e.kind==='course'?'已報名':'票已買');
+    const w=evNeedLeave(e);if(w.length)meta.push('<b>當天 '+esc(mustWork(w[0]))+'，要預假</b>');
+    const ref=e.date&&evLast(e)>=t?e.date:'';
+    if(ref)left=ref<=t?'進行中':dayGap(t,ref)===1?'明天':dayGap(t,ref)+' 天後';
+    if(ref===t)left='今天';
+  }else left=e.done?(e.kind==='course'?'上完了':'看完了'):'已結束';
+  return'<div class="ev-row '+(e.kind==='expo'?'expo':'course')+(e.date?'':' nodate')+(past?' past':'')+'" onclick="openEvSheet(\''+e.id+'\')">'+evDateBox(e)+'<div class="ev-main"><div class="ev-name">'+esc(e.title)+'</div><div class="ev-meta">'+meta.map(m=>'<span>'+m+'</span>').join(' ')+'</div></div><div class="ev-left">'+left+'</div></div>';
+}
+function evSortKey(e){return e.date||e.to||'9999';}
+function evSort(a,b){return evSortKey(a)<evSortKey(b)?-1:evSortKey(a)>evSortKey(b)?1:0;}
+let evMoreAl=false,evMoreRest=false;
+function evAlertHtml(x){return'<div class="ev-alert'+(x.red?'':' soft')+'" onclick="'+x.open+'"><span>'+esc(x.txt)+'</span><button type="button" onclick="event.stopPropagation();'+x.act+'">'+x.btn+'</button></div>';}
+/* 上課、展覽放在同一張卡片；點「上課」「展覽」各自進到自己的清單 */
+function evCard(alerts){
+  const a=dk(new Date(cy,cm,1)),b=dk(new Date(cy,cm+1,0)),t=todayK();
+  const inM=eS.filter(e=>e.date&&e.date<=b&&evLast(e)>=a).sort(evSort);
+  const rest=eS.filter(e=>!evPast(e)&&!inM.includes(e)&&!(e.date&&e.date<a&&evLast(e)<t)).sort(evSort);
+  const al=alerts.filter(x=>x.kind!=='leave');
+  const half=k=>{const n=eS.filter(e=>e.kind===k&&!evPast(e)).length,nm=evName(k);return'<div class="ev-half '+k+'"><button type="button" class="go" onclick="openEvList(\''+k+'\')">'+nm+(n?'<em>'+n+'</em>':'')+'</button><button type="button" class="add" aria-label="新增'+nm+'" onclick="openEvSheet(\'\',\'\',\''+k+'\')">＋</button></div>';};
+  let h='<div class="ev-card"><div class="ev-head">'+half('course')+half('expo')+'</div>';
+  h+=al.slice(0,evMoreAl?99:2).map(evAlertHtml).join('');
+  if(al.length>2)h+='<div class="ev-more" onclick="evMoreAl=!evMoreAl;renderEvBar()">'+(evMoreAl?'收合提醒':'還有 '+(al.length-2)+' 個提醒')+'</div>';
+  if(inM.length)h+='<div class="ev-sub">'+(cm+1)+' 月</div>'+inM.map(evRowHtml).join('');
+  if(rest.length)h+='<div class="ev-sub">'+(inM.length?'其他預定':(cm+1)+' 月沒有安排，其他預定')+'</div>'+rest.slice(0,evMoreRest?99:1).map(evRowHtml).join('')+(rest.length>1?'<div class="ev-more" onclick="evMoreRest=!evMoreRest;renderEvBar()">'+(evMoreRest?'收合':'還有 '+(rest.length-1)+' 個預定')+'</div>':'');
+  return h+'</div>';
+}
+function evName(k){return k==='expo'?'展覽':'上課';}
+function renderEvBar(){
+  const el=document.getElementById('evBar');if(!el)return;
+  const al=evAlerts(),lv=al.filter(x=>x.kind==='leave'),p=lvUpcoming(1)[0];
+  el.innerHTML=evCard(al)+'<div class="ev-card leave">'+(lv.length?lv.map(evAlertHtml).join(''):'<div class="ev-lv" onclick="openEvList(\'leave\')"><b>預假提醒</b><span>'+(p?'下次 '+mdw(p.deadline)+'截止':'未設定，點這裡設定截止日')+'</span></div>')+'</div>';
+}
+/* 月曆格子白色區：實心點＝那天要去（藍上課、紫展覽），空心紫點＝展期最後一天；預假截止日用文字標籤 */
+function evClosing(key){return eS.filter(e=>e.kind==='expo'&&e.to===key&&!e.done&&!(e.date&&key>=e.date&&key<=evLast(e)));}
+function evDotsEl(key){
+  const l=evOn(key).map(e=>e.kind).concat(evClosing(key).map(()=>'expo last'));if(!l.length)return null;
+  const d=document.createElement('div');d.className='ev-dots';d.innerHTML=l.slice(0,4).map(c=>'<i class="'+c+'"></i>').join('');return d;
+}
+function lvIsDeadline(key){return !!lvC.mode&&lvUpcoming(6).some(p=>p.deadline===key&&!lvC.done[p.id]);}
+
+/* ── 新增／編輯 ── */
+let evCur=null,evDelArm=false;
+const EV_CITY=['台北','花蓮','線上','其他'];
+function evSeg(id,opts,val,fn){document.getElementById(id).innerHTML=opts.map(o=>'<button type="button" class="'+o[0]+(o[0]===val?' on':'')+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+'</button>').join('');}
+function openEvSheet(id,dateKey,kind){
+  const src=id&&evById(id);evDelArm=false;
+  evCur=src?Object.assign({},src):{id:'',kind:kind||'course',title:'',city:'台北',place:'',from:'',to:'',date:dateKey||'',end:'',time:'',ticket:'todo',dl:'',leave:false,note:'',done:false};
+  document.getElementById('evSheetTitle').textContent=(src?'編輯':'新增')+evName(evCur.kind);
+  [['evTitle','title'],['evPlace','place'],['evFrom','from'],['evTo','to'],['evDate','date'],['evEnd','end'],['evTime','time'],['evDl','dl'],['evNote','note']].forEach(p=>{document.getElementById(p[0]).value=evCur[p[1]]||'';});
+  document.getElementById('evLeave').checked=!!evCur.leave;
+  document.getElementById('evSaved').style.display=src?'block':'none';
+  document.getElementById('evDelBtn').style.display=src?'block':'none';
+  document.getElementById('evDelBtn').textContent='刪除';
+  document.getElementById('evErr').textContent='';
+  document.getElementById('evTitle').placeholder=evCur.kind==='course'?'例：超音波工作坊':'例：故宮特展';
+  evFormDraw();
+  document.getElementById('evOverlay').classList.add('open');document.getElementById('evBody').scrollTop=0;
+}
+function closeEvSheet(){document.getElementById('evOverlay').classList.remove('open');evCur=null;}
+function evPickCity(c){evCur.city=c;evFormDraw();}
+function evPickTicket(c){evCur.ticket=c;evFormDraw();}
+function evFormDraw(){
+  const c=evCur.kind==='course';
+  evSeg('evCity',EV_CITY.map(x=>[x,x]),evCur.city,'evPickCity');
+  evSeg('evTicket',c?[['todo','還沒報名'],['have','已報名'],['none','免報名']]:[['todo','還沒買票'],['have','票已買'],['none','免票']],evCur.ticket,'evPickTicket');
+  document.getElementById('evOpenBlock').style.display=c?'none':'block';
+  document.getElementById('evEndLine').style.display=c?'flex':'none';
+  document.getElementById('evDateLabel').textContent=c?'上課日期':'我打算哪天去（還沒決定可空白）';
+  document.getElementById('evDateSpan').textContent=c?'開始日':'日期';
+  document.getElementById('evTicketLabel').textContent=c?'報名':'票券';
+  document.getElementById('evDlLine').style.display=evCur.ticket==='todo'?'flex':'none';
+  document.getElementById('evDoneBtn').textContent=evCur.done?'改回未完成':(c?'標記上完了':'標記看完了');
+  evFormHint();
+}
+function evRead(){
+  const v=id=>document.getElementById(id).value,c=evCur.kind==='course';
+  return Object.assign({},evCur,{title:v('evTitle').trim(),place:v('evPlace').trim(),from:c?'':v('evFrom'),to:c?'':v('evTo'),date:v('evDate'),end:c?v('evEnd'):'',time:v('evTime'),dl:evCur.ticket==='todo'?v('evDl'):'',leave:document.getElementById('evLeave').checked,note:v('evNote').trim()});
+}
+function evFormHint(){
+  evCoverDraw();
+  const e=evRead(),el=document.getElementById('evHint'),out=[];let warn=false,work=[];
+  if(e.date){
+    const days=evDays(e);work=days.filter(k=>mustWork(k));
+    out.push(days.slice(0,7).map(k=>mdw(k)+' '+getShift(kd(k)).s).join('、')+(work.length?'，要上班，需要預假或換班':'，不用上班'));
+    warn=work.length>0;
+    const pk=addDaysK(e.date,-1),ps=mustWork(pk);if(/^(E|N|12-8)/.test(ps))out.push('前一天是 '+ps+'，注意交通和休息時間');
+    if(work.length){const p=lvPeriodFor(work[0]);if(p)out.push('預假截止：'+mdw(p.deadline)+(p.deadline<todayK()?'（已過）':''));}
+    if((e.to&&e.date>e.to)||(e.from&&e.date<e.from)){out.unshift('這天不在展期內');warn=true;}
+  }
+  el.innerHTML=out.map(esc).join('<br>');el.className='ev-hint'+(warn?' warn':'');
+  document.getElementById('evLeaveRow').style.display=work.length?'flex':'none';
+}
+function evErr(t){const el=document.getElementById('evErr');el.textContent=t;if(t)try{el.scrollIntoView({block:'nearest'});}catch(x){}}
+function evStore(){
+  const e=evRead();
+  if(!e.title){evErr('請填名稱');return null;}
+  if(e.kind==='course'&&!e.date){evErr('請選上課日期');return null;}
+  if(e.kind==='expo'&&!e.date&&!e.to){evErr('請填展期最後一天，或打算哪天去');return null;}
+  if(e.end&&e.end<e.date){evErr('結束日比開始日早');return null;}
+  if(e.from&&e.to&&e.to<e.from){evErr('展期最後一天比開始日早');return null;}
+  const old=evById(e.id);
+  if(old&&(old.date!==e.date||old.end!==e.end)&&old.leave&&e.leave)e.leave=false; // 改期後重新確認預假
+  const before=eS.slice();
+  if(old)eS[eS.indexOf(old)]=e;else{e.id='e'+Date.now().toString(36);eS.push(e);}
+  if(!saveEvents()){eS=before;evErr('手機儲存空間不足，沒有存成功。請先刪掉幾張行程圖片再試');return null;}
+  return e;
+}
+function saveEv(){const e=evStore();if(!e)return;closeEvSheet();evRefresh();}
+function toggleEvDone(){evCur.done=!evCur.done;const e=evStore();if(!e){evCur.done=!evCur.done;return;}closeEvSheet();evRefresh();}
+function delEv(){
+  if(!evDelArm){evDelArm=true;document.getElementById('evDelBtn').textContent='確定刪除';return;}
+  eS=eS.filter(e=>e.id!==evCur.id);saveEvents();closeEvSheet();evRefresh();
+}
+/* ── 全部清單／預假設定 ── */
+function fillLv(){
+  const r=(n,f)=>Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'">'+f(i+1)+'</option>').join('');
+  document.getElementById('lvDay').innerHTML=r(31,i=>i+' 號截止');document.getElementById('lvBefore').innerHTML=r(60,i=>i+' 天截止');
+}
+let evListKind='course';
+function openEvList(kind){
+  evListKind=kind||'course';
+  fillLv();[['lvMode','mode'],['lvAhead','ahead'],['lvDay','day'],['lvBefore','before'],['lvRemind','remind']].forEach(p=>{document.getElementById(p[0]).value=String(lvC[p[1]]);});
+  renderEvList();document.getElementById('evListOverlay').classList.add('open');
+  document.getElementById('evListBody').parentElement.scrollTop=0;
+}
+function closeEvList(){document.getElementById('evListOverlay').classList.remove('open');}
+function renderEvList(){
+  const isLv=evListKind==='leave',nm=evName(evListKind),mine=eS.filter(e=>e.kind===evListKind);
+  document.getElementById('evListTitle').textContent=isLv?'預假提醒':nm;
+  const ab=document.getElementById('evListAdd');ab.style.display=isLv?'none':'block';ab.textContent='＋ 新增'+nm;ab.className='ev-wide ev-list-add '+evListKind;
+  document.getElementById('evListBody').style.display=isLv?'none':'block';document.getElementById('lvBox').style.display=isLv?'block':'none';
+  const up=mine.filter(e=>!evPast(e)).sort(evSort),past=mine.filter(evPast).sort(evSort).reverse();
+  document.getElementById('evListBody').innerHTML=(up.length?'<div class="ev-sub">預定</div>'+up.map(evRowHtml).join(''):'<div class="ev-empty">還沒有安排'+nm+'</div>')+(past.length?'<div class="ev-sub">已結束</div>'+past.map(evRowHtml).join(''):'');
+  document.getElementById('lvMonth').style.display=lvC.mode==='month'?'block':'none';
+  document.getElementById('lvZone').style.display=lvC.mode==='zone'?'block':'none';
+  document.getElementById('lvOn').style.display=lvC.mode?'block':'none';
+  const p=lvUpcoming(1)[0];document.getElementById('lvHint').textContent=p?'下一次：'+p.label+'的假，'+mdw(p.deadline)+'截止':'';
+}
+function saveLv(){
+  const v=id=>document.getElementById(id).value;
+  const n={mode:v('lvMode'),ahead:+v('lvAhead'),day:+v('lvDay'),before:+v('lvBefore'),remind:+v('lvRemind')};
+  if(n.mode!==lvC.mode||n.ahead!==lvC.ahead||n.day!==lvC.day||n.before!==lvC.before)lvC.done={};
+  Object.assign(lvC,n);saveLvCfg();evRefresh();
+}
+/* ── 手機行事曆（.ics）：由行事曆負責跳通知 ── */
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');}
+function icsDay(k){return k.replace(/-/g,'');}
+function icsFold(l){const enc=new TextEncoder();let out='',n=0;for(const ch of l){const b=enc.encode(ch).length;if(n+b>73){out+='\r\n ';n=1;}out+=ch;n+=b;}return out;}
+/* 全天事件的提醒：前 n 天早上 9 點＝當天 0 點往前 n*24-9 小時 */
+function icsAlarm(t,desc){return['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(desc),'TRIGGER:'+t,'END:VALARM'];}
+function icsMorning(n){return n>0?'-PT'+(n*24-9)+'H':'PT9H';}
+function icsEvent(o){
+  const L=['BEGIN:VEVENT','UID:'+o.uid+'@megan-schedule','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'SUMMARY:'+icsEsc(o.title)];
+  if(o.time){const h=+o.time.slice(0,2),m=o.time.slice(3,5),e=Math.min(h+2,23);L.push('DTSTART:'+icsDay(o.date)+'T'+o.time.slice(0,2)+m+'00','DTEND:'+icsDay(o.date)+'T'+String(e).padStart(2,'0')+(e===h?'59':m)+'00');}
+  else L.push('DTSTART;VALUE=DATE:'+icsDay(o.date),'DTEND;VALUE=DATE:'+icsDay(addDaysK(o.end||o.date,1)));
+  if(o.loc)L.push('LOCATION:'+icsEsc(o.loc));if(o.note)L.push('DESCRIPTION:'+icsEsc(o.note));
+  o.alarms.forEach(a=>L.push.apply(L,icsAlarm(a,o.title)));L.push('END:VEVENT');return L;
+}
+function buildIcs(list){return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Megan//Schedule//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH'].concat(...list.map(icsEvent),['END:VCALENDAR']).map(icsFold).join('\r\n')+'\r\n';}
+function evIcsList(e){
+  const loc=[e.city,e.place].filter(Boolean).join(' '),t=todayK(),out=[];
+  if(e.date&&evLast(e)>=t){
+    const multi=evLast(e)>e.date;
+    out.push({uid:e.id+'-go',title:e.title,date:e.date,end:evLast(e),time:multi?'':e.time,loc,note:(multi&&e.time?'每天 '+e.time+'\n':'')+(e.note||''),alarms:(!multi&&e.time)?['-P1D','-PT3H']:[icsMorning(7),icsMorning(1)]});
+  }
+  if(e.kind==='expo'&&e.to&&e.to>=t&&!e.done)out.push({uid:e.id+'-last',title:'展覽最後一天：'+e.title,date:e.to,loc,note:e.ticket==='have'?'票已買':'',alarms:[icsMorning(14),icsMorning(7),icsMorning(2)]});
+  if(e.ticket==='todo'&&e.dl&&e.dl>=t)out.push({uid:e.id+'-dl',title:(e.kind==='course'?'報名截止：':'購票截止：')+e.title,date:e.dl,loc:'',note:'',alarms:[icsMorning(3),icsMorning(1)]});
+  const w=evNeedLeave(e),p=w.length?lvPeriodFor(w[0]):null;
+  if(p&&p.deadline>=t)out.push({uid:e.id+'-lv',title:'預假截止：'+mdw(w[0])+e.title,date:p.deadline,loc:'',note:'當天班別 '+mustWork(w[0]),alarms:[icsMorning(lvC.remind),icsMorning(1)]});
+  return out;
+}
+async function sendIcs(text,name){
+  const f=typeof File==='function'?new File([text],name,{type:'text/calendar'}):null;
+  const touch=navigator.maxTouchPoints>1;
+  if(touch&&f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f]});return;}catch(x){if(x&&x.name==='AbortError')return;}
+  }
+  const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}
+function evToPhoneCal(){const e=evStore();if(!e)return;evRefresh();const l=evIcsList(e);if(!l.length){evErr('日期都過了，沒有可以加的提醒');return;}sendIcs(buildIcs(l),'schedule-event.ics');}
+function lvToPhoneCal(){sendIcs(buildIcs(lvUpcoming(6).map(p=>({uid:'leave-'+p.id,title:'預假截止：'+p.label,date:p.deadline,loc:'',note:'',alarms:[icsMorning(lvC.remind),icsMorning(1)]}))),'schedule-leave.ics');}
+function evToGoogleCal(){
+  const e=evStore();if(!e)return;evRefresh();
+  const l=evIcsList(e);if(!l.length){evErr('日期都過了，沒有可以加的提醒');return;}
+  const o=l[0],a=icsDay(o.date);let dates;
+  if(o.time){const h=+o.time.slice(0,2),m=o.time.slice(3,5),z=Math.min(h+2,23);dates=a+'T'+o.time.slice(0,2)+m+'00/'+a+'T'+String(z).padStart(2,'0')+(z===h?'59':m)+'00';}
+  else dates=a+'/'+icsDay(addDaysK(o.end||o.date,1));
+  window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(o.title)+'&dates='+dates+'&ctz=Asia/Taipei&location='+encodeURIComponent(o.loc||'')+'&details='+encodeURIComponent(o.note||''),'_blank','noopener');
+}
+/* 從背景切回來、跨日時更新倒數 */
+let _evDay=todayK();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&_evDay!==todayK()){_evDay=todayK();render();renderEvBar();}});
+
 function fillNumSel(id,len,withQ){const el=document.getElementById(id);let h='<option value="">-- 選擇 --</option>';if(withQ)h+='<option value="?">？ 白班（號碼未定）</option>';for(let i=1;i<=len;i++)h+='<option value="'+i+'">號碼班 '+i+'</option>';el.innerHTML=h;}
 fillNumSel('numSel',cycleLen(monKey(new Date())),true);applyTheme(CFG.theme);
 
-collectSwapNames();autoClean();renderRecList();render();updateTodayBtn();renderSwapBar();
+collectSwapNames();autoClean();renderRecList();render();updateTodayBtn();renderSwapBar();renderEvBar();
 document.getElementById('jijiInitInput').value=jijiInit;
 refreshBalance();refreshAllow();renderZoneRecList();renderYrList();
 if(!CFG.anchors.length)openSetup(true);
