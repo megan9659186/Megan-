@@ -52,7 +52,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 #live{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hold{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;transition:opacity .25s}#hold.out{opacity:0}
 #in:has(>svg),#in:has(>video){inset:0;width:100%;height:100%;aspect-ratio:auto;transform:none}#in>svg{object-fit:contain}
-#in:has(>video){background:#f8ead2}#in>video{display:block;width:100%;height:100%;object-fit:contain}#in:has(>.fill){background:#332a25}#in>.fill{object-fit:cover}#in:has(>.calm){background:#2b1712}
+#in:has(>video){background:#f8ead2}#in>video{display:block;width:100%;height:100%;object-fit:contain}#in:has(>.fill){background:#332a25}#in>.fill{object-fit:cover}#in>video[src*=slogan],#in>img[src*=slogan]{object-fit:cover}#in:has(>.calm){background:#2b1712}
 /* 拒絕檳榔:較方的螢幕不裁左右(手和檳榔在兩側),貼齊下緣,上方用同一張紙紋補滿 */
 #in:has(>.cover){background:#3e342c}#in>.cover,#in>.low{object-fit:cover}#in:has(>.low){background:#fddba9 url(img/paper.jpg) left 0 bottom 56.25cqw/100cqw auto}
 @container (max-aspect-ratio:16/9){#in>.low{position:absolute;left:0;bottom:0;height:auto;aspect-ratio:16/9;-webkit-mask-image:linear-gradient(transparent,#000 4%);mask-image:linear-gradient(transparent,#000 4%)}}
@@ -273,6 +273,8 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 @media(max-aspect-ratio:11/10){#intro .cap{flex-direction:column;align-items:stretch;padding:1.2em 1em}#intro .cap p:first-of-type{flex:none;min-height:5em}#intro .cap #turn{min-height:0;margin-top:.4em;flex:none}#intro .cap #turn span{font-size:1em;color:inherit}#intro-skip{padding:.7em}#intro .cap span{font-size:1.3em}}
 #seek.drag{outline:none!important;box-shadow:none!important}
 #turn{display:none;align-items:center;gap:.7em;border:2px dashed var(--ochre);border-radius:12px;padding:.4em .8em;font-weight:700;font-size:1.05em;line-height:1.35}#turn small{display:block;font-size:.78em;font-weight:500}#turn svg{flex:none;width:2.8em;height:2.8em}
+/* 2026-12-26 Android:自動旋轉沒開時手機轉橫沒反應,給一顆按鈕由網頁自己轉 */
+#turn-go{flex:1 1 100%;background:var(--cream);color:var(--dark);border:0;border-radius:999px;padding:.6em 1em;font-size:1.15em;font-weight:700}#turn-go[hidden]{display:none}#turn:has(#turn-go:not([hidden])){flex-wrap:wrap}#turn:has(#turn-go:not([hidden])) span{flex:1}
 @keyframes tilt{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}#turn g{transform-origin:24px 24px;animation:tilt 2.4s ease-in-out infinite alternate}
 main:has(#talk .body>.safety:first-child) #face{display:none!important}
 @media(max-aspect-ratio:11/10){#turn{display:flex}main.asking .side{display:none}main.asking #talk .body{display:none}}
@@ -366,7 +368,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V2.7 · 2026/12/24</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V2.8 · 2026/12/26</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -374,7 +376,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  <div class="stage"><video id="intro-v" src="video/intro.mp4" poster="img/intro.jpg" preload="auto" playsinline aria-label="麻醉專科護理師從花蓮慈濟醫院門口走進長廊，介紹醫師評估、檢查前準備、檢查當天麻醉和回家後的叮嚀，最後示範怎麼操作"></video>
   <div class="ctl"><div class="mid"><button id="i-back" aria-label="倒退 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg>5秒</button><button id="i-pp" aria-label="暫停"></button><button id="i-fwd" aria-label="快轉 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14l10-7zM12 5v14l10-7z"/></svg>5秒</button></div><div class="bar"><input id="i-seek" type="range" min="0" max="1000" value="0" aria-label="影片進度"><span id="i-time"></span></div></div></div>
  <div class="cap"><p><b>麻醉專科護理師</b><span id="intro-t"></span></p>
-  <button id="intro-skip">跳過介紹</button><p id="turn"><svg viewBox="0 0 48 48" fill="#fff" stroke="#2a211c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></g></svg><span>手機轉橫，畫面更大<small>不轉也可以看</small></span></p></div>
+  <button id="intro-skip">跳過介紹</button><p id="turn"><svg viewBox="0 0 48 48" fill="#fff" stroke="#2a211c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></g></svg><span id="turn-t">手機轉橫，畫面更大<small>不轉也可以看</small></span><button id="turn-go" hidden>轉成橫式</button></p></div>
 </section>
 <main id="main" hidden>
  <div class="left">
@@ -716,6 +718,8 @@ const soften=()=>{const c=artEl();if(!c||(c.tagName==='VIDEO'?c.readyState<2:c.t
  // 滿版畫面:素色背景的畫面,沒蓋到的地方用畫面最邊緣的顏色加上同樣的紙紋往外延伸,看起來像同一張紙
  const A=$('art'),W=A.clientWidth,H=A.clientHeight,b=pose;if(!b||!W)return;if(s.width!==W||s.height!==H){s.width=W;s.height=H}
  const cw=c.videoWidth||c.naturalWidth||c.width,ch=c.videoHeight||c.naturalHeight||c.height,bot=b.y+b.h,sl=/slogan/.test(c.src||'');if(b.x<=0&&b.y<=0&&bot>=H)return;
+ // 終章在平板、方形視窗:上面的牆、下面的地都是單一顏色,取平均色加細紙紋,不拉長邊緣(會變成直條紋)
+ if(sl&&b.x<=0){const z=b.h/ch,flat=(sy,y,h,up)=>{eg.clearRect(0,0,64,64);eg.drawImage(c,0,sy,cw,24,0,0,64,64);for(let e=64;e>1;e/=2)eg.drawImage(ec,0,0,e,e,0,0,e/2,e/2);g.drawImage(ec,0,0,1,1,0,y,W,h);g.save();g.beginPath();g.rect(0,y,W,h);g.clip();g.scale(z,z);g.fillStyle=np[up]??=g.createPattern(noiseTile(up),'repeat');g.fillRect(0,y/z,W/z,h/z);g.restore()};if(b.y>0)flat(2,0,b.y+1,7.6);if(bot<H)flat(ch-26,bot-1,H-bot+1,1.7);return}
  const strip=(sx,sy,sw,sh,x,y,w,h,flat)=>{if(w<=0||h<=0)return;let e=32;const v=sh>sw;eg.clearRect(0,0,32,64);eg.drawImage(c,sx,sy,sw,sh,0,0,v?32:64,v?64:32);while(e>1){v?eg.drawImage(ec,0,0,e,64,0,0,e/2,64):eg.drawImage(ec,0,0,64,e,0,0,64,e/2);e/=2}
   v?g.drawImage(ec,0,0,1,64,x,y,w,h):g.drawImage(ec,0,0,64,1,x,y,w,h)};
  const q=cw*(sl?.015:.04);
@@ -723,14 +727,16 @@ const soften=()=>{const c=artEl();if(!c||(c.tagName==='VIDEO'?c.readyState<2:c.t
  if(b.y>1)strip(0,2,cw,12,b.x,0,b.w,b.y+1);
  if(b.x>1){strip(2,0,q,ch,0,b.y,b.x+1,b.h);strip(cw-q-2,0,q,ch,b.x+b.w-1,b.y,W-b.x-b.w+1,b.h);if(bot<H-1){strip(2,ch*.9,q,ch*.1,0,bot-1,b.x+1,H-bot+2);strip(cw-q-2,ch*.9,q,ch*.1,b.x+b.w-1,bot-1,W-b.x-b.w+1,H-bot+2)}}
  if(grain.complete&&grain.naturalWidth&&!/lung-ok/.test(c.src||'')){gp??=g.createPattern(grain,'repeat');const z=b.h/ch;g.save();g.globalAlpha=sl?GA:GA*.45;g.scale(z,z);g.fillStyle=gp;if(b.x>1){g.fillRect(0,0,(b.x+1)/z,H/z);g.fillRect((b.x+b.w-1)/z,0,(W-b.x-b.w+1)/z,H/z)}if(b.y>1)g.fillRect(b.x/z,0,b.w/z,b.y/z);g.restore()}};
-const ec=document.createElement('canvas');ec.width=ec.height=64;const eg=ec.getContext('2d'),grain=new Image();grain.src='img/grain.png';let gp=null;const GA=.085;
-// 每一幕滿版時要保留的高度:0=靠上、1=靠下;大於 1 的(1.27)=寬度剛好等於畫面,左右都不裁。'fit'=整張都要看得到(素色背景,兩邊延伸);影片寫成 [秒數起, 秒數止, 變成什麼],跟著影片裡的鏡頭一起推近、拉遠
+const ec=document.createElement('canvas');ec.width=ec.height=64;const eg=ec.getContext('2d'),grain=new Image();grain.src='img/grain.png';let gp=null;const np={};const GA=.085;
+// up=亮點要比暗點強幾倍,平均色才不變(牆很亮,所以倍數大)
+const noiseTile=up=>{const n=256,t=document.createElement('canvas');t.width=t.height=n;const x=t.getContext('2d'),d=x.createImageData(n,n),v=Float32Array.from({length:n*n},()=>(Math.random()+Math.random()+Math.random()-1.5)*NOISE);for(let i=0;i<n*n;i++){const k=(v[i]*2+v[i%n===n-1?i-n+1:i+1]+v[(i+n)%(n*n)]+v[(i+n)%(n*n)])/5,o=i*4;d.data[o]=d.data[o+1]=d.data[o+2]=k>0?255:0;d.data[o+3]=Math.abs(k)*(k>0?up:1)}x.putImageData(d,0,0);return t},NOISE=28;
+// 每一幕滿版時要保留的高度:0=靠上、1=靠下;大於 1 的(1.27)=寬度剛好等於畫面,左右都不裁。'fit'=整張都要看得到(素色背景,兩邊延伸;終章影片是 32:9 寬版,中間 16:9 一定看得到,兩側多畫的背景看螢幕多寬就露出多少);影片寫成 [秒數起, 秒數止, 變成什麼],跟著影片裡的鏡頭一起推近、拉遠
 const CAM={bed:.25,betel:.13,ride:.15,car:.07,recovery:.43,'recovery-no':.04,'recovery-ok':.3,smoke:.07,'smoke-no':.26,pill:.37,'pill-eat':.04,'pill-stop':.04,'pill-happy':.39,hospital:.54,'betel-refuse':.28,dizzy:.13,'ride-car':.65,'smoke-refuse':.22,'nurse-talk':.37,'lung-ok':'fit','home-nurse':.04,'home-no':.02,'home-tv':.3,'eat-duo':.07,slogan:'fit',
  'betel-flash-nurse':['fit',[5.6,6.4,.3],[12.6,13,1.27]],'betel-nurse':['fit',[8.3,9.5,.3],[14,14.4,1.27]],'smoke-nurse':['fit',[3.9,5,.4],[10,10.6,.8],[16.2,16.8,.3],[21.2,22,'fit']]};
 const isFull=()=>$('main').matches('.full')&&innerWidth/innerHeight>=1.1;
 let pose=null;
 const cam=()=>{if(!isFull())return;const e=$('in').querySelector('video,img'),A=$('art'),W=A.clientWidth,H=A.clientHeight;if(!e||!W)return;const n=(e.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,''),v=CAM[n]??.3,V=H-(getComputedStyle($('line')).position==='absolute'&&!$('line').matches('.bare')?$('line').offsetHeight:0),r=/^(smoke|betel)(-flash)?-nurse$/.test(n)?1280/624:16/9;
- const at=m=>{const fit=m==='fit',w=fit?Math.min(W,V*r/(n==='slogan'?1:n==='lung-ok'?.76:.95)):m>1?W:Math.max(W,V*r),h=w/r;return{w,h,x:(W-w)*(n==='bed'?1:n==='smoke-nurse'&&!fit?.85:.5),y:h<=V?(n==='slogan'?(V-h)/2:0):-(h-V)*(n==='lung-ok'?0:fit?.4:m%1)}};
+ const at=m=>{const fit=m==='fit',w=fit?Math.min(W,V*r/(n==='slogan'?1:n==='lung-ok'?.76:.95)):m>1?W:Math.max(W,V*r),h=w/r;if(n==='slogan'){const w2=h*32/9;return{w:w2,h,x:(W-w2)/2,y:(V-h)/2}}return{w,h,x:(W-w)*(n==='bed'?1:n==='smoke-nurse'&&!fit?.85:.5),y:h<=V?0:-(h-V)*(n==='lung-ok'?0:fit?.4:m%1)}};
  let p;if(Array.isArray(v)){p=at(v[0]);const t=e.currentTime||0;for(const [a,b,m] of v.slice(1)){const k=ease(a,b,t),q=at(m);if(k)p={w:p.w+(q.w-p.w)*k,h:p.h+(q.h-p.h)*k,x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}}}else p=at(v);
  pose=p;p.V=V;const S=$('in').style;for(const [k,a] of [['--cx',p.x],['--cy',p.y],['--cw',p.w],['--ch',p.h]])S.setProperty(k,a.toFixed(1)+'px');soften()};
 // 有推近、拉遠的影片:播放時每一格都跟著算
@@ -740,6 +746,9 @@ new ResizeObserver(()=>cam()).observe($('art'));
 const up=()=>{if(!matchMedia('(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10)').matches)scrollTo(0,0)};
 // 滿版:Android 按「開始」後直接全螢幕(按返回鍵離開);iPhone 不開放網頁這樣做,改在封面教大家加入主畫面
 const UA=navigator.userAgent,fullOn=()=>{const h=document.documentElement;if(/Android/.test(UA)&&h.requestFullscreen&&!document.fullscreenElement)h.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
+// 轉成橫式:只有 Android 能由網頁轉(要先全螢幕,離開全螢幕就回到直式)。轉不過去就改提示打開自動旋轉
+$('turn-go').hidden=!(/Android/.test(UA)&&document.fullscreenEnabled&&window.screen.orientation?.lock);
+const turnGo=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await window.screen.orientation.lock('landscape')}catch{$('turn-go').hidden=true;$('turn-t').innerHTML='請打開手機的「自動旋轉」<small>再把手機轉橫。不轉也可以看</small>'}};
 $('wide').hidden=!/iPhone|iPod/.test(UA)||!!navigator.standalone;$('wide').onclick=()=>$('full').showModal();
 // 題目什麼時候出現:開場台詞、動畫都結束後(ready);看過的關卡、再試一次時直接出現。st.q = 正在顯示題目的關卡
 const asking=()=>!!S[st.s]?.a&&st.p===null&&st.q===st.s;
@@ -949,7 +958,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V2.7   2026/12/24']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V2.8   2026/12/26']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
@@ -991,6 +1000,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='fwd5')seek(isFilm().currentTime+5);
  else if(b.id==='start'){introOpen();preload();fullOn()}
  else if(b.id==='intro-skip')introSkip();
+ else if(b.id==='turn-go')turnGo();
  else if(b.id==='i-pp')introToggle();
  else if(b.id==='i-back')introSeek(iv.currentTime-5);
  else if(b.id==='i-fwd')introSeek(iv.currentTime+5);

@@ -1,8 +1,14 @@
 #!/bin/sh
-# 口號關:影片專案定案的「最後一幕_全員口號_四句版」→ 網頁用(只留人聲,背景音樂由網頁播)
-# 配音 2026-12-20 改歡樂版(配音/tts_歡樂.mjs → choir_歡樂.py);秒數同四句版,嘴型字幕不變
-# 用法: sh tools/slogan.sh(在 endo-prep-b/ 執行)
-FF=~/.local/ffmpeg-full/node_modules/ffmpeg-static/ffmpeg
-P=~/Desktop/麻醉衛教_新專案/麻醉衛教比賽
-$FF -v error -y -i "$P/劇本與預覽/最後一幕_全員口號_四句版.mp4" -i "$P/第五幕/大合照_口號/配音/全員齊唸_口號_歡樂.wav" -map 0:v -map 1:a -vf scale=1280:720:flags=lanczos -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -af "loudnorm=I=-16:TP=-2:LRA=11" -c:a aac -b:a 128k -ar 48000 -t 16 -movflags +faststart video/slogan.mp4
-$FF -v error -y -ss 15 -i video/slogan.mp4 -frames:v 1 -q:v 3 img/slogan.jpg
+# 終章(原「口號」):2026-12-26 起改寬版 2560x720(背景往左右真的畫寬,見 slogan-wide.py),只留人聲,背景音樂由網頁播
+# 配音 2026-12-22 改六人齊唸(醫師、麻醉專科護理師、藥人、檳榔人、香菸人、恢復室護理師):
+#   slogan-voice/tts.mjs → slogan-voice/choir.py;整段加快為 0.9 倍時間,畫面同比例加快,嘴型字幕才對得上
+# 用法: sh tools/slogan.sh(在 endo-prep-b/ 執行,約 1 分鐘)
+set -e
+FF=~/.local/ffmpeg-full/node_modules/ffmpeg-static/ffmpeg; PY=~/.local/py-anim/bin/python
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+i=0; while [ $i -lt 480 ]; do
+ ( $PY tools/slogan-wide.py part $i $((i+60)) | $FF -v error -y -f rawvideo -pix_fmt rgb24 -s 3840x1080 -r 30 -i - -vf scale=2560:720:flags=lanczos -c:v libx264rgb -preset ultrafast -qp 0 "$T/$(printf %03d $i).mkv" ) &
+ echo "file '$T/$(printf %03d $i).mkv'" >> "$T/list.txt"; i=$((i+60)); done; wait
+$FF -v error -y -f concat -safe 0 -i "$T/list.txt" -i tools/slogan-voice/六人齊唸_定案.wav -map 0:v -map 1:a -vf "setpts=0.9*PTS,fps=30,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset slow -crf 25 -colorspace bt709 -color_primaries bt709 -color_trc iec61966-2-1 -color_range tv -af "loudnorm=I=-16:TP=-2:LRA=11" -c:a aac -b:a 128k -ar 48000 -t 14.4 -movflags +faststart video/slogan.mp4
+$FF -v error -y -ss 13.5 -i video/slogan.mp4 -frames:v 1 -q:v 3 img/slogan.jpg
+sh tools/tag-color.sh slogan
