@@ -312,6 +312,18 @@ header{padding-top:env(safe-area-inset-top,0px)!important;padding-left:max(12px,
 @media(max-height:520px) and (min-aspect-ratio:11/10){main:not(.show) #talk .go button{padding-inline:.5em;white-space:nowrap}}
 /* ===== 2026-12-24 字幕一長條;右側沒有說明文字時不留黃色區,動畫用整個寬度,按鈕疊在畫面上 ===== */
 .left{position:relative}
+/* 「畫面要更大？」的說明:左邊放和提示一樣的手指往上滑圖示 */
+#full .how2{display:flex;align-items:center;gap:18px;margin-top:12px}#full .swic{box-sizing:content-box;padding:6px 12px;border:3px solid var(--dark);border-radius:16px;background:var(--cream)}#full ol{margin:0;padding-left:1.3em;font-size:1.15em}#full li+li{margin-top:.5em}
+#full li b{white-space:nowrap}@media(max-width:520px){#full .how2{flex-direction:column;align-items:stretch}#full .swic{align-self:center}#full ol{font-size:1.05em}#full .go .main{flex:1}}
+@media(max-height:520px){#full{padding:12px 18px}#full .how2{margin-top:8px}#full .swic{width:97px;height:130px}#full .go{margin-top:12px}}
+/* 2026-12-26 iPhone 橫放而且瀏覽器的上方工具列還在:提示「一根手指往上滑,畫面變滿版」。提示不擋手指,可以直接在上面滑;滿版後自動消失 */
+#lvh{position:fixed;top:0;left:0;width:0;height:calc(100lvh - 100dvh);visibility:hidden;pointer-events:none}
+#swipe{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,12,8,.45);pointer-events:none;animation:fade .4s}#swipe[hidden]{display:none}
+#swipe .card{display:flex;align-items:center;gap:18px;max-width:calc(100% - var(--sl) - var(--sr) - 24px);padding:12px 24px 12px 14px;border:3px solid var(--ochre);border-radius:18px;background:var(--cream);color:var(--dark);box-shadow:0 6px 26px #000a}
+.swic{flex:none;width:112px;height:150px}#swipe p{margin:0;font-size:30px;line-height:1.35;font-weight:700;white-space:nowrap}#swipe p b{color:#a8431f}
+#swipe button{display:block;margin-top:10px;min-height:46px;padding:.2em 1.2em;border:2px solid var(--dark);border-radius:99px;background:none;color:inherit;font-size:19px;font-weight:700;pointer-events:auto}
+.swic .hand{animation:push 2.2s ease-in-out infinite}@keyframes push{0%,22%{transform:translateY(16px)}62%,80%{transform:translateY(-32px)}100%{transform:translateY(16px)}}
+#cover:not([hidden])~#swipe{justify-items:end;padding-right:calc(var(--sr) + 24px)}
 /* 播完 3 秒後畫面變暗,右上角出現重看按鈕;播放中不出現。衛教影片是發光的「再看一次請點我」,其他動畫是倒帶符號(.ic) */
 #over{position:absolute;inset:0 0 var(--lh,0px);z-index:4;background:rgba(18,12,8,.62);pointer-events:none;animation:fade .6s}#over[hidden],#zoom[hidden]{display:none}#art:has(#over:not([hidden])) #ctl,#art.fin #ctl{display:none}
 #replay{position:absolute;top:12px;right:14px;pointer-events:auto;min-height:50px;padding:.35em 1.15em;border-radius:99px;border:3px solid #fff6dc;background:#ffc861;color:var(--dark);font-size:max(19px,1.12em);font-weight:700;white-space:nowrap;box-shadow:0 0 14px 4px rgba(255,214,120,.85),0 0 44px 14px rgba(255,190,80,.5);animation:glow 1.5s ease-in-out infinite}
@@ -358,7 +370,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 
 }
 .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.9em;flex:none}.acts button{white-space:nowrap;flex:none}@media(max-height:640px) and (max-aspect-ratio:11/10){#cover .txt{padding-block:14px 26px!important;gap:.8em}#cover h1{font-size:clamp(28px,9vw,34px)}#cover .main{padding:.5em 1.2em}}@media(max-height:520px) and (min-aspect-ratio:11/10),(max-height:640px) and (max-aspect-ratio:11/10){.acts{flex-direction:row;align-items:center}}
-#wide{font-size:.92em;padding:.35em .9em;background:rgba(248,234,208,.55)}#full ol{margin:.7em 0 0;padding-left:1.4em}#full li{margin:.45em 0}#full svg{vertical-align:-.25em}
+#wide{font-size:.92em;padding:.35em .9em;background:rgba(248,234,208,.55)}
 </style>
 </head>
 <body>
@@ -368,7 +380,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V2.8 · 2026/12/26</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V2.9 · 2026/12/26</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -418,16 +430,16 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  </div>
  <section id="panel"><div id="talk" aria-live="polite" tabindex="-1"></div><div id="face"><img id="nurse" src="img/nurse-front.webp" alt="麻醉專科護理師"></div></section>
 </main>
+<div id="lvh" aria-hidden="true"></div>
+<div id="swipe" role="status" hidden><div class="card"><svg class="swic" viewBox="0 0 112 150" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M22 118V28M7 45L22 26l15 19" fill="none" stroke="#a8431f" stroke-width="8"/><g class="hand" fill="#f2c9a0" stroke="#2a211c" stroke-width="3.4"><path d="M58 88V44a8 8 0 0 1 16 0v30a7.500 7.500 0 0 1 14 2 7 7 0 0 1 12 4v22c0 17-9 28-24 28-12 0-19-6-25-17L41 94c-3-6 5-11 10-6z"/><path d="M74 74v12M88 78v10" fill="none"/></g></svg><div><p>一根手指<b>往上滑</b><br>畫面就會變大</p><button type="button" id="swipe-x">不用，這樣看就好</button></div></div></div>
 <dialog id="chap" class="dlg" aria-labelledby="chap-t">
  <h2 id="chap-t">查看章節</h2>
  <nav id="nav" aria-label="章節"></nav>
  <div class="go"><button class="main" data-close="chap">關閉</button></div>
 </dialog>
 <dialog id="full" class="dlg" aria-labelledby="full-t">
- <h2 id="full-t">iPhone 滿版的方法</h2>
- <p>設定一次，之後上下的黑色列就不會出現。</p>
- <ol><li>用 <b>Safari</b> 打開這個網頁。</li><li>按分享按鈕 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>。沒看到的話，先按「⋯」。</li><li>選「<b>加入主畫面</b>」。</li><li>回到手機桌面，點「<b>胃腸鏡準備</b>」打開。</li></ol>
- <div class="go"><button class="main" data-close="full">知道了</button></div>
+ <h2 id="full-t">讓畫面變大的方法</h2>
+ <div class="how2"><svg class="swic" viewBox="0 0 112 150" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M22 118V28M7 45L22 26l15 19" fill="none" stroke="#a8431f" stroke-width="8"/><g class="hand" fill="#f2c9a0" stroke="#2a211c" stroke-width="3.4"><path d="M58 88V44a8 8 0 0 1 16 0v30a7.500 7.500 0 0 1 14 2 7 7 0 0 1 12 4v22c0 17-9 28-24 28-12 0-19-6-25-17L41 94c-3-6 5-11 10-6z"/><path d="M74 74v12M88 78v10" fill="none"/></g></svg><div><ol><li>把手機<b>轉橫</b>。</li><li>一根手指在畫面上<b>往上滑</b>。</li></ol><div class="go"><button class="main" data-close="full">知道了</button></div></div></div>
 </dialog>
 <dialog id="sure" class="dlg" aria-labelledby="sure-t">
  <h2 id="sure-t">要從頭開始嗎？</h2>
@@ -744,12 +756,22 @@ let camT=-1;const camLoop=()=>{requestAnimationFrame(camLoop);const c=$('clip');
 new ResizeObserver(()=>cam()).observe($('art'));
 // 換畫面時回到最上面。橫放的手機不捲動,免得剛收起來的工具列又跑出來
 const up=()=>{if(!matchMedia('(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10)').matches)scrollTo(0,0)};
-// 滿版:Android 按「開始」後直接全螢幕(按返回鍵離開);iPhone 不開放網頁這樣做,改在封面教大家加入主畫面
+// 滿版:Android 按「開始」後直接全螢幕(按返回鍵離開);iPhone 不開放網頁這樣做,改教大家轉橫後往上滑(見 swipeTip)
 const UA=navigator.userAgent,fullOn=()=>{const h=document.documentElement;if(/Android/.test(UA)&&h.requestFullscreen&&!document.fullscreenElement)h.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
 // 轉成橫式:只有 Android 能由網頁轉(要先全螢幕,離開全螢幕就回到直式)。轉不過去就改提示打開自動旋轉
 $('turn-go').hidden=!(/Android/.test(UA)&&document.fullscreenEnabled&&window.screen.orientation?.lock);
 const turnGo=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await window.screen.orientation.lock('landscape')}catch{$('turn-go').hidden=true;$('turn-t').innerHTML='請打開手機的「自動旋轉」<small>再把手機轉橫。不轉也可以看</small>'}};
-$('wide').hidden=!/iPhone|iPod/.test(UA)||!!navigator.standalone;$('wide').onclick=()=>$('full').showModal();
+$('wide').hidden=!/iPhone|iPod/.test(UA)||!!navigator.standalone;$('wide').onclick=()=>{$('swipe').hidden=true;$('full').showModal()};
+// iPhone 橫放時的滿版提示:只有手指往上滑(頁面往下捲)工具列才會收起,網頁不能代勞。#lvh 的高度 = 工具列佔掉的高度,0 就是已經滿版。
+// 出現 12 秒後先收起,最多出現 3 次;作答、確認單、視窗打開時不出現;按「不用」就不再出現
+const swipeTip=(()=>{const box=$('swipe');if(!/iPhone|iPod/.test(UA)||navigator.standalone)return()=>{};
+ const land=matchMedia('(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10)');let left=3,t=0,w=0;
+ const hide=()=>{box.hidden=true;clearTimeout(t)};
+ const check=()=>{if(!land.matches||$('lvh').offsetHeight<20||asking()||S[st.s]?.end||document.querySelector('dialog[open]'))return hide();if(!box.hidden||left<1)return;left--;box.hidden=false;clearTimeout(t);t=setTimeout(hide,12000)};
+ $('swipe-x').onclick=e=>{e.stopPropagation();left=0;hide()};
+ // 轉方向、收工具列時尺寸會連續變,停下來再判斷;已經滿版就立刻收起
+ addEventListener('resize',()=>{clearTimeout(w);if($('lvh').offsetHeight<20)hide();w=setTimeout(check,350)});
+ return()=>{clearTimeout(w);w=setTimeout(check,350)}})();
 // 題目什麼時候出現:開場台詞、動畫都結束後(ready);看過的關卡、再試一次時直接出現。st.q = 正在顯示題目的關卡
 const asking=()=>!!S[st.s]?.a&&st.p===null&&st.q===st.s;
 const ready=()=>{if(!S[st.s]?.a||st.p!==null||asking())return;st.q=st.s;draw();$('quiz').focus({preventScroll:true});up()};
@@ -769,7 +791,7 @@ const draw=()=>{
  const c=S[st.s],on=st.s>=0;
  if(!on||c.end){last='';turn++;$('in').replaceChildren();$('hold')?.remove()}
  document.documentElement.toggleAttribute('data-big',!!st.big);$('big').setAttribute('aria-pressed',!!st.big);
- $('cover').hidden=on||!!st.intro;$('intro').hidden=on||!st.intro;$('main').classList.toggle('show',on&&!c?.end);$('main').hidden=$('bar').hidden=!on;if(!on)return;
+ $('cover').hidden=on||!!st.intro;$('intro').hidden=on||!st.intro;$('main').classList.toggle('show',on&&!c?.end);$('main').hidden=$('bar').hidden=!on;swipeTip();if(!on)return;
  document.querySelectorAll('#nav [data-s]').forEach((b,i)=>{b.classList.toggle('done',!!st.done[i]);i===st.s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
  $('step').innerHTML=`<b>${c.n}</b><span>${st.s?'第 '+st.s+' 步':'序章'}，共 ${S.length-1} 步</span>`;$('rail').setAttribute('aria-valuemax',S.length-1);$('rail').setAttribute('aria-valuenow',st.s);$('rail').firstElementChild.style.width=st.s/(S.length-1)*100+'%';
  $('art').hidden=$('line').hidden=!!c.end;$('sheet').hidden=!c.end;
