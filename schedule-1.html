@@ -528,6 +528,17 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 .ev-dots i{display:block;box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:var(--ev-course)}
 .ev-dots i.expo{background:var(--ev-expo)}
 .ev-dots i.last{background:var(--surface);border:2px solid var(--ev-expo)}
+#lvPop{z-index:320;align-items:center;padding:20px}
+.lv-pop{width:100%;max-width:400px;max-height:80vh;overflow-y:auto;background:var(--surface);border-radius:var(--radius);padding:22px 18px 18px}
+.lv-pop-t{font-size:21px;font-weight:700;color:var(--ink)}
+.lv-pop-s{font-size:15px;line-height:1.5;color:var(--ink2);margin:6px 0 12px}
+.lv-item{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:var(--radius-sm);background:var(--ev-course-soft)}
+.lv-item.expo{background:var(--ev-expo-soft)}
+.lv-item .ev-name{font-size:18px;font-weight:700;color:var(--ev-course)}
+.lv-item.expo .ev-name{color:var(--ev-expo)}
+.lv-item .ev-name span{display:inline-block;margin-right:12px}
+.lv-item button{flex-shrink:0;min-height:40px;padding:6px 12px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
+.ev-wide.lv-ok{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 </head>
 <body>
@@ -621,7 +632,7 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
 
 <!-- 班表設定 -->
 <div class="backup-row">
-  <button class="backup-btn setup" onclick="openSetup()">⚙ 班表設定（起始號碼・配色・跳號紀錄）</button>
+  <button class="backup-btn setup" onclick="openSetup()">⚙ 班表設定（號碼・配色・跳號・出班表日期）</button>
 </div>
 <!-- 備份 -->
 <div class="backup-row">
@@ -759,6 +770,8 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
         <div class="setup-sub" id="addWeekTxt"></div>
         <div class="setup-line"><span>加入</span><select id="addNum" class="hhrs"></select><button class="skip-add" onclick="addNumber()">加入</button></div>
       </div>
+      <div class="field-label" style="margin-top:18px">出班表日期（預假提醒用）</div>
+      <button type="button" class="ev-wide" style="margin:0 0 12px" id="lvSetBtn" onclick="openEvList('leave')"></button>
       <div class="hs-btns">
         <button class="hs-btn-cancel" id="setupCancel" onclick="closeSetup()">取消</button>
         <button class="hs-btn-save" onclick="saveSetup()">儲存</button>
@@ -846,25 +859,31 @@ select{width:100%;padding:11px 14px;border:1px solid var(--border2);border-radiu
       <button type="button" id="evListAdd" onclick="openEvSheet('','',evListKind)"></button>
       <div id="evListBody"></div>
       <div id="lvBox">
-      <div class="field-label" style="margin-top:0">預假截止日怎麼算</div>
-      <select id="lvMode" class="hhrs" style="width:100%;height:46px" onchange="saveLv()">
-        <option value="">關閉</option>
-        <option value="month">每月固定一天截止</option>
-        <option value="zone">每期（4 週）開始前幾天截止</option>
-      </select>
-      <div id="lvMonth">
-        <div class="setup-line"><span>要預</span><select id="lvAhead" class="hhrs" onchange="saveLv()"><option value="1">下個月的假</option><option value="2">下下個月的假</option><option value="3">3 個月後的假</option></select></div>
-        <div class="setup-line"><span>每月</span><select id="lvDay" class="hhrs" onchange="saveLv()"></select></div>
-      </div>
-      <div id="lvZone"><div class="setup-line"><span>開始前</span><select id="lvBefore" class="hhrs" onchange="saveLv()"></select></div></div>
-      <div id="lvOn">
-        <div class="setup-line"><span>提早</span><select id="lvRemind" class="hhrs" onchange="saveLv()"><option value="3">3 天開始提醒</option><option value="5">5 天開始提醒</option><option value="7">7 天開始提醒</option><option value="10">10 天開始提醒</option><option value="14">14 天開始提醒</option></select></div>
-        <div class="ev-hint" id="lvHint"></div>
-        <button class="ev-wide" onclick="lvToPhoneCal()">把接下來 6 次截止日加到手機行事曆</button>
-      </div>
+      <div class="field-label" style="margin-top:0">現在要預的假</div>
+      <div id="lvList"></div>
+      <div class="field-label">已經出來的班表</div>
+      <div class="setup-line"><span>排到</span><input type="date" class="hhrs" id="lvCovers" onchange="saveLv('covers')"></div>
+      <div class="field-label">下次新班表</div>
+      <div class="setup-line"><span>哪天出來</span><input type="date" class="hhrs" id="lvNextOut" onchange="saveLv()"></div>
+      <div class="setup-line"><span>排到</span><input type="date" class="hhrs" id="lvNextTo" onchange="saveLv()"></div>
+      <div class="ev-hint">先照每次出 4 週推算。日期不同，或一次出兩個月，直接改這裡。</div>
+      <div class="ev-hint warn" id="lvErr"></div>
+      <button class="ev-wide" onclick="lvReleaseNow()">新班表提早出來了</button>
+      <button class="ev-wide" onclick="lvToPhoneCal()">把下次出班表日加到手機行事曆</button>
       </div>
       <button class="hs-btn-cancel" style="width:100%;margin-top:16px;min-height:46px;font-size:16px" onclick="closeEvList()">完成</button>
     </div>
+  </div>
+</div>
+
+<!-- 新班表出來：告訴你要預哪幾天假 -->
+<div class="hours-overlay" id="lvPop" onclick="if(event.target===this)lvPopClose()">
+  <div class="lv-pop">
+    <div class="lv-pop-t" id="lvPopTitle"></div>
+    <div class="lv-pop-s" id="lvPopSub"></div>
+    <div class="lv-pop-l" id="lvPopList"></div>
+    <button class="ev-wide lv-ok" onclick="lvPopOk()">知道了</button>
+    <button class="ev-wide" id="lvPopNo" onclick="lvPopNotYet()"></button>
   </div>
 </div>
 
@@ -1950,8 +1969,8 @@ function render(){
     const observance=h||MEMO[key];
     if(observance){const obs=document.createElement('div');obs.className='cell-plan observance'+(h?'':' memo');obs.textContent=observance;obs.title=observance;planArea.appendChild(obs);}
     const evDots=evDotsEl(key);if(evDots)planArea.insertBefore(evDots,planArea.firstChild);
-    const lvDay=lvIsDeadline(key);
-    if(lvDay){const row=document.createElement('div');row.className='cell-plan leave';row.textContent='預假截止';row.onclick=function(ev){ev.stopPropagation();openEvList('leave');};planArea.appendChild(row);}
+    const lvDay=lvIsOutDay(key);
+    if(lvDay){const row=document.createElement('div');row.className='cell-plan leave';row.textContent='出班表';row.onclick=function(ev){ev.stopPropagation();openEvList('leave');};planArea.appendChild(row);}
     const planLimit=(observance?2:3)-(lvDay?1:0);
     if(dayPlans.length){
       dayPlans.slice(0,planLimit).forEach(it=>{const row=document.createElement('div');row.className='cell-plan'+(it.done?' done':'');row.style.cssText=eventStyle(it.cat);row.textContent=it.text;row.title=it.text;row.onclick=function(ev){ev.stopPropagation();openPlanSheet(key);};planArea.appendChild(row);});
@@ -2079,7 +2098,7 @@ function confirmDayAction(){
   save();renderRecList();render();refreshAllow();closeDaySheet();
 }
 function closeAllSheets(){
-  ['evOverlay','evListOverlay','setupOverlay','weekOverlay','dayOverlay','planOverlay','hoursOverlay','quickOverlay','balOverlay','yrOverlay'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('open');});
+  ['lvPop','evOverlay','evListOverlay','setupOverlay','weekOverlay','dayOverlay','planOverlay','hoursOverlay','quickOverlay','balOverlay','yrOverlay'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('open');});
   selKey=null;pendingKey=null;
 }
 function renderRecList(){
@@ -2398,11 +2417,11 @@ function saveSetup(){
 }
 /* ════════ 課程・展覽＋預假提醒 ════════
    eS：[{id,kind:'course'|'expo',title,city,place,from,to,date,end,time,ticket:'none'|'todo'|'have',dl,leave,note,done}]
-   lvC：{mode:''|'month'|'zone',day,ahead,before,remind,done:{期別:1}} */
+   lvC：out 目前班表哪天出來、covers 排到哪天、nextOut／nextTo 下次哪天出來、排到哪天、seen 已看過視窗的班表 */
 _evReady=true;
-let eS=[],lvC={mode:'',day:15,ahead:1,before:14,remind:7,done:{}};
+let eS=[],lvC={out:'2026-12-21',covers:'2027-03-14',nextOut:'2027-02-15',nextTo:'2027-04-11',seen:''};
 try{const v=JSON.parse(localStorage.getItem('megan_events')||'[]');if(Array.isArray(v))eS=v.filter(e=>e&&e.id&&e.title);}catch(e){}
-try{const v=JSON.parse(localStorage.getItem('megan_leave_cfg')||'null');if(v&&typeof v==='object')lvC=Object.assign(lvC,v);if(!lvC.done||typeof lvC.done!=='object')lvC.done={};}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('megan_leave_cfg')||'null');if(v&&v.covers&&v.nextOut&&v.nextTo)lvC=Object.assign(lvC,v);}catch(e){}
 function saveEvents(){try{localStorage.setItem('megan_events',JSON.stringify(eS));return true;}catch(e){return false;}}
 function saveLvCfg(){try{localStorage.setItem('megan_leave_cfg',JSON.stringify(lvC));}catch(e){}}
 function todayK(){return dk(new Date());}
@@ -2421,32 +2440,23 @@ function mustWork(key){
 }
 function evWorkDays(e){return evDays(e).filter(k=>mustWork(k));}
 function evNeedLeave(e){return !e.leave&&!evPast(e)?evWorkDays(e).filter(k=>k>=todayK()):[];}
-/* 預假期別：回傳 {id,label,from,to,deadline} */
-function lvPeriodFor(key){
-  if(lvC.mode==='month'){
-    const d=kd(key),y=d.getFullYear(),m=d.getMonth(),dm=new Date(y,m-lvC.ahead,1);
-    const last=new Date(dm.getFullYear(),dm.getMonth()+1,0).getDate();
-    return{id:'m'+y+'-'+(m+1),label:(m+1)+' 月',from:dk(new Date(y,m,1)),to:dk(new Date(y,m+1,0)),deadline:dk(new Date(dm.getFullYear(),dm.getMonth(),Math.min(lvC.day,last)))};
-  }
-  if(lvC.mode==='zone'){
-    const n=absZoneNum(kd(key)),a=zoneStart(n),b=zoneEnd(n);
-    return{id:'z'+n,label:(a.getMonth()+1)+'/'+a.getDate()+'–'+(b.getMonth()+1)+'/'+b.getDate()+' 這期',from:dk(a),to:dk(b),deadline:dk(ad(a,-lvC.before))};
-  }
-  return null;
+/* 新班表：一次出 4 週（過年等例外可自己改），下一期開始前 28 天出來；班表一出來就能預假 */
+function lvPending(){return todayK()>=lvC.nextOut;}
+function lvCov(){return lvPending()?lvC.nextTo:lvC.covers;}
+function lvGuess(){lvC.nextOut=addDaysK(lvC.covers,-27);lvC.nextTo=addDaysK(lvC.covers,28);}
+/* 某天的班表哪天出來；已經出來回傳空字串 */
+function lvOutFor(k){
+  if(k<=lvCov())return'';
+  let o=lvC.nextOut,to=lvC.nextTo,g=0;
+  while(k>to&&g++<200){o=addDaysK(to,-27);to=addDaysK(to,28);}
+  return o;
 }
-function lvUpcoming(n){
-  const out=[],t=todayK();if(!lvC.mode)return out;
-  let k=t,g=0;while(out.length<n&&g++<40){const p=lvPeriodFor(k);if(p.deadline>=t)out.push(p);k=addDaysK(p.to,1);}
-  return out;
-}
+function evLeaveNow(e){return evNeedLeave(e).filter(k=>!lvOutFor(k));}
+function lvTodo(){return eS.filter(e=>evLeaveNow(e).length).sort(evSort);}
 /* ── 提醒 ── */
 function evAlerts(){
   const t=todayK(),out=[];
-  lvUpcoming(3).forEach(p=>{
-    const n=dayGap(t,p.deadline);if(n>lvC.remind||lvC.done[p.id])return;
-    const names=eS.filter(e=>evNeedLeave(e).some(k=>k>=p.from&&k<=p.to)).map(e=>e.title);
-    out.push({kind:'leave',n,red:n<=3,txt:p.label+'的班表預假，'+mdw(p.deadline)+'截止（'+leftTxt(n)+'）'+(names.length?'。記得預：'+names.join('、'):''),btn:'已預好',act:"lvMarkDone('"+p.id+"')",open:"openEvList('leave')"});
-  });
+  if(lvPending())out.push({kind:'leave',n:0,red:true,txt:'新班表出來了嗎？可以預假了',btn:'看要預哪幾天',act:'openLvPop()',open:'openLvPop()'});
   eS.forEach(e=>{
     if(e.done)return;const at=out.length;evAlertsOf(e,t,out);for(let i=at;i<out.length;i++)out[i].kind=e.kind;
   });
@@ -2465,16 +2475,9 @@ function evAlertsOf(e,t,out){
       const n=dayGap(t,e.dl);
       if(n>=0&&n<=14)out.push({n,red:n<=3,txt:name+(e.kind==='course'?'報名':'購票')+' '+mdw(e.dl)+'截止（'+leftTxt(n)+'）',btn:e.kind==='course'?'已報名':'已買票',act:"quickEvTicket('"+e.id+"')",open:op});
     }
-    const w=evNeedLeave(e);
-    if(w.length){
-      const k=w[0],n=dayGap(t,k),p=lvPeriodFor(k),s=mustWork(k);let show=false,tail='';
-      if(p&&p.deadline>=t){const m=dayGap(t,p.deadline);if(m>lvC.remind||lvC.done[p.id]){show=!!lvC.done[p.id];tail='還沒勾已預假';}}
-      else if(p){show=true;tail='預假 '+mdw(p.deadline)+'已截止，要找人換班';}
-      else{show=n<=45;tail='還沒預假';}
-      if(show)out.push({n,red:n<=7,txt:mdw(k)+name+'當天是 '+s+'，'+tail,btn:'已處理',act:"quickEvLeave('"+e.id+"')",open:op});
-    }
+    const w=evLeaveNow(e);
+    if(w.length){const n=dayGap(t,w[0]);out.push({n,red:n<=14,txt:name+'要預假：'+w.map(k=>mdw(k)+mustWork(k)).join('、'),btn:'已預假',act:"quickEvLeave('"+e.id+"')",open:op});}
 }
-function lvMarkDone(id){lvC.done[id]=1;saveLvCfg();evRefresh();}
 function evById(id){return eS.find(e=>e.id===id);}
 function quickEvDone(id){const e=evById(id);if(e){e.done=true;saveEvents();evRefresh();}}
 function quickEvTicket(id){const e=evById(id);if(e){e.ticket='have';saveEvents();evRefresh();}}
@@ -2515,7 +2518,7 @@ function evRowHtml(e){
   if(!past){
     if(e.ticket==='todo')meta.push('<b>'+(e.kind==='course'?'還沒報名':'還沒買票')+'</b>');
     if(e.ticket==='have')meta.push(e.kind==='course'?'已報名':'票已買');
-    const w=evNeedLeave(e);if(w.length)meta.push('<b>當天 '+esc(mustWork(w[0]))+'，要預假</b>');
+    const w=evNeedLeave(e);if(w.length){const o=lvOutFor(w[0]);meta.push(o?'當天 '+esc(mustWork(w[0]))+'，等 '+mdw(o)+'出班表再預假':'<b>當天 '+esc(mustWork(w[0]))+'，要預假</b>');}
     const ref=e.date&&evLast(e)>=t?e.date:'';
     if(ref)left=ref<=t?'進行中':dayGap(t,ref)===1?'明天':dayGap(t,ref)+' 天後';
     if(ref===t)left='今天';
@@ -2531,28 +2534,29 @@ function evCard(alerts){
   const a=dk(new Date(cy,cm,1)),b=dk(new Date(cy,cm+1,0)),t=todayK();
   const inM=eS.filter(e=>e.date&&e.date<=b&&evLast(e)>=a).sort(evSort);
   const rest=eS.filter(e=>!evPast(e)&&!inM.includes(e)&&!(e.date&&e.date<a&&evLast(e)<t)).sort(evSort);
-  const al=alerts.filter(x=>x.kind!=='leave');
+  const al=alerts,nR=inM.length?0:1;
   const half=k=>{const n=eS.filter(e=>e.kind===k&&!evPast(e)).length,nm=evName(k);return'<div class="ev-half '+k+'"><button type="button" class="go" onclick="openEvList(\''+k+'\')">'+nm+(n?'<em>'+n+'</em>':'')+'</button><button type="button" class="add" aria-label="新增'+nm+'" onclick="openEvSheet(\'\',\'\',\''+k+'\')">＋</button></div>';};
   let h='<div class="ev-card"><div class="ev-head">'+half('course')+half('expo')+'</div>';
-  h+=al.slice(0,evMoreAl?99:2).map(evAlertHtml).join('');
-  if(al.length>2)h+='<div class="ev-more" onclick="evMoreAl=!evMoreAl;renderEvBar()">'+(evMoreAl?'收合提醒':'還有 '+(al.length-2)+' 個提醒')+'</div>';
+  h+=al.slice(0,evMoreAl?99:1).map(evAlertHtml).join('');
+  if(al.length>1)h+='<div class="ev-more" onclick="evMoreAl=!evMoreAl;renderEvBar()">'+(evMoreAl?'收合提醒':'還有 '+(al.length-1)+' 個提醒')+'</div>';
   if(inM.length)h+='<div class="ev-sub">'+(cm+1)+' 月</div>'+inM.map(evRowHtml).join('');
-  if(rest.length)h+='<div class="ev-sub">'+(inM.length?'其他預定':(cm+1)+' 月沒有安排，其他預定')+'</div>'+rest.slice(0,evMoreRest?99:1).map(evRowHtml).join('')+(rest.length>1?'<div class="ev-more" onclick="evMoreRest=!evMoreRest;renderEvBar()">'+(evMoreRest?'收合':'還有 '+(rest.length-1)+' 個預定')+'</div>':'');
+  const shown=rest.slice(0,evMoreRest?99:nR);
+  if(rest.length)h+=(shown.length?'<div class="ev-sub">'+(inM.length?'其他預定':(cm+1)+' 月沒有安排，其他預定')+'</div>':'')+shown.map(evRowHtml).join('')+(rest.length>nR?'<div class="ev-more" onclick="evMoreRest=!evMoreRest;renderEvBar()">'+(evMoreRest?'收合':(nR?'還有 ':'其他月份 ')+(rest.length-nR)+' 個預定')+'</div>':'');
   return h+'</div>';
 }
 function evName(k){return k==='expo'?'展覽':'上課';}
 function renderEvBar(){
   const el=document.getElementById('evBar');if(!el)return;
-  const al=evAlerts(),lv=al.filter(x=>x.kind==='leave'),p=lvUpcoming(1)[0];
-  el.innerHTML=evCard(al)+'<div class="ev-card leave">'+(lv.length?lv.map(evAlertHtml).join(''):'<div class="ev-lv" onclick="openEvList(\'leave\')"><b>預假提醒</b><span>'+(p?'下次 '+mdw(p.deadline)+'截止':'未設定，點這裡設定截止日')+'</span></div>')+'</div>';
+  el.innerHTML=evCard(evAlerts());
+  const lb=document.getElementById('lvSetBtn');if(lb)lb.textContent='班表到 '+mdw(lvC.covers)+'，下次 '+mdw(lvC.nextOut)+'出';
 }
-/* 月曆格子白色區：實心點＝那天要去（藍上課、紫展覽），空心紫點＝展期最後一天；預假截止日用文字標籤 */
+/* 月曆格子白色區：實心點＝那天要去（藍上課、紫展覽），空心紫點＝展期最後一天；出新班表那天用文字標籤 */
 function evClosing(key){return eS.filter(e=>e.kind==='expo'&&e.to===key&&!e.done&&!(e.date&&key>=e.date&&key<=evLast(e)));}
 function evDotsEl(key){
   const l=evOn(key).map(e=>e.kind).concat(evClosing(key).map(()=>'expo last'));if(!l.length)return null;
   const d=document.createElement('div');d.className='ev-dots';d.innerHTML=l.slice(0,4).map(c=>'<i class="'+c+'"></i>').join('');return d;
 }
-function lvIsDeadline(key){return !!lvC.mode&&lvUpcoming(6).some(p=>p.deadline===key&&!lvC.done[p.id]);}
+function lvIsOutDay(key){return key===lvC.nextOut;}
 
 /* ── 新增／編輯 ── */
 let evCur=null,evDelArm=false;
@@ -2600,7 +2604,7 @@ function evFormHint(){
     out.push(days.slice(0,7).map(k=>mdw(k)+' '+getShift(kd(k)).s).join('、')+(work.length?'，要上班，需要預假或換班':'，不用上班'));
     warn=work.length>0;
     const pk=addDaysK(e.date,-1),ps=mustWork(pk);if(/^(E|N|12-8)/.test(ps))out.push('前一天是 '+ps+'，注意交通和休息時間');
-    if(work.length){const p=lvPeriodFor(work[0]);if(p)out.push('預假截止：'+mdw(p.deadline)+(p.deadline<todayK()?'（已過）':''));}
+    if(work.length){const o=lvOutFor(work[0]);out.push(o?'那時的班表還沒出，約 '+mdw(o)+'出來再提醒你預假':'班表已經出來，現在就可以預假');}
     if((e.to&&e.date>e.to)||(e.from&&e.date<e.from)){out.unshift('這天不在展期內');warn=true;}
   }
   el.innerHTML=out.map(esc).join('<br>');el.className='ev-hint'+(warn?' warn':'');
@@ -2621,42 +2625,66 @@ function evStore(){
   if(!saveEvents()){eS=before;evErr('手機儲存空間不足，沒有存成功。請先刪掉幾張行程圖片再試');return null;}
   return e;
 }
-function saveEv(){const e=evStore();if(!e)return;closeEvSheet();evRefresh();}
+function saveEv(){const o=evCur.id&&evById(evCur.id),was=o?o.date+o.end:'';const e=evStore();if(!e)return;closeEvSheet();evRefresh();if(e.date+e.end!==was&&evLeaveNow(e).length)openLvPop(e.id);}
 function toggleEvDone(){evCur.done=!evCur.done;const e=evStore();if(!e){evCur.done=!evCur.done;return;}closeEvSheet();evRefresh();}
 function delEv(){
   if(!evDelArm){evDelArm=true;document.getElementById('evDelBtn').textContent='確定刪除';return;}
   eS=eS.filter(e=>e.id!==evCur.id);saveEvents();closeEvSheet();evRefresh();
 }
 /* ── 全部清單／預假設定 ── */
-function fillLv(){
-  const r=(n,f)=>Array.from({length:n},(_,i)=>'<option value="'+(i+1)+'">'+f(i+1)+'</option>').join('');
-  document.getElementById('lvDay').innerHTML=r(31,i=>i+' 號截止');document.getElementById('lvBefore').innerHTML=r(60,i=>i+' 天截止');
-}
 let evListKind='course';
 function openEvList(kind){
   evListKind=kind||'course';
-  fillLv();[['lvMode','mode'],['lvAhead','ahead'],['lvDay','day'],['lvBefore','before'],['lvRemind','remind']].forEach(p=>{document.getElementById(p[0]).value=String(lvC[p[1]]);});
-  renderEvList();document.getElementById('evListOverlay').classList.add('open');
+  fillLv();  renderEvList();document.getElementById('evListOverlay').classList.add('open');
   document.getElementById('evListBody').parentElement.scrollTop=0;
 }
 function closeEvList(){document.getElementById('evListOverlay').classList.remove('open');}
 function renderEvList(){
   const isLv=evListKind==='leave',nm=evName(evListKind),mine=eS.filter(e=>e.kind===evListKind);
-  document.getElementById('evListTitle').textContent=isLv?'預假提醒':nm;
+  document.getElementById('evListTitle').textContent=isLv?'出班表日期與預假':nm;
   const ab=document.getElementById('evListAdd');ab.style.display=isLv?'none':'block';ab.textContent='＋ 新增'+nm;ab.className='ev-wide ev-list-add '+evListKind;
   document.getElementById('evListBody').style.display=isLv?'none':'block';document.getElementById('lvBox').style.display=isLv?'block':'none';
   const up=mine.filter(e=>!evPast(e)).sort(evSort),past=mine.filter(evPast).sort(evSort).reverse();
   document.getElementById('evListBody').innerHTML=(up.length?'<div class="ev-sub">預定</div>'+up.map(evRowHtml).join(''):'<div class="ev-empty">還沒有安排'+nm+'</div>')+(past.length?'<div class="ev-sub">已結束</div>'+past.map(evRowHtml).join(''):'');
-  document.getElementById('lvMonth').style.display=lvC.mode==='month'?'block':'none';
-  document.getElementById('lvZone').style.display=lvC.mode==='zone'?'block':'none';
-  document.getElementById('lvOn').style.display=lvC.mode?'block':'none';
-  const p=lvUpcoming(1)[0];document.getElementById('lvHint').textContent=p?'下一次：'+p.label+'的假，'+mdw(p.deadline)+'截止':'';
+  document.getElementById('lvList').innerHTML=lvListHtml(lvTodo());
 }
-function saveLv(){
-  const v=id=>document.getElementById(id).value;
-  const n={mode:v('lvMode'),ahead:+v('lvAhead'),day:+v('lvDay'),before:+v('lvBefore'),remind:+v('lvRemind')};
-  if(n.mode!==lvC.mode||n.ahead!==lvC.ahead||n.day!==lvC.day||n.before!==lvC.before)lvC.done={};
-  Object.assign(lvC,n);saveLvCfg();evRefresh();
+function fillLv(){[['lvCovers','covers'],['lvNextOut','nextOut'],['lvNextTo','nextTo']].forEach(p=>{document.getElementById(p[0]).value=lvC[p[1]];});document.getElementById('lvErr').textContent='';}
+function saveLv(which){
+  const v=id=>document.getElementById(id).value,c=v('lvCovers'),o=v('lvNextOut'),to=v('lvNextTo'),er=document.getElementById('lvErr');er.textContent='';
+  if(!c||!o||!to){er.textContent='日期不能空白';return;}
+  if(which==='covers'){lvC.covers=c;lvGuess();}
+  else{if(to<=c){er.textContent='下次的班表要排到比 '+mdw(c)+'更後面';return;}lvC.nextOut=o;lvC.nextTo=to;}
+  saveLvCfg();fillLv();evRefresh();
+}
+/* 新班表出來了：確認後往下推算下一次 */
+function lvCommit(){lvC.out=lvPending()?lvC.nextOut:todayK();lvC.covers=lvC.nextTo;lvC.seen=lvC.out;lvGuess();saveLvCfg();}
+function lvReleaseNow(){closeEvList();openLvPop('early');}
+function lvListHtml(l){
+  return l.map(e=>'<div class="lv-item '+e.kind+'"><div class="ev-main"><div class="ev-name">'+evLeaveNow(e).map(k=>'<span>'+mdw(k)+' '+esc(mustWork(k))+'</span>').join('')+'</div><div class="ev-meta">'+evName(e.kind)+'：'+esc(e.title)+'</div></div><button type="button" onclick="quickEvLeave(\''+e.id+'\');lvPopDraw()">已預假</button></div>').join('')||'<div class="ev-empty">目前沒有要預的假</div>';
+}
+/* 視窗：'new' 新班表出來、'early' 提早出來、其他＝剛新增的活動 id */
+let lvPopMode='';
+function openLvPop(id){
+  if(id==='early'&&!lvPending()){lvC.nextOut=todayK();lvC.early=1;}
+  lvPopMode=(lvPending())?'new':(id||'seen');lvPopDraw();document.getElementById('lvPop').classList.add('open');
+}
+function lvPopDraw(){
+  if(!lvPopMode)return;
+  const isNew=lvPopMode==='new',one=evById(lvPopMode),l=one?[one].filter(e=>evLeaveNow(e).length):lvTodo();
+  const n=l.reduce((a,e)=>a+evLeaveNow(e).length,0);
+  document.getElementById('lvPopTitle').textContent=isNew?'新班表出來了':'記得預假';
+  document.getElementById('lvPopSub').textContent=(isNew?'排到 '+mdw(lvC.nextTo)+'。':'班表已經出來，現在就可以預。')+(n?'你有 '+n+' 天要預假：':'');
+  document.getElementById('lvPopList').innerHTML=lvListHtml(l);
+  document.getElementById('lvPopNo').style.display=isNew?'block':'none';
+  document.getElementById('lvPopNo').textContent=lvC.early?'取消':'還沒出來，明天再提醒';
+}
+function lvPopOk(){if(lvPopMode==='new'){delete lvC.early;lvCommit();}else if(lvPopMode==='seen'){lvC.seen=lvC.out;saveLvCfg();}lvPopClose();}
+function lvPopNotYet(){if(lvC.early)lvPopClose();else{lvC.nextOut=addDaysK(todayK(),1);saveLvCfg();lvPopClose();}}
+/* 點視窗外關閉不算確認，下次打開會再跳 */
+function lvPopClose(){if(lvC.early){delete lvC.early;lvGuess();try{const v=JSON.parse(localStorage.getItem('megan_leave_cfg')||'null');if(v&&v.nextOut){lvC.nextOut=v.nextOut;lvC.nextTo=v.nextTo;}}catch(e){}}lvPopMode='';document.getElementById('lvPop').classList.remove('open');evRefresh();}
+function lvCheckPop(){
+  if(lvPopMode||document.querySelector('.hours-overlay.open,.quick-overlay.open'))return;
+  if(lvPending())openLvPop();else if(lvC.seen!==lvC.out&&lvTodo().length)openLvPop('seen');
 }
 /* ── 手機行事曆（.ics）：由行事曆負責跳通知 ── */
 function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');}
@@ -2681,8 +2709,8 @@ function evIcsList(e){
   }
   if(e.kind==='expo'&&e.to&&e.to>=t&&!e.done)out.push({uid:e.id+'-last',title:'展覽最後一天：'+e.title,date:e.to,loc,note:e.ticket==='have'?'票已買':'',alarms:[icsMorning(14),icsMorning(7),icsMorning(2)]});
   if(e.ticket==='todo'&&e.dl&&e.dl>=t)out.push({uid:e.id+'-dl',title:(e.kind==='course'?'報名截止：':'購票截止：')+e.title,date:e.dl,loc:'',note:'',alarms:[icsMorning(3),icsMorning(1)]});
-  const w=evNeedLeave(e),p=w.length?lvPeriodFor(w[0]):null;
-  if(p&&p.deadline>=t)out.push({uid:e.id+'-lv',title:'預假截止：'+mdw(w[0])+e.title,date:p.deadline,loc:'',note:'當天班別 '+mustWork(w[0]),alarms:[icsMorning(lvC.remind),icsMorning(1)]});
+  const w=evNeedLeave(e),o=w.length?lvOutFor(w[0]):'';
+  if(o)out.push({uid:e.id+'-lv',title:'出新班表，要預假：'+mdw(w[0])+e.title,date:o,loc:'',note:'當天班別 '+mustWork(w[0]),alarms:[icsMorning(0)]});
   return out;
 }
 async function sendIcs(text,name){
@@ -2695,7 +2723,7 @@ async function sendIcs(text,name){
   a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
 function evToPhoneCal(){const e=evStore();if(!e)return;evRefresh();const l=evIcsList(e);if(!l.length){evErr('日期都過了，沒有可以加的提醒');return;}sendIcs(buildIcs(l),'schedule-event.ics');}
-function lvToPhoneCal(){sendIcs(buildIcs(lvUpcoming(6).map(p=>({uid:'leave-'+p.id,title:'預假截止：'+p.label,date:p.deadline,loc:'',note:'',alarms:[icsMorning(lvC.remind),icsMorning(1)]}))),'schedule-leave.ics');}
+function lvToPhoneCal(){sendIcs(buildIcs([{uid:'roster-'+lvC.nextTo,title:'出新班表，可以預假',date:lvC.nextOut,loc:'',note:'班表排到 '+mdw(lvC.nextTo),alarms:[icsMorning(0)]}]),'schedule-roster.ics');}
 function evToGoogleCal(){
   const e=evStore();if(!e)return;evRefresh();
   const l=evIcsList(e);if(!l.length){evErr('日期都過了，沒有可以加的提醒');return;}
@@ -2706,12 +2734,12 @@ function evToGoogleCal(){
 }
 /* 從背景切回來、跨日時更新倒數 */
 let _evDay=todayK();
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&_evDay!==todayK()){_evDay=todayK();render();renderEvBar();}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState!=='visible')return;if(_evDay!==todayK()){_evDay=todayK();render();renderEvBar();}lvCheckPop();});
 
 function fillNumSel(id,len,withQ){const el=document.getElementById(id);let h='<option value="">-- 選擇 --</option>';if(withQ)h+='<option value="?">？ 白班（號碼未定）</option>';for(let i=1;i<=len;i++)h+='<option value="'+i+'">號碼班 '+i+'</option>';el.innerHTML=h;}
 fillNumSel('numSel',cycleLen(monKey(new Date())),true);applyTheme(CFG.theme);
 
-collectSwapNames();autoClean();renderRecList();render();updateTodayBtn();renderSwapBar();renderEvBar();
+collectSwapNames();autoClean();renderRecList();render();updateTodayBtn();renderSwapBar();renderEvBar();setTimeout(lvCheckPop,300);
 document.getElementById('jijiInitInput').value=jijiInit;
 refreshBalance();refreshAllow();renderZoneRecList();renderYrList();
 if(!CFG.anchors.length)openSetup(true);
