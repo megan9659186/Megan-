@@ -349,16 +349,16 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  main.full #panel{position:absolute!important;inset:0;z-index:6;background:none;overflow:visible;pointer-events:none}main.full #face{display:none!important}
  main.full #talk{position:static;height:auto;overflow:visible}main.full #talk .go{display:contents}
  main.full #talk .go button{position:absolute;pointer-events:auto;min-height:44px;border-radius:99px;border:0!important;padding:.2em 1em!important;font-size:max(16px,.86em);font-weight:700;background:rgba(43,32,27,.8);color:#fff6e6;white-space:nowrap}
- main.full #talk .go .sub:not(#skip,#rewatch,#see,#encore){top:10px;left:max(12px,var(--sl))}
+ main.full #talk .go .sub:not(#skip,#rewatch,#see,#encore){top:calc(10px + var(--tz,0px));left:max(12px,var(--sl))}
  main.full #talk .go :is(.main,#skip){right:max(12px,var(--sr));bottom:max(7px,calc(var(--sb)*.7));background:var(--ochre);color:var(--dark);font-size:max(17px,1em);padding-inline:1.2em!important}
  main.full #talk .go #encore{right:calc(max(12px,var(--sr)) + var(--bw,0px));bottom:max(7px,calc(var(--sb)*.7));font-size:max(17px,1em);padding-inline:1.2em!important}
- main.full #replay{right:max(14px,var(--sr))}main.full .clear #replay{right:auto;left:calc(max(12px,var(--sl)) + 6.4em)}main.full.pts #replay.ic{top:10px;width:44px;height:44px}
- main.full #talk .go #see{top:10px;left:max(12px,var(--sl))}main.full #talk .go:has(#retry.sub) #see{left:calc(max(12px,var(--sl)) + 6.4em)}
+ main.full #replay{right:max(14px,var(--sr));top:calc(10px + var(--tz,0px))}main.full .clear #replay{right:auto;left:calc(max(12px,var(--sl)) + 6.4em)}main.full.pts #replay.ic{top:calc(10px + var(--tz,0px));width:44px;height:44px}
+ main.full #talk .go #see{top:calc(10px + var(--tz,0px));left:max(12px,var(--sl))}main.full #talk .go:has(#retry.sub) #see{left:calc(max(12px,var(--sl)) + 6.4em)}
  /* 標題不跟角色台詞放在一起,只留給報讀軟體 */
- main.full #talk .body{position:absolute;top:10px;left:max(12px,var(--sl));height:44px;width:max-content;padding:0;overflow:visible;pointer-events:none}
+ main.full #talk .body{position:absolute;top:calc(10px + var(--tz,0px));left:max(12px,var(--sl));height:44px;width:max-content;padding:0;overflow:visible;pointer-events:none}
  main.full #talk .body>h2{position:absolute;width:1px;height:1px;margin:0!important;min-height:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  main.look #talk .body,main.asking.full #talk .body,main.full #talk .body:empty{display:none}
- main.asking.full #talk .go{display:flex;position:absolute;top:8px;bottom:auto;right:max(12px,var(--sr));padding:0!important;border:0;background:none;gap:8px}main.asking.full #talk .go button{position:static!important}
+ main.asking.full #talk .go{display:flex;position:absolute;top:calc(8px + var(--tz,0px));bottom:auto;right:max(12px,var(--sr));padding:0!important;border:0;background:none;gap:8px}main.asking.full #talk .go button{position:static!important}
  main.asking.full #quiz{padding-right:max(clamp(14px,4vw,80px),var(--sr))}
  /* 畫面一律左右滿版,位置和大小由 cam() 算好(每一幕要保留的高度寫在 CAM) */
  main.full #line:not(.bare,:has(b))::before{content:'';grid-row:1;height:1.1em}
@@ -391,6 +391,12 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  /* 有黃色區塊時,按鈕放在黃色區塊最上面(剛好用掉收起來多出的高度),動畫完全不被碰到 */
  body.nobar main.show:not(.full) #panel{padding-top:52px}body.nobar main.show:not(.full) #face{margin-top:52px}}
 @media(min-aspect-ratio:11/10){body.nobar main.asking.full #quiz,body.nobar main.asking #quiz{padding-top:56px}}
+/* iPhone 滿版時,螢幕最上面約 20px 一碰就會叫出網址列(網頁擋不掉),所以上方的按鈕全部放在這個範圍以下。.iosfull 由 swipeTip 切換 */
+.iosfull header{padding-top:22px!important;padding-bottom:3px}.iosfull .tools button{min-height:40px;height:40px}.iosfull body.nobar{--tz:14px}
+@media(min-aspect-ratio:11/10){.iosfull body.nobar main.show:not(.zoomed) #bar-down{top:22px;min-height:42px;border-top:2px solid #fff6e6;border-radius:14px}
+ .iosfull body.nobar main.show:not(.full) #panel{padding-top:68px}.iosfull body.nobar main.show:not(.full) #face{margin-top:68px}.iosfull body.nobar main.asking #quiz{padding-top:70px!important}}
+/* iPhone 網址列、分頁列都出現時,畫面只剩約 260px 高(.low 由 fit() 依實際高度切換;Safari 的 max-height 在網址列收起後仍算矮的):右側把標題和頭像讓給重點說明(標題在上方列已經有) */
+@media(min-aspect-ratio:11/10){.low main.show:not(.full) #face,.low main.show:not(.full) #talk .body:has(.safety)>h2{display:none!important}.low main.show:not(.full) #talk .body{padding-block:5px 3px;gap:.35em}.low main.show:not(.full) #talk .body>.safety{padding:.4em .7em;line-height:1.4}.low main.show:not(.full) #talk .body>#see{min-height:0!important;padding-block:.3em}.low main.show:not(.full) #talk .go .main{min-height:40px}.low body.nobar main.show:not(.full) #panel{padding-top:46px}.low body.nobar main.show:not(.zoomed) #bar-down{min-height:42px}}
 @keyframes tab{50%{background:#2b201b;box-shadow:0 0 0 6px #fff1c9,0 0 22px 8px rgba(255,190,80,.8)}}
 /* 橫式開場:字幕條上方要看得到整個畫框(影片 1920×720,畫框在上面 76%)。影片縮到剛好放得下,兩側露出多畫的長廊;中間 1280 一定看得到 */
 @media(min-aspect-ratio:3/2){#intro .stage{container-type:size}#intro video{position:absolute;top:0;left:50%;transform:translateX(-50%);--v:calc(100cqh - var(--ih,0px));height:max(min((var(--v) - 18px)/.76,56.25cqw),37.5cqw,var(--v));width:auto;aspect-ratio:8/3;max-width:none}
@@ -405,7 +411,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.2 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.3 · 2026/12/27</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -780,10 +786,10 @@ const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fon
 const fitCap=()=>{const L=$('line'),e=L.querySelector('span');if(L.hidden||!e)return;$('main').style.setProperty('--cap',L.offsetHeight+'px');requestAnimationFrame(()=>$('main').style.setProperty('--cap',L.offsetHeight+'px'));const main=document.querySelector('main.full #talk .go>:is(.main,#skip)');$('main').style.setProperty('--bw',main?main.offsetWidth+16+'px':'0px');
  const y=e.style;y.cssText='';if(!e.textContent)return;
  fillLine(e,1)};
-addEventListener('resize',()=>{fitCap();fitIntro()});document.fonts?.ready.then(()=>{fitCap();fitIntro()});
+addEventListener('resize',()=>{fit();fitCap();fitIntro()});document.fonts?.ready.then(()=>{fitCap();fitIntro()});
 const fitIntro=()=>{const e=$('intro-t');if($('intro').hidden||!e.textContent)return;e.style.cssText='';fillLine(e,1)};
 // 橫式右側說明區一次全部顯示:放不下就把整區等比例縮小,剛好放得下為止
-const fit=()=>{const b=document.querySelector('#talk .body');if(!b)return;b.style.removeProperty('--pz');if(innerWidth/innerHeight<1.1||$('main').matches('.full'))return;for(let k=1;b.scrollHeight>b.clientHeight+1&&k>.7;)b.style.setProperty('--pz',(k-=.02).toFixed(2))};document.fonts?.ready.then(()=>fit());document.addEventListener('toggle',e=>{if(e.target.id==='rev')fit()},true);
+const fit=()=>{document.documentElement.classList.toggle('low',document.body.clientHeight<=310);const b=document.querySelector('#talk .body');if(!b)return;b.style.removeProperty('--pz');if(innerWidth/innerHeight<1.1||$('main').matches('.full'))return;for(let k=1;b.scrollHeight>b.clientHeight+1&&k>.7;)b.style.setProperty('--pz',(k-=.02).toFixed(2))};document.fonts?.ready.then(()=>fit());document.addEventListener('toggle',e=>{if(e.target.id==='rev')fit()},true);
 new ResizeObserver(()=>{$('main').style.setProperty('--lh',getComputedStyle($('line')).position==='absolute'?$('line').offsetHeight+'px':'0px');fit();cam()}).observe($('line'));
 new ResizeObserver(()=>fit()).observe($('talk'));
 // 影片沒蓋到的邊緣,用同一畫面的模糊版補滿
@@ -829,12 +835,17 @@ $('wide').hidden=!/iPhone|iPod/.test(UA)||!!navigator.standalone;$('wide').oncli
 // iPhone 橫放時的滿版提示:只有手指往上滑(頁面往下捲)工具列才會收起,網頁不能代勞。#lvh 的高度 = 工具列佔掉的高度,0 就是已經滿版。
 // 出現 12 秒後先收起,最多出現 3 次;作答、確認單、視窗打開時不出現;按「不用」就不再出現
 const swipeTip=(()=>{const box=$('swipe');if(!/iPhone|iPod/.test(UA)||navigator.standalone)return()=>{};
- const land=matchMedia('(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10)');let left=3,t=0,w=0;
+ const land=matchMedia('(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10)');let left=3,t=0,w=0,no=false,full=null;
+ // 滿版(工具列收起)時加上 .iosfull,上方按鈕往下讓;又跳出網址列時,再提示一次怎麼滑回來
+ const mode=()=>{const f=land.matches&&$('lvh').offsetHeight<20;if(f===full)return;if(full&&!f&&!no)left=Math.max(left,1);full=f;document.documentElement.classList.toggle('iosfull',f);if(st.s>=0){fit();fitCap();fitQuiz();cam()}};
  const hide=()=>{box.hidden=true;clearTimeout(t)};
- const check=()=>{if(!land.matches||$('lvh').offsetHeight<20||asking()||S[st.s]?.end||document.querySelector('dialog[open]'))return hide();if(!box.hidden||left<1)return;left--;box.hidden=false;clearTimeout(t);t=setTimeout(hide,12000)};
- $('swipe-x').onclick=e=>{e.stopPropagation();left=0;hide()};
+ // 網址列又出現時(例如點到螢幕最上緣),頁面可能已經捲到底,再往上滑也沒有空間 → 先悄悄捲回最上面,下一次往上滑才有用
+ const rewind=()=>{if(land.matches&&$('lvh').offsetHeight>=20&&scrollY>0)scrollTo(0,0)};
+ const check=()=>{mode();rewind();if(!land.matches||$('lvh').offsetHeight<20||asking()||S[st.s]?.end||document.querySelector('dialog[open]'))return hide();if(!box.hidden||left<1)return;left--;box.hidden=false;clearTimeout(t);t=setTimeout(hide,12000)};
+ addEventListener('touchend',e=>{if(!e.touches.length)setTimeout(rewind,600)},{passive:true});
+ $('swipe-x').onclick=e=>{e.stopPropagation();no=true;left=0;hide()};
  // 轉方向、收工具列時尺寸會連續變,停下來再判斷;已經滿版就立刻收起
- addEventListener('resize',()=>{clearTimeout(w);if($('lvh').offsetHeight<20)hide();w=setTimeout(check,350)});
+ addEventListener('resize',()=>{clearTimeout(w);mode();if($('lvh').offsetHeight<20)hide();w=setTimeout(check,350)});
  return()=>{clearTimeout(w);w=setTimeout(check,350)}})();
 // 題目什麼時候出現:開場台詞、動畫都結束後(ready);看過的關卡、再試一次時直接出現。st.q = 正在顯示題目的關卡
 const asking=()=>!!S[st.s]?.a&&st.p===null&&st.q===st.s;
