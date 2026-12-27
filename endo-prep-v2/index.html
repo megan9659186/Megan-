@@ -330,6 +330,8 @@ header{padding-top:env(safe-area-inset-top,0px)!important;padding-left:max(12px,
 #replay.ic{min-height:0;width:54px;height:54px;padding:0;display:grid;place-items:center;border:2px solid #fff6dc;background:rgba(43,32,27,.86);color:#fff6e6;box-shadow:none;animation:none}.ic svg{width:34px;height:34px;fill:currentColor;display:block}
 #rewatch.ic{padding:.1em .8em!important;display:grid;place-items:center}#rewatch.ic svg{width:30px;height:30px}
 #over.clear{background:none;animation:none}
+/* 動畫還在下載、停住超過 1 秒:告訴病人正在載入,不是當機 */
+.busy{position:absolute;inset:0 0 var(--lh,0px);z-index:3;display:grid;place-items:center;pointer-events:none}.busy[hidden]{display:none}.busy b{display:flex;align-items:center;gap:.6em;padding:.55em 1.2em;border-radius:99px;background:rgba(43,32,27,.88);color:#fff6e6;font-size:max(18px,1.15em);white-space:nowrap}.busy i{width:1.15em;height:1.15em;border:.17em solid #fff6e655;border-top-color:#ffc861;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}#intro .busy{bottom:var(--ih,0px)}@media(max-aspect-ratio:3/2){#intro .busy{bottom:0}}#art:has(.busy:not([hidden])) .mid,#intro:has(.busy:not([hidden])) .mid{visibility:hidden}
 @keyframes glow{50%{box-shadow:0 0 24px 10px rgba(255,226,150,1),0 0 80px 30px rgba(255,190,80,.75);transform:scale(1.04)}}
 /* 麻醉過程:點哪一個,那一張大圖就直接出現在動畫上;三個標籤改排在大圖旁邊 */
 #zoom{position:absolute;inset:0 0 var(--lh,0px);z-index:3;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3cqw,48px);padding:10px max(12px,var(--sr)) 10px max(12px,var(--sl));background:rgba(18,12,8,.5);animation:fade .3s}
@@ -380,19 +382,20 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.0 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.1 · 2026/12/27</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
 <section id="intro" hidden>
  <div class="stage"><video id="intro-v" src="video/intro.mp4" poster="img/intro.jpg" preload="auto" playsinline aria-label="麻醉專科護理師從花蓮慈濟醫院門口走進長廊，介紹醫師評估、檢查前準備、檢查當天麻醉和回家後的叮嚀，最後示範怎麼操作"></video>
+  <div class="busy" role="status" hidden><b><i aria-hidden="true"></i>動畫載入中</b></div>
   <div class="ctl"><div class="mid"><button id="i-back" aria-label="倒退 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg>5秒</button><button id="i-pp" aria-label="暫停"></button><button id="i-fwd" aria-label="快轉 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14l10-7zM12 5v14l10-7z"/></svg>5秒</button></div><div class="bar"><input id="i-seek" type="range" min="0" max="1000" value="0" aria-label="影片進度"><span id="i-time"></span></div></div></div>
  <div class="cap"><p><b>麻醉專科護理師</b><span id="intro-t"></span></p>
   <button id="intro-skip">跳過介紹</button><p id="turn"><svg viewBox="0 0 48 48" fill="#fff" stroke="#2a211c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></g></svg><span id="turn-t">手機轉橫，畫面更大<small>不轉也可以看</small></span><button id="turn-go" hidden>轉成橫式</button></p></div>
 </section>
 <main id="main" hidden>
  <div class="left">
-  <div id="art"><canvas id="soft" width="64" height="36" aria-hidden="true"></canvas><div id="in"></div><div id="zoom" hidden></div><div id="over" hidden><button id="replay"></button></div><div id="ctl" hidden>
+  <div id="art"><canvas id="soft" width="64" height="36" aria-hidden="true"></canvas><div id="in"></div><div id="zoom" hidden></div><div class="busy" role="status" hidden><b><i aria-hidden="true"></i>動畫載入中</b></div><div id="over" hidden><button id="replay"></button></div><div id="ctl" hidden>
     <div class="mid">
      <button id="back5" aria-label="倒退 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg>5秒</button>
      <button id="pp"></button>
@@ -577,9 +580,36 @@ const filmBtn=c=>filmOf()?`<button class="sub" id="see"${filmOn?' hidden':''} st
 let last='';
 // 動畫先在背後載好、重複使用同一個元素;換畫面時先留住上一個畫面(#hold),等新畫面真的出現才淡出,中間不會空白或停頓
 const pool={};
-const vid=h=>{const k=/ src="([^"]+)"/.exec(h)[1];if(!pool[k]){const d=document.createElement('div');d.innerHTML=h;pool[k]=d.firstChild}return pool[k]};
+const vid=h=>{const k=/ src="([^"]+)"/.exec(h)[1];if(!pool[k]){const d=document.createElement('div');d.innerHTML=h.replace(/ src="[^"]+"/,'');pool[k]=d.firstChild;pool[k].dataset.src=k}return pool[k]}; // 先不給網址,輪到它才下載
+const open=v=>{if(!v.getAttribute('src'))v.src=v.dataset.src;return v};
 const artOf=c=>c.talk?`<video id="clip" class="say fill" data-loop="10.7" src="video/${c.img}.mp4" poster="img/${c.img}.jpg" preload="auto" playsinline aria-label="${c.alt}"></video>`:pic(c.img,c.alt);
-const warm=i=>{const c=S[i];if(!c||c.end)return;for(const h of [artOf(c),...[c.film,c.after,...(c.a||[]).map(a=>a[7])].filter(Boolean).map(f=>pic(f[0],f[3])),...(c.a||[]).map(a=>pic(a[2],a[5].replace('<br>','')))])if(h.startsWith('<video'))vid(h)};
+// 下載順序:正在看的動畫最優先;它夠順了,其他的才一次一個在背後下載。以前一次載好幾支,會互相搶網路,正在看的反而卡住
+const media=h=>h.startsWith('<video')?[{k:/ src="([^"]+)"/.exec(h)[1],h}]:(n=>[{k:`img/${n}.jpg`},...LIVE[n]?[{k:'live:'+n}]:[]])(/ src="img\/([^"]+)\.jpg"/.exec(h)[1]);
+const parts=i=>{const c=S[i],o={first:[],film:[],ans:[],late:[]};if(!c||c.end)return o;const snd=n=>({k:`audio/${n}.mp3`}),f=x=>x?media(pic(x[0],x[3])):[];
+ o.first=[...media(artOf(c)),...c.talk||c.solo?[]:[snd(c.img)]];o.film=f(c.film);
+ (c.a||[]).map((a,k)=>[a,k]).sort((x,y)=>y[0][1]-x[0][1]).forEach(([a,k])=>{o.ans.push(...media(pic(a[2],a[5].replace('<br>',''))),.../-nurse|dog-/.test(a[2])?[]:[snd(`${c.img}-${k+1}`)]);o.late.push(...f(a[7]))});
+ (c.h||[]).forEach((h,k)=>o.ans.push({k:h[4]},snd(`${c.img}-h${k+1}`)));o.late.push(...f(c.after));return o};
+let Q=[],job=null;const got=new Set();
+const plan=i=>{const a=parts(i),b=parts(i+1);Q=[...a.first,...a.film,...a.ans,...b.first,...a.late,...b.film,...b.ans].filter(x=>!got.has(x.k)&&x.k!==job?.k);pump()};
+// 剛點的答案:它的動畫插到最前面(選好後會停 2 秒,正好先下載)
+const hurry=a=>{const l=[...media(pic(a[2],a[5].replace('<br>',''))),...a[7]?media(pic(a[7][0],a[7][3])):[]].filter(x=>!got.has(x.k)&&x.k!==job?.k);if(!l.length)return;if(job&&job.k!==l[0].k&&job.v&&!media(pic(a[2],'')).some(x=>x.k===job.k))yieldNet();Q=[...l,...Q.filter(x=>!l.some(y=>y.k===x.k))];pump()};
+// 正在看的動畫還要多久才會用完已下載的部分(秒);Infinity=不缺
+const ahead=v=>{if(!v||v.tagName!=='VIDEO'||v.error||!v.networkState||v.ended)return Infinity;if(v.readyState<3)return 0;const b=v.buffered,t=v.currentTime;let e=t;for(let i=0;i<b.length;i++)if(b.start(i)<=e+.3)e=Math.max(e,b.end(i));return e>=v.duration-.3||v.networkState===1?Infinity:e-t};
+const onNow=()=>st.s<0?iv:$('clip');
+const yieldNet=()=>{const j=job;if(!j)return;job=null;if(j.v){if(j.v.isConnected)return;j.v.removeAttribute('src');j.v.load();Q.unshift({k:j.k,h:j.h})}};
+const fin=j=>{got.add(j.k);if(job===j){job=null;pump()}};
+const pump=()=>{if(job){const v=job.v;if(!v&&performance.now()-job.t>20000)return fin(job);if(v&&(v.isConnected||v.error||v.networkState===1&&performance.now()-job.t>4000||ahead(v)===Infinity||performance.now()-job.t>40000))return fin(job);if(v&&ahead(onNow())<3)yieldNet();return}
+ if(!Q.length||ahead(onNow())<15||!voice.paused&&voice.readyState<3||document.querySelector('#hold:not(.out)'))return;
+ const at=Q.findIndex(x=>!(x.h&&APPLE&&!okd.has(vid(x.h))));if(at<0)return;const j=job=Q.splice(at,1)[0],done=()=>fin(j);j.t=performance.now();
+ if(j.h){const v=vid(j.h);if(v.isConnected)return done();j.v=v;open(v);if(APPLE){v.muted=true;v.play()?.catch(()=>{});v.pause()}} // iPhone 不理會 preload,要先無聲開一下才會下載
+ else if(j.k.startsWith('live:')){const n=j.k.slice(5);liveImg[n]?done():Promise.all(LIVE[n].files.map(layer)).then(a=>{liveImg[n]??=a;done()})}
+ else if(j.k.endsWith('.mp3'))fetch(j.k).then(x=>x.blob()).then(done,done);
+ else{const m=new Image();keep.push(m);m.onload=m.onerror=done;m.src=j.k}};
+const APPLE=/Apple/.test(navigator.vendor),keep=[];
+// 要播的動畫停住超過 1 秒 → 顯示「動畫載入中」,一動就收起來
+let bv=null,bt=0,bn=0,hc=null,hn=0;setInterval(()=>{pump();const hold=document.querySelector('#hold:not(.out)');if(hold!==hc){hc=hold;hn=performance.now()}
+ const v=st.intro?iv:st.s>=0?$('clip'):null,n=performance.now(),want=v?.tagName==='VIDEO'&&!v.paused&&!v.ended&&!v.error&&!document.hidden;
+ if(!want||v!==bv||v.currentTime!==bt){bv=v;bt=v?.currentTime;bn=n}const on=want&&n-bn>1000,on2=hold&&!st.intro&&!document.hidden&&n-hn>1000;for(const b of document.querySelectorAll('.busy')){const h=!(on&&b.parentNode.contains(v)||on2&&b.parentNode.contains(hold));if(b.hidden!==h)b.hidden=h}},250);
 const freeze=()=>{const A=$('art').getBoundingClientRect(),o=[...$('in').querySelectorAll(':scope>img,:scope>video,:scope>canvas')].filter(x=>x.tagName==='CANVAS'||(x.tagName==='IMG'?x.complete&&x.naturalWidth:x.readyState>1));
  if(!o.length||!A.width)return;
  const d=Math.min(2,devicePixelRatio||1),c=document.createElement('canvas'),g=c.getContext('2d');c.id='hold';c.setAttribute('aria-hidden','true');c.width=A.width*d;c.height=A.height*d;g.scale(d,d);g.fillStyle=getComputedStyle($('in')).backgroundColor;g.fillRect(0,0,A.width,A.height);
@@ -588,11 +618,13 @@ const freeze=()=>{const A=$('art').getBoundingClientRect(),o=[...$('in').querySe
  $('hold')?.remove();$('art').append(c)};
 const reveal=()=>{cam();soften();const c=$('hold');if(c&&!c.matches('.out')){c.classList.add('out');setTimeout(()=>c.remove(),300)}};
 let turn=0;
-const setArt=h=>{if(h===last)return;last=h;freeze();const n=++turn,show=()=>{if(n===turn)reveal()};
- if(h.startsWith('<video')){const v=vid(h);if(v.error)v.load();delete v.dataset.on;delete v.dataset.r;if(v.currentTime)v.currentTime=0;
-  $('in').replaceChildren(v);if(!v.matches('.say'))play(v);
-  v.requestVideoFrameCallback?v.requestVideoFrameCallback(show):v.addEventListener('timeupdate',show,{once:true});setTimeout(show,6000)}
- else{$('in').innerHTML=h;const i=$('in').querySelector('img');i?i.decode().then(show,show):show()}
+// 離開的動畫還沒載完就停止下載,把網路讓給新畫面;回來看時再接著載
+const drop=v=>{if(!v||v.isConnected||!v.getAttribute('src')||ahead(v)===Infinity)return;got.delete(v.dataset.src);v.pause();v.removeAttribute('src');v.load()};
+const setArt=h=>{if(h===last)return;last=h;freeze();const old=$('in').querySelector('video'),n=++turn,show=()=>{if(n===turn)reveal()};
+ if(h.startsWith('<video')){const v=vid(h);if(job&&job.v!==v)yieldNet();open(v);if(v.error)v.load();delete v.dataset.on;delete v.dataset.r;if(v.currentTime)v.currentTime=0;
+  $('in').replaceChildren(v);if(old!==v)drop(old);if(!v.matches('.say'))play(v);
+  v.requestVideoFrameCallback?v.requestVideoFrameCallback(show):v.addEventListener('timeupdate',show,{once:true});const late=()=>{if(n===turn){if(v.readyState>1||v.error)show();else setTimeout(late,1000)}};setTimeout(late,6000)}
+ else{if(job?.v)yieldNet();$('in').innerHTML=h;drop(old);const i=$('in').querySelector('img');i?i.decode().then(show,show):show()}
  liveStart()};
 
 // 會動的場景(麻醉過程、恢復):呼吸、拍手、監視器波形、心跳嗶聲都即時畫,用同一個時鐘。圖層由 tools/bed-layers.cjs、tools/recovery-layers.cjs 產生
@@ -871,7 +903,8 @@ let chapterRun=0;
 // 選好答案:選項出現藍色外框,選對再打勾、響一聲,停 PICK_GAP 秒才進下一個畫面
 // iPhone 只准「手指點的當下」播過的聲音之後自動播放(超過 1 秒就擋),所以每次點按鈕時,先把這一關的影片和語音各開一下再停
 const okd=new WeakSet(),unlock=()=>{if(!/Apple/.test(navigator.vendor))return;if(!okd.has(voice)&&voice.paused){okd.add(voice);if(!voice.src)voice.src='audio/ding.mp3';voice.play()?.catch(()=>{});voice.pause()}
- for(const v of Object.values(pool))if(!okd.has(v)&&!v.isConnected&&v.paused){okd.add(v);v.play()?.catch(()=>{});v.pause()}};
+ for(const i of [st.s,st.s+1]){const o=parts(i);for(const x of [...o.first,...o.film,...o.ans,...o.late])if(x.h)vid(x.h)}
+ for(const v of Object.values(pool))if(!okd.has(v)&&!v.isConnected&&v.paused){okd.add(v);if(!v.getAttribute('src'))v.load();v.play()?.catch(()=>{});v.pause()}}; // 還沒有網址的影片也能先解鎖,不會因此開始下載
 const ding=new Audio('audio/ding.mp3');ding.preload='auto';
 const answer=k=>{hush();pick=null;st.p=k;st.film=null;st.shown=st.s;const ok=S[st.s].a[k][1];if(!(st.s in st.ans))st.ans[st.s]=ok;if(ok)st.done[st.s]=1;draw();speak();up();$('talk').focus({preventScroll:true})};
 const leaveChapter=()=>{pick=null;
@@ -936,14 +969,12 @@ $('seek').addEventListener('pointerdown',()=>$('seek').classList.add('drag'));$(
 $('seek').addEventListener('input',()=>{const c=isFilm();if(c)seek($('seek').value/1000*c.duration)});
 // 圖片或影片載入失敗時自動重試三次;開始後先把各關圖片載好,避免中途換關時圖不見
 document.addEventListener('error',e=>{const x=e.target;if(!/^(IMG|VIDEO)$/.test(x.tagName))return;const n=+x.dataset.r||0;if(n>2)return;x.dataset.r=n+1;setTimeout(()=>{x.src=x.getAttribute('src');if(x.matches('.say'))x.load()},700*(n+1))},true);
-const keep=[],preload=()=>{if(keep.length)return;for(const n of new Set(S.flatMap(c=>[c.img,...(c.a||[]).map(a=>a[2])]).filter(n=>n&&!/[<.]/.test(n)))){const i=new Image();i.src=`img/${n}.jpg`;keep.push(i)}
- for(const c of S)if(!c.end&&!c.solo)for(const k of [c.talk?'':c.img,...(c.h||[]).map((_,i)=>`${c.img}-h${i+1}`),...(c.a||[]).map((a,i)=>/-nurse|dog-/.test(a[2])?'':`${c.img}-${i+1}`)])if(k)fetch(`audio/${k}.mp3`).catch(()=>{})};
 let cut=null,held0=null;
 // 開場:[開始秒數, 字幕]、HOWAT(操作說明開始的秒數),都照 tools/intro.sh 印出的數字
 const INTRO=[[2.2,'您好，我是花蓮慈濟醫院的麻醉專科護理師。'],[6.8,'接下來，由我陪您一起認識麻醉胃鏡和大腸鏡檢查。'],[14.4,'首先，麻醉科醫師會評估您的身體狀況。'],[20.8,'接著，我會說明檢查前要做好哪些準備。'],[27.2,'檢查當天，帶您看看麻醉是怎麼進行的。'],[33.7,'檢查結束後，也會提醒您回家要注意的事。'],[38,'現在，先來看看怎麼操作吧！'],[43.9,'請先打開聲音。'],[48.2,'看完動畫，用手指點選答案。'],[63.4,'選錯沒關係，可以再試一次。'],[75.3,'操作說明就到這裡。'],[78,'準備好了，請按下面的按鈕，我們一起開始吧！']],HOWAT=40.8,NUDGE=78,iv=$('intro-v'),ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};let icon='';
 const introPlay=()=>{bgm.volume=.4;if(bgm.paused)play(bgm);iv.play().catch(e=>{if(!st.intro)return;if(e.name==='NotAllowedError'){iv.muted=true;play(iv)}else if(e.name!=='AbortError')introDone()})};
-const introOpen=(t=0)=>{st.intro=1;draw();up();iv.currentTime=t;iv.muted=muted;introPlay();introSync();$('intro-skip').focus({preventScroll:true})};
-const introDone=()=>{if(!st.intro)return;st.intro=0;iv.pause();const k=st.back;st.back=null;if(k==null)heard.clear();go(k??0)};
+const introOpen=(t=0)=>{st.intro=1;if(!iv.getAttribute('src'))iv.src='video/intro.mp4';draw();up();iv.currentTime=t;iv.muted=muted;introPlay();introSync();$('intro-skip').focus({preventScroll:true})};
+const introDone=()=>{if(!st.intro)return;st.intro=0;iv.pause();if(ahead(iv)!==Infinity){iv.removeAttribute('src');iv.load()}const k=st.back;st.back=null;if(k==null)heard.clear();go(k??0)};
 // 介紹還沒到操作說明:跳到操作說明;已經在操作說明:開始第一關,或回到剛才的章節
 const introSkip=()=>{if(iv.currentTime<HOWAT-.05){iv.currentTime=HOWAT;introPlay()}else introDone()};
 const introSeek=t=>{iv.currentTime=Math.max(0,Math.min((iv.duration||0)-.05,t));introSync()};
@@ -962,7 +993,7 @@ document.addEventListener('visibilitychange',()=>{if(st.intro){if(document.hidde
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再看一次請點我」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
 const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const run=chapterRun,e=()=>{if(run!==chapterRun||c!==sayClip())return;c.currentTime=/visit/.test(c.src)?c.duration-.3:15.5;setOver(true)};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(+sayClip().dataset.loop||LOOP)}; // 護理師動畫只留呼吸,不出聲
-const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;st.q=again?i:null;st.say=!again;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);warm(i);setTimeout(()=>{if(st.s===i)warm(i+1)},2500);st.spot=null;draw();if(S[i].end){bgm.pause()}else{if(bgm.paused)play(bgm);again?quiet():speak()}up();$('talk').focus({preventScroll:true})};
+const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;st.q=again?i:null;st.say=!again;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);st.spot=null;draw();plan(i);if(S[i].end){bgm.pause()}else{if(bgm.paused)play(bgm);again?quiet():speak()}up();$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
 const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||'';syncOut()};
 
@@ -988,7 +1019,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.0   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.1   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
@@ -1019,7 +1050,7 @@ document.addEventListener('click',e=>{
   $('chap').close();const from=st.s;leaveChapter();bgm.pause();st.s=-1;st.p=st.q=st.film=st.spot=null;st.back=d.top==='how'?from:null;
   if(d.top==='how')introOpen(HOWAT);else{draw();up()}}
  else if(d.s){$('chap').close();heard.delete(+d.s);heard.delete('a'+d.s);if(S[+d.s].h)st.seen=[];go(+d.s)}else if(d.go){if(st.p!==null&&+d.go>st.s&&unseen()){hush();film();up()}else go(+d.go)}
- else if(d.a){if(pick!==null)return;hush();pick=+d.a;b.classList.add('picked');$('choices').className='done';if(S[st.s].a[pick][1]){b.classList.add('right');ding.currentTime=0;ding.muted=muted;play(ding)}rest(()=>{if(pick!==null&&asking())answer(pick)},PICK_GAP)}
+ else if(d.a){if(pick!==null)return;hush();pick=+d.a;b.classList.add('picked');hurry(S[st.s].a[pick]);$('choices').className='done';if(S[st.s].a[pick][1]){b.classList.add('right');ding.currentTime=0;ding.muted=muted;play(ding)}rest(()=>{if(pick!==null&&asking())answer(pick)},PICK_GAP)}
  else if(d.h){if(st.q!==st.s)return;hush();st.say=false;st.spot=+d.h;if(!st.seen.includes(st.spot))st.seen.push(st.spot);if(st.seen.length===3)st.done[st.s]=1;draw();if(bgm.paused)play(bgm);speak()}
  else if(b.id==='save')makeShot();
  else if(b.id==='shot-save')saveShot();
@@ -1028,7 +1059,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='pp')toggle();
  else if(b.id==='back5')seek(isFilm().currentTime-5);
  else if(b.id==='fwd5')seek(isFilm().currentTime+5);
- else if(b.id==='start'){introOpen();preload();fullOn()}
+ else if(b.id==='start'){introOpen();fullOn()}
  else if(b.id==='intro-skip')introSkip();
  else if(b.id==='turn-go')turnGo();
  else if(b.id==='i-pp')introToggle();
@@ -1049,7 +1080,7 @@ document.addEventListener('click',e=>{
  unlock();
 });
 $('sheet').addEventListener('input',()=>{readForm();if(full())st.done[st.s]=1;else delete st.done[st.s];draw()});
-warm(0);
+plan(-1);
 const boot=d=>{if(d&&d.st)st=d.st;putForm();draw();if(sayClip())speak(sayClip().matches('.fill')?+sayClip().dataset.loop||LOOP:0)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({st}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
