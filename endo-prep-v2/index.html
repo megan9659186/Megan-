@@ -372,9 +372,15 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.9em;flex:none}.acts button{white-space:nowrap;flex:none}@media(max-height:640px) and (max-aspect-ratio:11/10){#cover .txt{padding-block:14px 26px!important;gap:.8em}#cover h1{font-size:clamp(28px,9vw,34px)}#cover .main{padding:.5em 1.2em}}@media(max-height:520px) and (min-aspect-ratio:11/10),(max-height:640px) and (max-aspect-ratio:11/10){.acts{flex-direction:row;align-items:center}}
 #wide{font-size:.92em;padding:.35em .9em;background:rgba(248,234,208,.55)}
 /* ===== 2026-12-27 V3.2 字幕全站同一個字級(橫式=寬度的 2.4%,直式=5%),長句換行、不縮字;開場也一樣 ===== */
-:root{--capfs:calc(clamp(14.5px,2.034vw,26px)*var(--z))}@media(max-aspect-ratio:11/10){:root{--capfs:calc(clamp(13.5px,4.24vw,26px)*var(--z))}}
+:root{--capfs:calc(clamp(16px,2.54vw,34px)*var(--z))}@media(max-aspect-ratio:11/10){:root{--capfs:calc(clamp(14px,4.7vw,30px)*var(--z))}}
 #line span,#line.cap span,.film #line span,main.show .film #line span,main.show #line span,#intro .cap #intro-t{font-size:var(--capfs)!important}
 #line b,main.show #line b,#intro .cap b{font-size:calc(var(--capfs)*.76)!important}
+/* ===== V3.4 橫式字幕:角色名稱在左邊一欄(長的稱呼排兩行),字幕錯開到右邊,字才能放大;字幕條固定留兩行高,換句時不跳動 ===== */
+@media(min-aspect-ratio:11/10){main.show #line:not(.bare),main.show .film #line:not(.bare),#intro .cap p:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(calc(var(--capfs)*2.44),auto);align-items:center;gap:0 calc(var(--capfs)*.45);min-height:0!important}main.show:not(.full) #line:not(.bare){padding-right:6px!important}
+ main.show #line:not(.bare) b,#intro .cap p:first-child b{grid-area:1/1;width:4.05em;font-size:calc(var(--capfs)*.66)!important;line-height:1.3;word-break:keep-all;margin:0}
+ main.show #line:not(.bare) span,main.show .film #line:not(.bare) span,#intro .cap #intro-t{grid-area:1/2;align-self:center;min-height:0!important;line-height:1.22!important}
+ main.show #line:not(:has(b)) span{grid-column:1/-1!important}main.full #line:not(.bare)::before{content:none!important}main.show #line:not(.bare){padding-block:.25em max(.3em,calc(var(--sb)*.55))}#intro .cap{padding-block:.25em max(.3em,calc(var(--sb)*.55))}}
+#line .tp{display:block!important;margin:0!important}
 /* 橫式右側說明區:一次全部看得到。放不下時由 fit() 把整區的字和間距一起縮小(--pz),不用往下捲 */
 @media(min-aspect-ratio:11/10){#talk .body{font-size:calc(1em*var(--pz,1))}main.show:not(.full) #talk .body{gap:.55em;padding-block:clamp(8px,1.2vw,22px) .5em}main.show:not(.full) #talk .body>.safety{margin:0}main.show:not(.full) #talk .body>.sub{white-space:nowrap;padding-inline:.6em}main.show:not(.full) #see[hidden]{display:block!important;visibility:hidden}}.safety .nb{display:inline-block}
 /* 手機橫式的確認單:不放護理師,寬度讓給文字;兩顆按鈕並排,字才不用縮得很小 */
@@ -411,7 +417,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.3 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.4 · 2026/12/27</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -419,7 +425,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  <div class="stage"><video id="intro-v" src="video/intro.mp4" poster="img/intro.jpg" preload="auto" playsinline aria-label="麻醉專科護理師從花蓮慈濟醫院門口走進長廊，介紹醫師評估、檢查前準備、檢查當天麻醉和回家後的叮嚀，最後示範怎麼操作"></video>
   <div class="busy" role="status" hidden><b><i aria-hidden="true"></i>動畫載入中</b></div>
   <div class="ctl"><div class="mid"><button id="i-back" aria-label="倒退 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14L12 12z"/></svg>5秒</button><button id="i-pp" aria-label="暫停"></button><button id="i-fwd" aria-label="快轉 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14l10-7zM12 5v14l10-7z"/></svg>5秒</button></div><div class="bar"><input id="i-seek" type="range" min="0" max="1000" value="0" aria-label="影片進度"><span id="i-time"></span></div></div></div>
- <div class="cap"><p><b>麻醉專科護理師</b><span id="intro-t"></span></p>
+ <div class="cap"><p><b>麻醉專科<wbr>護理師</b><span id="intro-t"></span></p>
   <button id="intro-skip">跳過介紹</button><p id="turn"><svg viewBox="0 0 48 48" fill="#fff" stroke="#2a211c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></g></svg><span id="turn-t">手機轉橫，畫面更大<small>不轉也可以看</small></span><button id="turn-go" hidden>轉成橫式</button></p></div>
 </section>
 <main id="main" hidden>
@@ -444,21 +450,20 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 <table><caption style="text-align:left;font-weight:700;padding-bottom:.6em">2018 年｜18 歲以上全體人口（男女合計）</caption><thead><tr><th scope="col">調查指標</th><th scope="col">花蓮縣</th><th scope="col">臺東縣</th></tr></thead>
 <tbody><tr><th scope="row">嚼檳榔率</th><td>8.1%</td><td>11.0%</td></tr>
 <tr><th scope="row">目前吸菸率</th><td>15.9%</td><td>17.6%</td></tr></tbody></table>
-<p><strong>嚼檳榔率</strong>指最近 6 個月曾嚼檳榔的比例（衛生福利部國民健康署，2020，表 2-3-3，第 78 頁）。</p>
-<p><strong>目前吸菸率</strong>指累計吸菸超過 100 支，且最近 30 天內曾使用菸品的比例（衛生福利部國民健康署，2020，表 2-1-9，第 61 頁）。</p>
-<p>表中數據反映 2018 年的調查結果。本教材以這些資料說明為何將檳榔與吸菸列入衛教情境。</p>
+<p><strong>嚼檳榔率</strong>：最近 6 個月內曾嚼檳榔者的比例（衛生福利部國民健康署，2020，表 2-3-3，第 78 頁）。</p>
+<p><strong>目前吸菸率</strong>：累計吸菸超過 100 支，且最近 30 天內曾使用菸品者的比例（衛生福利部國民健康署，2020，表 2-1-9，第 61 頁）。</p>
+<p>以上為 2018 年的調查結果。花東地區有部分民眾嚼檳榔或吸菸，因此本教材將這兩項列入衛教內容。</p>
 <h3>衛教內容依據</h3>
-<p>空腹說明參考健康成人接受預定鎮靜檢查的禁食指引（Joshi et al., 2023）。GLP-1 受體促效劑的用藥提醒參考多學會共識（Kindel et al., 2025）。</p>
+<p>空腹的說明參考美國麻醉科醫學會的禁食指引（Joshi et al., 2023），適用對象為接受預定鎮靜檢查的健康成人。</p>
 
-<p>依本院檢查前準備規定，禁食期間請勿嚼食檳榔。咀嚼過程中，細小的檳榔渣可能隨唾液吞入胃中，影響禁食準備。若已嚼食，即使自覺未吞下，也請主動告知醫護人員，由麻醉醫師評估。</p>
+<p><strong>依本院規定，禁食期間請勿嚼檳榔。</strong>嚼檳榔時，細小的檳榔渣可能隨口水吞入胃中，影響空腹狀態。若已嚼檳榔，即使覺得沒有吞下，也請主動告知醫護人員，由麻醉醫師評估。</p>
 
-<p><strong>檢查前請勿吸菸。</strong>若已吸菸，請告訴麻醉團隊最後一次吸菸的時間。</p>
-<p>一項腹腔鏡膽囊切除手術研究發現，吸菸組在開始全身麻醉時及恢復室內較常出現血氧下降，在恢復室也較常咳嗽（Ozgunay et al., 2018）。</p>
-<p>另一項研究發現，在接受全身麻醉及氣管插管的小手術病人中，目前吸菸或曾經吸菸的人，比從未吸菸的人更常出現術中痰液較多的情形。研究人員依抽痰次數及術中處理情形判定痰量（Yamashita et al., 2004）。</p>
-<p>另一項全身麻醉下的腹腔鏡膽囊切除手術研究發現，吸菸組比未吸菸組及二手菸暴露組更常需要抽吸分泌物。研究以是否需要抽吸來判定分泌物增加（Eminoğlu &amp; Özgünay, 2022）。</p>
-<p>這三項研究都以接受全身麻醉的手術病人為對象，無法直接推算胃腸鏡鎮靜時的風險。</p>
-<h3>參考文獻</h3><p>查閱統計表時，請開啟國健署年報頁面，選取「附件」中的勘誤版 PDF，依報告內頁頁碼查找。</p><p class="bib">衛生福利部國民健康署（2020）。<em>107 年健康促進統計年報</em>（2021 年 3 月 17 日勘誤版）。 <a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886" target="_blank" rel="noopener noreferrer">https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886</a></p><p class="bib">Eminoğlu, Ş., &amp; Özgünay, Ş. E. (2022). The relationship between smoking dependence, exposure to cigarette smoke, carboxyhemoglobin and perioperative complications in patients who underwent laparoscopic cholecystectomy under general anesthesia. <em>The European Research Journal, 8</em>(2), 304–311. <a href="https://doi.org/10.18621/eurj.1065665" target="_blank" rel="noopener noreferrer">https://doi.org/10.18621/eurj.1065665</a></p>
-<p class="bib">Joshi, G. P., Abdelmalak, B. B., Weigel, W. A., Harbell, M. W., Kuo, C. I., Soriano, S. G., Stricker, P. A., Tipton, T., Grant, M. D., Marbella, A. M., Agarkar, M., Blanck, J. F., &amp; Domino, K. B. (2023). 2023 American Society of Anesthesiologists practice guidelines for preoperative fasting: Carbohydrate-containing clear liquids with or without protein, chewing gum, and pediatric fasting duration—A modular update of the 2017 American Society of Anesthesiologists practice guidelines for preoperative fasting. <em>Anesthesiology, 138</em>(2), 132–151. <a href="https://doi.org/10.1097/ALN.0000000000004381" target="_blank" rel="noopener noreferrer">https://doi.org/10.1097/ALN.0000000000004381</a></p><p class="bib">Kindel, T. L., Wang, A. Y., Wadhwa, A., Schulman, A. R., Sharaiha, R. Z., Kroh, M., Ghanem, O. M., Levy, S., Joshi, G. P., &amp; LaMasters, T. (2025). Multi-society clinical practice guidance for the safe use of glucagon-like peptide-1 receptor agonists in the perioperative period. <em>Surgical Endoscopy, 39</em>(1), 180–183. <a href="https://doi.org/10.1007/s00464-024-11263-2" target="_blank" rel="noopener noreferrer">https://doi.org/10.1007/s00464-024-11263-2</a></p><p class="bib">Ozgunay, S. E., Karasu, D., Dulger, S., Yilmaz, C., &amp; Tabur, Z. (2018). Relationship between cigarette smoking and the carbon monoxide concentration in the exhaled breath with perioperative respiratory complications. <em>Brazilian Journal of Anesthesiology, 68</em>(5), 462–471. <a href="https://doi.org/10.1016/j.bjane.2018.02.003" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.bjane.2018.02.003</a></p><p class="bib">Yamashita, S., Yamaguchi, H., Sakaguchi, M., Yamamoto, S., Aoki, K., Shiga, Y., &amp; Hisajima, Y. (2004). Effect of smoking on intraoperative sputum and postoperative pulmonary complication in minor surgical patients. <em>Respiratory Medicine, 98</em>(8), 760–766. <a href="https://doi.org/10.1016/j.rmed.2004.01.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.rmed.2004.01.011</a></p><button class="sub" data-go="10">回到確認單</button></article>
+<p><strong>檢查前請勿吸菸。</strong>若已吸菸，請告知麻醉團隊最後一次吸菸的時間。</p>
+<p>一項針對腹腔鏡膽囊切除手術病人的研究發現，吸菸者在全身麻醉開始時及恢復室內，較常出現血氧下降；在恢復室也較常咳嗽（Ozgunay et al., 2018）。</p>
+<p>另一項研究以接受全身麻醉並插管的小手術病人為對象，發現目前吸菸或曾經吸菸的人，手術中痰液較多的情形比從未吸菸的人常見。痰量是依手術中抽痰的次數與處理情形判定（Yamashita et al., 2004）。</p>
+<p>第三項研究同樣以全身麻醉下接受腹腔鏡膽囊切除手術的病人為對象，發現吸菸者比未吸菸者及二手菸暴露者更常需要抽吸分泌物。研究以是否需要抽吸，判定分泌物是否增加（Eminoğlu &amp; Özgünay, 2022）。</p>
+<h3>參考文獻</h3><p>如需查閱統計數據，請開啟國健署年報網頁，在「附件」中選取勘誤版 PDF，再依報告內頁的頁碼查找。</p><p class="bib">衛生福利部國民健康署（2020）。<em>107 年健康促進統計年報</em>（2021 年 3 月 17 日勘誤版）。 <a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886" target="_blank" rel="noopener noreferrer">https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=268&amp;pid=12886</a></p><p class="bib">Eminoğlu, Ş., &amp; Özgünay, Ş. E. (2022). The relationship between smoking dependence, exposure to cigarette smoke, carboxyhemoglobin and perioperative complications in patients who underwent laparoscopic cholecystectomy under general anesthesia. <em>The European Research Journal, 8</em>(2), 304–311. <a href="https://doi.org/10.18621/eurj.1065665" target="_blank" rel="noopener noreferrer">https://doi.org/10.18621/eurj.1065665</a></p>
+<p class="bib">Joshi, G. P., Abdelmalak, B. B., Weigel, W. A., Harbell, M. W., Kuo, C. I., Soriano, S. G., Stricker, P. A., Tipton, T., Grant, M. D., Marbella, A. M., Agarkar, M., Blanck, J. F., &amp; Domino, K. B. (2023). 2023 American Society of Anesthesiologists practice guidelines for preoperative fasting: Carbohydrate-containing clear liquids with or without protein, chewing gum, and pediatric fasting duration—A modular update of the 2017 American Society of Anesthesiologists practice guidelines for preoperative fasting. <em>Anesthesiology, 138</em>(2), 132–151. <a href="https://doi.org/10.1097/ALN.0000000000004381" target="_blank" rel="noopener noreferrer">https://doi.org/10.1097/ALN.0000000000004381</a></p><p class="bib">Ozgunay, S. E., Karasu, D., Dulger, S., Yilmaz, C., &amp; Tabur, Z. (2018). Relationship between cigarette smoking and the carbon monoxide concentration in the exhaled breath with perioperative respiratory complications. <em>Brazilian Journal of Anesthesiology, 68</em>(5), 462–471. <a href="https://doi.org/10.1016/j.bjane.2018.02.003" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.bjane.2018.02.003</a></p><p class="bib">Yamashita, S., Yamaguchi, H., Sakaguchi, M., Yamamoto, S., Aoki, K., Shiga, Y., &amp; Hisajima, Y. (2004). Effect of smoking on intraoperative sputum and postoperative pulmonary complication in minor surgical patients. <em>Respiratory Medicine, 98</em>(8), 760–766. <a href="https://doi.org/10.1016/j.rmed.2004.01.011" target="_blank" rel="noopener noreferrer">https://doi.org/10.1016/j.rmed.2004.01.011</a></p><button class="sub" data-go="10">回到確認單</button></article>
   </section>
  </div>
  <section id="panel"><div id="talk" aria-live="polite" tabindex="-1"></div><div id="face"><img id="nurse" src="img/nurse-front.webp" alt="麻醉專科護理師"></div></section>
@@ -775,14 +780,19 @@ const liveStart=async()=>{if(liveRun||!$('live'))return;liveRun=1;let n='',g,cv,
 // 字幕：依動畫目前秒數只顯示一句
 // 目前的 [畫面,說話者,台詞]:選項的,或開場接播的動畫(st.film 等於這一關時);一般開場是 undefined
 const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return filmOf()&&st.film===st.s?filmOf():a?a.slice(2):undefined};
-const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.h&&st.spot!==null?c.h[st.spot][5]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:((clip||voice).currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x){e.textContent=x;fitCap()}if(who&&b.textContent!==who)b.textContent=who};
+// 角色名稱太長時,只在職稱前換行(麻醉專科/護理師)
+const nm=x=>(x||'').replace(/^(麻醉專科|麻醉科|麻醉|恢復室)(?=.)/,'$1<wbr>');
+const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.h&&st.spot!==null?c.h[st.spot][5]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:((clip||voice).currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x){e.textContent=x;fitCap()}if(who&&b.textContent!==who){b.innerHTML=nm(who);fitCap()}};
 // 字幕:每一句都用同一個字級(CSS 的 --capfs),不縮字;一行放不下就先排滿第一行再換行,由 fillLine 排
 // 在詞和詞之間放可以換行的位置,第一行才能排滿,又不會把一個詞拆成兩半(舊瀏覽器沒有 Segmenter 時,逐字換行)
-const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/麻醉專科|護理師|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
+const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/給藥|呼吸中止|抽菸|麻醉專科|護理師|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
 const words=e=>{e.querySelectorAll('wbr.z').forEach(x=>x.remove());e.normalize();if(!SEG){e.style.wordBreak='normal';return}e.style.wordBreak='keep-all';const T=document.createTreeWalker(e,4),N=[];while(T.nextNode())N.push(T.currentNode);
  for(const n of N){const o=[],K=[...n.data.matchAll(KEEP)].map(m=>[m.index,m.index+m[0].length]);for(const {segment:x,isWordLike:k,index:i} of SEG.segment(n.data)){const p=o.at(-1);if(p&&(!k||K.some(([a,b])=>a<i&&i<b)||!HAN.test(p.at(-1))&&!HAN.test(x[0])))o[o.length-1]+=x;else o.push(x)}n.replaceWith(...o.flatMap((x,i)=>{if(!i)return[x];const z=document.createElement('wbr');z.className='z';return[z,x]}))}};
+// 第二行只剩四個字以內時,改在前面最近的標點後換行,不讓「吧！」這種尾巴自己一行
+const tail=e=>{const R=document.createRange();R.selectNodeContents(e);const q=[...R.getClientRects()].filter(r=>r.width>1),b=Math.max(...q.map(r=>r.bottom)),fs=parseFloat(getComputedStyle(e).fontSize),last=q.filter(r=>r.bottom>b-fs/2);if(!q.length||last.length===q.length||e.querySelector('.tp'))return;if(Math.max(...last.map(r=>r.right))-Math.min(...last.map(r=>r.left))>fs*4.6)return;
+ const t=e.textContent,i=Math.max(...[...t.slice(0,-1).matchAll(/[，。！？；…～](?![，。！？；…～])/g)].map(m=>m.index),-1)+1;if(i<4||(t.length-i)*fs>e.clientWidth||i*fs>e.clientWidth*(e.offsetHeight>fs*2.6?2:1))return;e.replaceChildren(t.slice(0,i),document.createElement('br'),t.slice(i))};
 // 一句話能排一行就排一行(字最多縮到 k 倍、不小於 16px);還是放不下才換行,先把第一行排滿
-const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);return false};
+const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);tail(e);return false};
 const fitCap=()=>{const L=$('line'),e=L.querySelector('span');if(L.hidden||!e)return;$('main').style.setProperty('--cap',L.offsetHeight+'px');requestAnimationFrame(()=>$('main').style.setProperty('--cap',L.offsetHeight+'px'));const main=document.querySelector('main.full #talk .go>:is(.main,#skip)');$('main').style.setProperty('--bw',main?main.offsetWidth+16+'px':'0px');
  const y=e.style;y.cssText='';if(!e.textContent)return;
  fillLine(e,1)};
@@ -816,7 +826,7 @@ const CAM={bed:.25,betel:.13,ride:.15,car:.07,recovery:.43,'recovery-no':.04,'re
  'betel-flash-nurse':['fit',[5.6,6.4,.3],[12.6,13,1.27]],'betel-nurse':['fit',[8.3,9.5,.3],[14,14.4,1.27]],'smoke-nurse':['fit',[3.9,5,.4],[10,10.6,.8],[16.2,16.8,.3],[21.2,22,'fit']]};
 const isFull=()=>$('main').matches('.full')&&innerWidth/innerHeight>=1.1;
 let pose=null;
-const capMore=()=>{const e=$('line').querySelector('span');return e&&e.textContent?Math.max(0,e.offsetHeight-parseFloat(getComputedStyle(e).fontSize)*1.75):0}; // 字幕兩行時多出來的高度:字幕往上長,畫面不跟著縮放
+const capMore=()=>{const e=$('line').querySelector('span');return e&&e.textContent?Math.max(0,e.offsetHeight-parseFloat(getComputedStyle(e).fontSize)*2.5):0}; // 字幕超過兩行時多出來的高度:字幕往上長,畫面不跟著縮放
 const cam=()=>{if(!isFull())return;const e=$('in').querySelector('video,img'),A=$('art'),W=A.clientWidth,H=A.clientHeight;if(!e||!W)return;const n=(e.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,''),v=CAM[n]??.3,V=H-(getComputedStyle($('line')).position==='absolute'&&!$('line').matches('.bare')?$('line').offsetHeight-capMore():0),r=/^(smoke|betel)(-flash)?-nurse$/.test(n)?1280/624:16/9;
  const at=m=>{const fit=m==='fit',w=fit?Math.min(W,V*r/(n==='slogan'?1:n==='lung-ok'?.76:.95)):m>1?W:Math.max(W,V*r),h=w/r;if(n==='slogan'){const w2=h*32/9;return{w:w2,h,x:(W-w2)/2,y:(V-h)/2}}return{w,h,x:(W-w)*(n==='bed'?1:n==='smoke-nurse'&&!fit?.85:.5),y:h<=V?0:-(h-V)*(n==='lung-ok'?0:fit?.4:m%1)}};
  let p;if(Array.isArray(v)){p=at(v[0]);const t=e.currentTime||0;for(const [a,b,m] of v.slice(1)){const k=ease(a,b,t),q=at(m);if(k)p={w:p.w+(q.w-p.w)*k,h:p.h+(q.h-p.h)*k,x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}}}else p=at(v);
@@ -878,21 +888,21 @@ const draw=()=>{
  let h='',cls='';
  $('checkBody').hidden=!!c.refs;$('refs').hidden=!c.refs;
  if(c.refs){
-  h='<h2>參考文獻資料</h2><p>往下捲動可查看六篇資料。點選連結可另開原始來源。</p><p>檢查前請依本院規定避免嚼檳榔與吸菸。禁食禁水時間依麻醉醫師或檢查單位通知，用藥請先詢問醫師。</p><div class="go"><button class="main" data-go="10">回到確認單</button></div>';
+  h='<h2>參考文獻資料</h2><p>往下滑可查看五篇參考資料，點選連結可開啟原始出處。</p><p>依本院規定，檢查前請勿嚼檳榔、吸菸。禁食禁水時間請依麻醉醫師或檢查單位的通知；用藥方式請先詢問醫師。</p><div class="go"><button class="main" data-go="10">回到確認單</button></div>';
  }else if(c.end){
   review();const all=T.length+FIELDS.length,n=T.filter((_,i)=>st.tick[i]).length+FIELDS.filter(([k])=>val(k)).length; // 時間也要選好才算準備好
   const left=lack(),open=$('rev')?.open,miss=S.map((x,i)=>[x,i]).filter(([x,i])=>x.a&&st.ans[i]===0);
   h=`<h2>${n===all&&!$('warn').textContent?'已完成自我確認':c.q}</h2><p>${n===all&&!$('warn').textContent?'請再核對通知單。能不能做檢查，仍以醫護人員評估為準。':c.t}</p><p id="count"><b>已準備 ${n} / ${all} 項</b></p>`+(n&&n<all?`<p><b>還沒完成：</b>${left.map(x=>x[1]).join('、')}</p>`:'')+(miss.length?`<details id="rev"${open?' open':''}><summary>想再複習一下</summary><div class="miss">${miss.map(([x,i])=>`<button class="sub" data-go="${i}">${x.n}</button>`).join('')}</div></details>`:'')+`<button class="sub" id="again">從頭開始</button><div class="go">${back}<button class="main" id="save">存成圖片</button></div><button class="sub" data-go="11">第 11 步・參考文獻資料 →</button>`;
  }else if(a){
-  cls=a[1]?'yes':'no';setArt(pic(w[0],w===filmOf()?w[3]:a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${w[1]}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span>`;filmOn=film;cap();
+  cls=a[1]?'yes':'no';setArt(pic(w[0],w===filmOf()?w[3]:a[5].replace('<br>','')));$('line').innerHTML=`${w[1]?`<b>${nm(w[1])}</b>`:''}<span>${Array.isArray(w[2])?'':w[2]}</span>`;filmOn=film;cap();
   h=`${a[5]?`<h2>${a[5]}</h2>`:''}${hintOf(a)}${filmBtn(c)}<div class="go">${a[1]?`<button class="sub" id="retry">上一步</button>`+next:`<button class="main" id="retry">我知道了，再試一次</button>`}</div>`;
  }else{
   if(w)setArt(pic(w[0],w[3]));else setArt(artOf(c)+(c.h?c.h.map((x,i)=>(x[3]?`<i class="lead" style="${x[3]}"></i>`:'')+`<button class="spot" data-h="${i}" style="${x[2]}">${x[0]}</button>`).join(''):''));
   const sp=c.h&&st.spot!==null?c.h[st.spot]:null; // 點了麻醉過程的東西:字幕換成麻醉專科護理師的說明
   // 麻醉過程的字幕:醫師說完才出現提示(三個標籤也是這時才能點);看完大圖回來只留提示,醫師的台詞不重複
   const left=c.h?c.h.length-st.seen.length:0,TIP='請點一點畫面上的三樣東西',bedReady=st.q===st.s;$('main').classList.toggle('wait',!!c.h&&!bedReady);$('line').classList.toggle('none',!!c.h&&!sp&&!st.say&&!left);
-  if(c.h&&!sp)$('line').innerHTML=st.say?`<b>${c.who}</b><span>${c.line}${bedReady?`<wbr><i class="tp">${TIP}</i>`:''}</span>`:`<span>${left?TIP:''}</span>`;
-  else $('line').innerHTML=`<b>${sp?'麻醉專科護理師':w?w[1]:c.who}</b><span>${sp?sp[5]?'':sp[1]:w||Array.isArray(c.line)?'':c.line}</span>`;filmOn=!!w||!!c.film&&!c.talk&&st.shown===st.s;cap();$('over').classList.toggle('clear',!!c.h);if(c.h)setOver(!sp&&!st.say&&!left);
+  if(c.h&&!sp)$('line').innerHTML=st.say?`<b>${nm(c.who)}</b><span>${c.line}${bedReady?`<wbr><i class="tp">${TIP}</i>`:''}</span>`:`<span>${left?TIP:''}</span>`;
+  else $('line').innerHTML=`<b>${nm(sp?'麻醉專科護理師':w?w[1]:c.who)}</b><span>${sp?sp[5]?'':sp[1]:w||Array.isArray(c.line)?'':c.line}</span>`;filmOn=!!w||!!c.film&&!c.talk&&st.shown===st.s;cap();$('over').classList.toggle('clear',!!c.h);if(c.h)setOver(!sp&&!st.say&&!left);
   if(c.h){
    const o=st.spot===null?null:c.h[st.spot];
    document.querySelectorAll('#in>.spot[data-h]').forEach((b,i)=>b.classList.toggle('seen',st.seen.includes(i)));
@@ -1058,7 +1068,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.2   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.4   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
