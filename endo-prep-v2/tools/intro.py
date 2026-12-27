@@ -6,9 +6,10 @@
 import sys,os,wave,json,subprocess,glob,numpy as np
 from PIL import Image,ImageDraw,ImageFilter,ImageFont
 from math import sin,cos,pi,radians
-D,MS,P,OUT=sys.argv[1:5];D+='/';P+='/';OUT+='/';FPS=24;W,H=1280,720;os.makedirs(OUT+'frames',exist_ok=True)
+D,MS,P,OUT=sys.argv[1:5];D+='/';P+='/';OUT+='/';FPS=24;W,H=1280,720;EX=320;B=W+180;os.makedirs(OUT+'frames',exist_ok=True)
 Q34=os.path.expanduser('~/Desktop/麻醉衛教_新專案/麻醉衛教比賽/角色/角色_護理師.png')
 FF=os.environ.get('FFMPEG',os.path.expanduser('~/.local/ffmpeg-full/node_modules/ffmpeg-static/ffmpeg'))
+# EX:左右各多畫 320(成品 1920×720)。手機橫放時影片縮到字幕條上方,兩側就露出多畫的長廊,不必補邊;中間 1280 一定看得到。B:長廊從哪裡開始(前面是醫院外觀)
 K=.60                       # 角色縮放:原圖 1519 高 → 911,小腿以下在畫面外
 ss=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
 def arr(im):return np.asarray(im.convert('RGBA')).astype(np.float32)/255
@@ -21,7 +22,7 @@ def small(a):                # 裁到有東西的範圍、縮到成品大小;回
 def put(cv,pc,piv,at,ang=0,sx=1,sy=1):   # piv 原圖座標;at 畫面座標;ang 順時針度數
     im,(ox,oy)=pc;px,py=(piv[0]-ox)*K,(piv[1]-oy)*K;a=radians(ang);c,s=cos(a),sin(a)
     cs=[((x-px),(y-py)) for x in (0,im.width) for y in (0,im.height)];q=[(at[0]+sx*(c*x-s*y),at[1]+sy*(s*x+c*y)) for x,y in cs]
-    x0,y0=max(0,int(min(p[0] for p in q))-2),max(0,int(min(p[1] for p in q))-2);x1,y1=min(W,int(max(p[0] for p in q))+3),min(H,int(max(p[1] for p in q))+3)
+    x0,y0=max(0,int(min(p[0] for p in q))-2),max(0,int(min(p[1] for p in q))-2);x1,y1=min(cv.width,int(max(p[0] for p in q))+3),min(H,int(max(p[1] for p in q))+3)
     if x1<=x0 or y1<=y0:return
     # 反推:先還原左右壓扁,再轉回來
     A=(c/sx,s/sy,px+c*(x0-at[0])/sx+s*(y0-at[1])/sy,-s/sx,c/sy,py-s*(x0-at[0])/sx+c*(y0-at[1])/sy)
@@ -182,21 +183,21 @@ def turner(cv,x,y,s):        # s:0 正面 → 1 側面
 # ---------- 長廊 ----------
 def font(s):return ImageFont.truetype(FONT,s)
 FONT='/System/Library/Fonts/STHeiti Medium.ttc'
-GAP_,PX,PY,PW,PH=1150,440,76,784,441;LAB=['麻醉科醫師評估','檢查前的準備','檢查當天的麻醉','回家後的叮嚀','操作說明'];LEN=W+GAP_*5+W
+GAP_,PX,PY,PW,PH=1150,440,76,784,441;LAB=['麻醉科醫師評估','檢查前的準備','檢查當天的麻醉','回家後的叮嚀','操作說明'];LEN=B+GAP_*5+W+EX
 label=lambda k:f'{k+1}  {LAB[k]}' if k<4 else LAB[k]
 def strip():
     r=np.random.default_rng(3);pp=np.asarray(Image.open(P+'img/paper.jpg').convert('L').resize((512,512))).astype(np.float32);pp=pp/pp.mean();tex=np.tile(np.concatenate([np.concatenate([pp,pp[:,::-1]],1),np.concatenate([pp,pp[:,::-1]],1)[::-1]],0),(1,LEN//1024+1))[:H,:LEN,None]
     c=np.zeros((H,LEN,3),np.float32);c[:]=(240,216,172);c[585:]=(150,142,92);c[577:587]=(112,104,62);c[690:]=(120,80,50);c*=.35*tex+.65;im=Image.fromarray(np.clip(c,0,255).astype(np.uint8));d=ImageDraw.Draw(im)
-    im.paste(Image.open(P+'img/hospital.jpg').convert('RGB').resize((W,H),Image.LANCZOS),(0,0))
     sh=Image.new('L',(LEN,H));q=ImageDraw.Draw(sh)
     for k in range(5):
-        x=W+k*GAP_+PX;q.rectangle((x-10,PY+2,x+PW+30,PY+PH+34),fill=110)
-    q.rectangle((W+26,0,W+60,H),fill=100);im=Image.composite(Image.new('RGB',im.size,(70,45,25)),im,sh.filter(ImageFilter.GaussianBlur(9)));d=ImageDraw.Draw(im)
-    d.rectangle((W-6,0,W+30,H),fill=(104,66,40));d.rectangle((W-6,0,W,H),fill=(74,46,28))   # 醫院外牆的剖面
+        x=B+k*GAP_+PX;q.rectangle((x-10,PY+2,x+PW+30,PY+PH+34),fill=110)
+    q.rectangle((B+26,0,B+60,H),fill=100);im=Image.composite(Image.new('RGB',im.size,(70,45,25)),im,sh.filter(ImageFilter.GaussianBlur(9)));d=ImageDraw.Draw(im)
+    d.rectangle((B-6,0,B+30,H),fill=(104,66,40));d.rectangle((B-6,0,B,H),fill=(74,46,28))   # 醫院外牆的剖面
     for k in range(5):
-        x=W+k*GAP_+PX;d.rectangle((x-16,PY-16,x+PW+16,PY+PH+16),fill=(88,54,33),outline=(52,32,20),width=3);d.rectangle((x-4,PY-4,x+PW+4,PY+PH+4),fill=(236,214,176))
+        x=B+k*GAP_+PX;d.rectangle((x-16,PY-16,x+PW+16,PY+PH+16),fill=(88,54,33),outline=(52,32,20),width=3);d.rectangle((x-4,PY-4,x+PW+4,PY+PH+4),fill=(236,214,176))
         s=label(k);w=d.textlength(s,font=font(44));a=x+PW/2-w/2-30;d.rounded_rectangle((a,PY-58,a+w+60,PY+12),12,fill=(42,33,28),outline=(232,165,68),width=4);d.text((x+PW/2,PY-23),s,font=font(44),fill=(255,244,220),anchor='mm')
-    return im
+    o=Image.new('RGB',(LEN+EX,H));h=Image.open(P+'img/hospital.jpg').convert('RGB');z=(B+EX)/h.width;h=h.resize((B+EX,round(h.height*z)),Image.LANCZOS);o.paste(h,(0,-round((h.height-H)*.6)))   # 醫院外觀放大一點,左邊多出來的部分也是真的畫面
+    o.paste(im.crop((B-6,0,LEN,H)),(EX+B-6,0));return o   # 座標:長廊的 x → STRIP 的 x+EX
 def clip(f,a,n):
     p=subprocess.run([FF,'-loglevel','error','-ss',str(a),'-i',P+'video/'+f,'-frames:v',str(n),'-vf',f'fps={FPS},scale={PW}:{PH}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE).stdout;return np.frombuffer(p,np.uint8).reshape(-1,PH,PW,3)
 still=lambda f:Image.open(P+'img/'+f).convert('RGB')
@@ -243,7 +244,7 @@ def mouth(t):
         if TT[n]<=t<EE[n]-.05:return (0,1,2)[L[n][min(len(L[n])-1,int((t-TT[n])*FPS+1e-6))]]
     return 0
 ease=lambda p,r=.18:(lambda p:(p*p/(2*r) if p<r else p-r/2 if p<1-r else (1-r)-(1-p)**2/(2*r))/(1-r))(min(1,max(0,p)))
-def cam(t):return sum(ease((t-a)/(b-a))*(W if i==0 else GAP_) for i,(a,b) in enumerate(WK))
+def cam(t):return sum(ease((t-a)/(b-a))*(B if i==0 else GAP_) for i,(a,b) in enumerate(WK))
 NX=236;NY=52
 BL=[TT[n]+d for n,d in (('w1',1.35),('w2',1.0),('w2',3.9),('w3',2.6),('w4',2.4),('w5',1.0),('w6',2.7),('w7',1.0))]+[EE['w1']+.05,EE['h1']+.3,EE['h1']+2.2,EE['h2a']+.5,EE['h2a']+2.3,EE['h2b']+.5,DM['tap1']+1.2,DM['quiz2']+.6,DM['tap2']-.4,EE['h3a']+.8,EE['h3b']+.5,DM['tap3']+1.8,DM['tap4']+.9,DM['tap4']+2.9,EE['h4']+.2,TT['h5']+1.6,EE['h5']+.3]
 ST=[(TT['w3']+.1,EE['w3']),(TT['w4']+.1,EE['w4']),(TT['w5']+.1,EE['w5']),(TT['w6']+.1,EE['w6']),(TT['h1'],DM['watch']+.3)]
@@ -271,10 +272,10 @@ def demo(t):                 # 操作示範:喇叭 → 看動畫 → 點答案 �
             X,Y=bx+(x-bx)*u,by+(y-by)*u;top=(h,int(X-TIP[0]*h.width),int(Y-TIP[1]*h.height))
     return im,top
 def scene(t):
-    x=cam(t);x0=int(x);cv=Image.composite if 0 else None;cv=STRIP.crop((x0,0,x0+W,H))
+    x=cam(t);x0=int(x);cv=STRIP.crop((x0,0,x0+W+2*EX,H))
     for k in range(5):
-        px=W+k*GAP_+PX-x0
-        if px>W+20 or px+PW<-20:continue
+        px=EX+B+k*GAP_+PX-x0
+        if px>W+2*EX+20 or px+PW<-20:continue
         s=t-WK[k][0]
         if k==0:im=Image.fromarray(VIS[min(len(VIS)-1,max(0,int(s*FPS)))])
         elif k==1:im=Image.fromarray(TALK[min(len(TALK)-1,max(0,int(s*FPS)))])
@@ -292,14 +293,14 @@ def frame(t):
     # 走路或說話
     if t<WALK0+TURN:segs=[(0,WALK0)]
     else:segs=[]
-    for (a,b),d in [((0,WALK0),NX+200)]+[(w,W if i==0 else GAP_) for i,w in enumerate(WK)]:
+    for (a,b),d in [((0,WALK0),NX+200+EX)]+[(w,B if i==0 else GAP_) for i,w in enumerate(WK)]:
         if a-TURN<=t<b+TURN:
-            p=ease((t-a)/(b-a));x=NX if a>0 else -200+p*(NX+200);n=max(1,round(d/STEP));amp=min(1,(t-a)/.18 if a>0 else 1,(b-t)/.18);amp=max(0,amp)
+            p=ease((t-a)/(b-a));x=EX+NX if a>0 else -200+p*(EX+NX+200);n=max(1,round(d/STEP));amp=min(1,(t-a)/.18 if a>0 else 1,(b-t)/.18);amp=max(0,amp)
             if t<a:turner(cv,x,NY,(t-a+TURN)/TURN);return cv
             if t>b:turner(cv,x,NY,1-(t-b)/TURN-1e-4);return cv
             walker(cv,x,NY,p*n*pi+(0),amp);return cv
     sx=1
-    nod=max([sin(pi*min(1,max(0,(t-TT[n]-.05)/.8)))**2 for n in A]);nurse(cv,NX,NY,t,mouth(t),int(any(0<=t-b<.15 for b in BL)),gest(t),sx,nod);return cv
+    nod=max([sin(pi*min(1,max(0,(t-TT[n]-.05)/.8)))**2 for n in A]);nurse(cv,EX+NX,NY,t,mouth(t),int(any(0<=t-b<.15 for b in BL)),gest(t),sx,nod);return cv
 STRIP=strip();VIS=clip('visit.mp4',1.2,190);TALK=clip('nurse-talk.mp4',.6,190);BED,REC,CAR=still('bed.jpg'),still('recovery-ok.jpg'),still('car.jpg')
 def save(i):frame(i/FPS).save(OUT+f'frames/{i:05d}.jpg',quality=95,subsampling=0)
 if __name__=='__main__':

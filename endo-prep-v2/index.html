@@ -203,7 +203,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 @media(max-width:700px) and (orientation:portrait){#refs{overflow:visible}}
 /* ===== 2026-12-23 橫式:影片放大到滿版、字幕直接疊在影片下緣;右側護理師改成頭像 ===== */
 #talk .body{display:flex;flex-direction:column;gap:inherit}#talk .body>*{flex-shrink:0}
-#more{display:none}
 #soft{position:absolute;inset:-6%;width:112%;height:112%;filter:blur(22px);display:none}
 /* 題目:動畫或台詞結束後才出現。橫式、直式都蓋在大畫面上 */
 #quiz{background:var(--ochre);color:var(--dark);padding:16px;display:flex;flex-direction:column;gap:.6em;scroll-margin-top:8px}#quiz:focus{outline:none;box-shadow:none}
@@ -248,7 +247,6 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
  #talk .body{flex:1;min-height:0;overflow-y:auto;gap:.7em;padding:clamp(12px,1.4vw,26px) clamp(12px,1.4vw,26px) .8em}
  #talk .go{position:static;flex:none;margin:0;padding:10px clamp(12px,1.4vw,26px);border-top:2px solid rgba(42,33,28,.35);flex-wrap:nowrap}
  main.show #talk .go .main{flex:1;padding-inline:.4em}main.show #talk .go .sub{padding-inline:.6em;white-space:nowrap}
- #more{display:block;flex:none;background:var(--cream);font-weight:700;padding:.2em;min-height:44px}#more[hidden]{display:none}
  main.show #talk h2{font-size:1.36em}
  main.show #face{display:block;position:absolute;top:clamp(8px,1.1vw,18px);right:clamp(8px,1.1vw,18px);width:clamp(54px,5.4vw,92px);height:clamp(54px,5.4vw,92px);border-radius:50%;overflow:hidden;background:var(--cream);border:2px solid var(--dark)}
  main.show #nurse{position:absolute;left:50%;top:5%;width:170%;height:auto;margin:0;transform:translateX(-50%)}
@@ -259,7 +257,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,58fr) minma
 }
 @media(max-height:520px) and (min-aspect-ratio:11/10){
  main.show #line span{font-size:1.1em;min-height:1.35em!important}main.show #talk h2{font-size:1.2em}
- main.show #talk .body{gap:.4em}main.show #talk .go{padding-block:5px}main.show #more{min-height:34px}
+ main.show #talk .body{gap:.4em}main.show #talk .go{padding-block:5px}
 }
 /* 開場操作說明 */
 #intro{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--dark)}
@@ -303,12 +301,12 @@ header{padding-top:env(safe-area-inset-top,0px)!important;padding-left:max(12px,
  main.show #face{right:max(clamp(8px,1.1vw,18px),var(--sr))}
  #intro .cap{padding-left:max(1em,var(--sl));padding-right:max(1em,var(--sr));padding-bottom:max(.5em,calc(var(--sb)*.7))}
 }
-/* 很扁的畫面(手機橫放、工具列還在):開場影片最多裁掉三成多,人物才不會只剩上半身 */
-@media(min-aspect-ratio:9/4){#intro .stage{container-type:size}#intro video{width:min(100cqw,275cqh);margin:0 auto}}
 /* 手機橫放:網頁本來固定一頁,瀏覽器的上下工具列收不起來。多留一點可以滑動的高度,往上滑一下工具列就會收起,畫面自動變大 */
 @media(pointer:coarse) and (max-height:520px) and (min-aspect-ratio:11/10) and (display-mode:browser){
  html{height:calc(100lvh + 90px);scrollbar-width:none}html::-webkit-scrollbar{display:none}body{position:sticky;top:0;height:100vh;height:100dvh}
 }
+/* Android 全螢幕:Chrome 會把已經收起的工具列高度也算進去,整頁多一截、字幕被切掉。全螢幕時直接用螢幕高度 */
+@media(max-height:520px) and (min-aspect-ratio:11/10){html:fullscreen{height:100%!important}html:fullscreen body{position:fixed;inset:0;height:auto!important}}
 @media(max-height:520px) and (min-aspect-ratio:11/10){main:not(.show) #talk .go button{padding-inline:.5em;white-space:nowrap}}
 /* ===== 2026-12-24 字幕一長條;右側沒有說明文字時不留黃色區,動畫用整個寬度,按鈕疊在畫面上 ===== */
 .left{position:relative}
@@ -348,7 +346,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
  main.show #line b{grid-row:1;min-height:0}main.show #line span,main.show .film #line span{grid-row:2;align-self:center;min-height:0!important;font-size:clamp(1.15em,2vw,1.6em);line-height:1.3}
  main.full{position:relative;grid-template-columns:minmax(0,1fr)!important}
  main.full #line{padding-right:calc(max(1em,var(--sr)) + var(--bw,0px))}main.full #line.bare{left:0;padding-block:0;grid-template-rows:0 0}
- main.full #panel{position:absolute!important;inset:0;z-index:6;background:none;overflow:visible;pointer-events:none}main.full #face,main.full #more{display:none!important}
+ main.full #panel{position:absolute!important;inset:0;z-index:6;background:none;overflow:visible;pointer-events:none}main.full #face{display:none!important}
  main.full #talk{position:static;height:auto;overflow:visible}main.full #talk .go{display:contents}
  main.full #talk .go button{position:absolute;pointer-events:auto;min-height:44px;border-radius:99px;border:0!important;padding:.2em 1em!important;font-size:max(16px,.86em);font-weight:700;background:rgba(43,32,27,.8);color:#fff6e6;white-space:nowrap}
  main.full #talk .go .sub:not(#skip,#rewatch,#see,#encore){top:10px;left:max(12px,var(--sl))}
@@ -373,16 +371,41 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 }
 .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.9em;flex:none}.acts button{white-space:nowrap;flex:none}@media(max-height:640px) and (max-aspect-ratio:11/10){#cover .txt{padding-block:14px 26px!important;gap:.8em}#cover h1{font-size:clamp(28px,9vw,34px)}#cover .main{padding:.5em 1.2em}}@media(max-height:520px) and (min-aspect-ratio:11/10),(max-height:640px) and (max-aspect-ratio:11/10){.acts{flex-direction:row;align-items:center}}
 #wide{font-size:.92em;padding:.35em .9em;background:rgba(248,234,208,.55)}
+/* ===== 2026-12-27 V3.2 字幕全站同一個字級(橫式=寬度的 2.4%,直式=5%),長句換行、不縮字;開場也一樣 ===== */
+:root{--capfs:calc(clamp(14.5px,2.034vw,26px)*var(--z))}@media(max-aspect-ratio:11/10){:root{--capfs:calc(clamp(13.5px,4.24vw,26px)*var(--z))}}
+#line span,#line.cap span,.film #line span,main.show .film #line span,main.show #line span,#intro .cap #intro-t{font-size:var(--capfs)!important}
+#line b,main.show #line b,#intro .cap b{font-size:calc(var(--capfs)*.76)!important}
+/* 橫式右側說明區:一次全部看得到。放不下時由 fit() 把整區的字和間距一起縮小(--pz),不用往下捲 */
+@media(min-aspect-ratio:11/10){#talk .body{font-size:calc(1em*var(--pz,1))}main.show:not(.full) #talk .body{gap:.55em;padding-block:clamp(8px,1.2vw,22px) .5em}main.show:not(.full) #talk .body>.safety{margin:0}main.show:not(.full) #talk .body>.sub{white-space:nowrap;padding-inline:.6em}main.show:not(.full) #see[hidden]{display:block!important;visibility:hidden}}.safety .nb{display:inline-block}
+/* 手機橫式的確認單:不放護理師,寬度讓給文字;兩顆按鈕並排,字才不用縮得很小 */
+@media(max-height:520px) and (min-aspect-ratio:11/10){main:not(.show) #face{display:none}main:not(.show) #panel{grid-template-columns:minmax(0,1fr)}
+ main:not(.show) #talk .body{flex-flow:row wrap;align-content:flex-start;gap:.3em .6em;line-height:1.35;padding:8px max(12px,var(--sr)) 6px 12px}main:not(.show) #talk .body>:is(h2,p,details){flex:1 0 100%;margin:0}
+ main:not(.show) #talk .body>.sub{flex:0 1 auto;min-height:40px;padding:.2em .6em;white-space:nowrap}main:not(.show) #rev summary{min-height:32px;padding:.1em 0}main:not(.show) #talk .go{padding-right:max(12px,var(--sr))}}
+@media(max-height:380px) and (min-aspect-ratio:11/10){main:not(.show) #talk .body:has(#count+p)>h2+p{display:none}} /* 很矮的畫面:開始填之後,把位置留給「還沒完成」的清單 */
+/* 橫式:上方那一條(章節、進度、大字、聲音)可以收起來,動畫變大;收起後同一個角落(右上)留一顆「打開選單」。確認單、參考文獻沒有動畫,固定顯示 */
+#bar-up,#bar-down{display:none;align-items:center;justify-content:center;gap:.4em;font-weight:700;white-space:nowrap}#bar-up svg,#bar-down svg{width:.8em;height:.8em;fill:currentColor;flex:none}
+@media(min-aspect-ratio:11/10){body:has(main.show) #bar-up{display:flex}body.nobar:has(main.show) header{display:none}
+ body.nobar main.show:not(.zoomed) #bar-down{display:flex;position:absolute;z-index:7;top:0;right:max(12px,var(--sr));width:132px;min-height:48px;padding:0;border:2px solid #fff6e6;border-top:0;border-radius:0 0 16px 16px;background:rgba(43,32,27,.86);color:#fff6e6;font-size:17px;animation:tab .9s ease-in-out 3}
+ body.nobar main.show{position:relative}body.nobar main.show.full #replay,body.nobar main.asking.full #talk .go{right:calc(max(12px,var(--sr)) + 142px)}
+ body.nobar main.show.full.pts:not(.zoomed) #bar-down{right:50%} /* 麻醉過程:右上角是要點的監視器,讓開 */
+ /* 有黃色區塊時,按鈕放在黃色區塊最上面(剛好用掉收起來多出的高度),動畫完全不被碰到 */
+ body.nobar main.show:not(.full) #panel{padding-top:52px}body.nobar main.show:not(.full) #face{margin-top:52px}}
+@media(min-aspect-ratio:11/10){body.nobar main.asking.full #quiz,body.nobar main.asking #quiz{padding-top:56px}}
+@keyframes tab{50%{background:#2b201b;box-shadow:0 0 0 6px #fff1c9,0 0 22px 8px rgba(255,190,80,.8)}}
+/* 橫式開場:字幕條上方要看得到整個畫框(影片 1920×720,畫框在上面 76%)。影片縮到剛好放得下,兩側露出多畫的長廊;中間 1280 一定看得到 */
+@media(min-aspect-ratio:3/2){#intro .stage{container-type:size}#intro video{position:absolute;top:0;left:50%;transform:translateX(-50%);--v:calc(100cqh - var(--ih,0px));height:max(min((var(--v) - 18px)/.76,56.25cqw),37.5cqw,var(--v));width:auto;aspect-ratio:8/3;max-width:none}
+ #intro .ctl .bar{padding-block:0;background:rgba(38,28,23,.84)}#i-seek{height:26px}} /* 進度條只佔畫框和字幕之間那一條,暫停時也不會擋住示範 */
+@media(max-aspect-ratio:3/2){#intro video{object-fit:cover;object-position:50% 50%}}
 </style>
 </head>
 <body>
 <header id="bar" hidden>
  <div id="prog"><p id="step"></p><div id="rail" role="progressbar" aria-label="衛教進度" aria-valuemin="0"><i></i></div></div>
- <div class="tools"><button id="menu">查看<wbr>章節</button><button id="big" aria-pressed="true">大字</button><button id="mute" aria-pressed="false" aria-label="靜音" title="靜音"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button></div>
+ <div class="tools"><button id="menu">查看<wbr>章節</button><button id="big" aria-pressed="true">大字</button><button id="mute" aria-pressed="false" aria-label="靜音" title="靜音"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button id="bar-up" aria-label="收起上面這一條，動畫會變大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l9 12H3z"/></svg>收起</button></div>
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.1 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.2 · 2026/12/27</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -394,6 +417,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
   <button id="intro-skip">跳過介紹</button><p id="turn"><svg viewBox="0 0 48 48" fill="#fff" stroke="#2a211c" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><g><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M22 38h4"/></g></svg><span id="turn-t">手機轉橫，畫面更大<small>不轉也可以看</small></span><button id="turn-go" hidden>轉成橫式</button></p></div>
 </section>
 <main id="main" hidden>
+ <button id="bar-down" aria-label="打開選單：查看章節、大字、聲音"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18L3 6h18z"/></svg>打開選單</button>
  <div class="left">
   <div id="art"><canvas id="soft" width="64" height="36" aria-hidden="true"></canvas><div id="in"></div><div id="zoom" hidden></div><div class="busy" role="status" hidden><b><i aria-hidden="true"></i>動畫載入中</b></div><div id="over" hidden><button id="replay"></button></div><div id="ctl" hidden>
     <div class="mid">
@@ -516,7 +540,7 @@ const SHORT=['檳榔與菸','清腸','用藥','病史與過敏','誤食處理','
 const danger='<aside class="safety"><b>呼吸困難、叫不醒，立即撥 <a href="tel:119">119</a>。</b><br>劇烈或加重的胸痛、腹痛，吐血或大量血便，請立即到急診。不要自行開車。其他持續不適，請聯絡檢查單位。<br>花蓮慈院總機 <a href="tel:038561825">03-8561825</a>，請轉檢查單位。</aside>';
 const tell='<aside class="safety tell"><b>麻醉前還要告訴醫師什麼？</b><br>慢性病、嚴重打鼾或睡眠呼吸中止、藥物過敏、以前麻醉不舒服、活動假牙或牙齒鬆動，都請主動說。最近有發燒、咳嗽也要先聯絡醫院。</aside>';
 // 作答後的白色提醒框只剩「空腹選錯」這一個(2026-12-24 Megan 刪掉空腹選對、回家後的)
-const ATE='<aside class="safety"><b>禁食後吃了，或禁水後喝了？</b><br>立即聯絡檢查單位，報到時也要告訴醫護人員：吃喝了什麼、幾點、多少。由醫療團隊評估是否調整時間。</aside>',hintOf=a=>st.s===1&&a&&!a[1]?ATE:'';
+const ATE='<aside class="safety"><b><span class="nb">禁食後吃了，</span><span class="nb">或禁水後喝了？</span></b><br>立即聯絡檢查單位，報到時也要告訴醫護人員：吃喝了什麼、幾點、多少。由醫療團隊評估是否調整時間。</aside>',hintOf=a=>st.s===1&&a&&!a[1]?ATE:'';
 $('help').innerHTML=ATE+tell+danger;
 const FIELDS=[['f-date','檢查日期'],['f-in','報到時間'],['f-food','開始禁食'],['f-water','開始禁水']];
 const FKEYS=[...FIELDS.map(([k])=>k),'f-food-day','f-water-day'];
@@ -746,7 +770,7 @@ const liveStart=async()=>{if(liveRun||!$('live'))return;liveRun=1;let n='',g,cv,
 // 目前的 [畫面,說話者,台詞]:選項的,或開場接播的動畫(st.film 等於這一關時);一般開場是 undefined
 const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return filmOf()&&st.film===st.s?filmOf():a?a.slice(2):undefined};
 const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.h&&st.spot!==null?c.h[st.spot][5]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:((clip||voice).currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x){e.textContent=x;fitCap()}if(who&&b.textContent!==who)b.textContent=who};
-// 字幕排成一長條:橫式固定一行,太長就把字縮小(最小 16px,再放不下才換行);直式最多兩行,由 fillLine 排
+// 字幕:每一句都用同一個字級(CSS 的 --capfs),不縮字;一行放不下就先排滿第一行再換行,由 fillLine 排
 // 在詞和詞之間放可以換行的位置,第一行才能排滿,又不會把一個詞拆成兩半(舊瀏覽器沒有 Segmenter 時,逐字換行)
 const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/麻醉專科|護理師|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
 const words=e=>{e.querySelectorAll('wbr.z').forEach(x=>x.remove());e.normalize();if(!SEG){e.style.wordBreak='normal';return}e.style.wordBreak='keep-all';const T=document.createTreeWalker(e,4),N=[];while(T.nextNode())N.push(T.currentNode);
@@ -754,12 +778,12 @@ const words=e=>{e.querySelectorAll('wbr.z').forEach(x=>x.remove());e.normalize()
 // 一句話能排一行就排一行(字最多縮到 k 倍、不小於 16px);還是放不下才換行,先把第一行排滿
 const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);return false};
 const fitCap=()=>{const L=$('line'),e=L.querySelector('span');if(L.hidden||!e)return;$('main').style.setProperty('--cap',L.offsetHeight+'px');requestAnimationFrame(()=>$('main').style.setProperty('--cap',L.offsetHeight+'px'));const main=document.querySelector('main.full #talk .go>:is(.main,#skip)');$('main').style.setProperty('--bw',main?main.offsetWidth+16+'px':'0px');
- const y=e.style;y.cssText='';if(!e.textContent)return;const px=()=>parseFloat(getComputedStyle(e).fontSize);
- if(getComputedStyle(L).position==='absolute'){if(!fillLine(e,0))y.fontSize='16px';return}
- const two=()=>e.offsetHeight<px()*1.35*2.3&&e.scrollWidth<=e.clientWidth+1;const h=getComputedStyle(e).minHeight;if(!fillLine(e,.82)){y.setProperty('min-height','0','important');for(let f=px();!two()&&f>15;f-=.5)y.fontSize=f+'px'}y.setProperty('min-height',h,'important')}; // 縮字時字幕區的高度不變,畫面才不會跳
+ const y=e.style;y.cssText='';if(!e.textContent)return;
+ fillLine(e,1)};
 addEventListener('resize',()=>{fitCap();fitIntro()});document.fonts?.ready.then(()=>{fitCap();fitIntro()});
-const fitIntro=()=>{const e=$('intro-t');if($('intro').hidden||!e.textContent)return;e.style.cssText='';fillLine(e,.82)};
-const fit=()=>{const b=document.querySelector('#talk .body'),m=$('more');if(!b||!m)return;const rest=b.scrollHeight-b.scrollTop-b.clientHeight;if(m.hidden?rest>24:rest>(b.scrollTop<2?m.offsetHeight+4:4))m.hidden=false;else m.hidden=true};
+const fitIntro=()=>{const e=$('intro-t');if($('intro').hidden||!e.textContent)return;e.style.cssText='';fillLine(e,1)};
+// 橫式右側說明區一次全部顯示:放不下就把整區等比例縮小,剛好放得下為止
+const fit=()=>{const b=document.querySelector('#talk .body');if(!b)return;b.style.removeProperty('--pz');if(innerWidth/innerHeight<1.1||$('main').matches('.full'))return;for(let k=1;b.scrollHeight>b.clientHeight+1&&k>.7;)b.style.setProperty('--pz',(k-=.02).toFixed(2))};document.fonts?.ready.then(()=>fit());document.addEventListener('toggle',e=>{if(e.target.id==='rev')fit()},true);
 new ResizeObserver(()=>{$('main').style.setProperty('--lh',getComputedStyle($('line')).position==='absolute'?$('line').offsetHeight+'px':'0px');fit();cam()}).observe($('line'));
 new ResizeObserver(()=>fit()).observe($('talk'));
 // 影片沒蓋到的邊緣,用同一畫面的模糊版補滿
@@ -786,7 +810,8 @@ const CAM={bed:.25,betel:.13,ride:.15,car:.07,recovery:.43,'recovery-no':.04,'re
  'betel-flash-nurse':['fit',[5.6,6.4,.3],[12.6,13,1.27]],'betel-nurse':['fit',[8.3,9.5,.3],[14,14.4,1.27]],'smoke-nurse':['fit',[3.9,5,.4],[10,10.6,.8],[16.2,16.8,.3],[21.2,22,'fit']]};
 const isFull=()=>$('main').matches('.full')&&innerWidth/innerHeight>=1.1;
 let pose=null;
-const cam=()=>{if(!isFull())return;const e=$('in').querySelector('video,img'),A=$('art'),W=A.clientWidth,H=A.clientHeight;if(!e||!W)return;const n=(e.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,''),v=CAM[n]??.3,V=H-(getComputedStyle($('line')).position==='absolute'&&!$('line').matches('.bare')?$('line').offsetHeight:0),r=/^(smoke|betel)(-flash)?-nurse$/.test(n)?1280/624:16/9;
+const capMore=()=>{const e=$('line').querySelector('span');return e&&e.textContent?Math.max(0,e.offsetHeight-parseFloat(getComputedStyle(e).fontSize)*1.75):0}; // 字幕兩行時多出來的高度:字幕往上長,畫面不跟著縮放
+const cam=()=>{if(!isFull())return;const e=$('in').querySelector('video,img'),A=$('art'),W=A.clientWidth,H=A.clientHeight;if(!e||!W)return;const n=(e.getAttribute('src')||'').split('/').pop().replace(/\.\w+$/,''),v=CAM[n]??.3,V=H-(getComputedStyle($('line')).position==='absolute'&&!$('line').matches('.bare')?$('line').offsetHeight-capMore():0),r=/^(smoke|betel)(-flash)?-nurse$/.test(n)?1280/624:16/9;
  const at=m=>{const fit=m==='fit',w=fit?Math.min(W,V*r/(n==='slogan'?1:n==='lung-ok'?.76:.95)):m>1?W:Math.max(W,V*r),h=w/r;if(n==='slogan'){const w2=h*32/9;return{w:w2,h,x:(W-w2)/2,y:(V-h)/2}}return{w,h,x:(W-w)*(n==='bed'?1:n==='smoke-nurse'&&!fit?.85:.5),y:h<=V?0:-(h-V)*(n==='lung-ok'?0:fit?.4:m%1)}};
  let p;if(Array.isArray(v)){p=at(v[0]);const t=e.currentTime||0;for(const [a,b,m] of v.slice(1)){const k=ease(a,b,t),q=at(m);if(k)p={w:p.w+(q.w-p.w)*k,h:p.h+(q.h-p.h)*k,x:p.x+(q.x-p.x)*k,y:p.y+(q.y-p.y)*k}}}else p=at(v);
  pose=p;p.V=V;const S=$('in').style;for(const [k,a] of [['--cx',p.x],['--cy',p.y],['--cw',p.w],['--ch',p.h]])S.setProperty(k,a.toFixed(1)+'px');soften()};
@@ -873,16 +898,19 @@ const draw=()=>{
  if($('see'))$('see').hidden=filmOn;
  if(w&&w===filmOf()&&!c.solo&&st.p!==null&&$('talk').firstChild){fit();fitCap();return} // 接播動畫時右邊說明不重畫
  $('talk').className=cls;$('talk').innerHTML=h;
- // 說明文字自己捲動,按鈕列獨立放在下面,才不會蓋住文字;文字超出畫面時出現「往下看更多」
- const box=document.createElement('div'),bar=$('talk').querySelector('.go'),more=document.createElement('button');box.className='body';more.id='more';more.textContent='▼ 往下看更多';
- box.append(...[...$('talk').childNodes].filter(x=>x!==bar));$('talk').append(box,more);if(bar)$('talk').append(bar);if(bar&&$('see')&&$('main').matches('.full')&&innerWidth/innerHeight>1.1)bar.append($('see'));box.onscroll=fit;fit();fitQuiz();fitCap();cam();
+ // 說明文字和按鈕列分開放,按鈕才不會蓋住文字
+ const box=document.createElement('div'),bar=$('talk').querySelector('.go');box.className='body';
+ box.append(...[...$('talk').childNodes].filter(x=>x!==bar));$('talk').append(box);if(bar)$('talk').append(bar);if(bar&&$('see')&&$('main').matches('.full')&&innerWidth/innerHeight>1.1)bar.append($('see'));fit();fitQuiz();fitCap();cam();
 };
 // 聲音：bgm 循環播放，有人說話時轉小；class="say" 的動畫自己帶語音，其他畫面播 audio/<關卡圖名>.mp3，選項是 audio/<關卡圖名>-<第幾個>.mp3
 // class="fill"(護理師說話)說完後從 LOOP 秒循環，讓人物繼續呼吸
 const bgm=new Audio('audio/bgm.mp3'),voice=new Audio(),LOOP=8.8;bgm.loop=true;bgm.preload='none';voice.ontimeupdate=()=>{if(!$('clip'))cap()};
 let muted=false;
 const play=a=>a.play()?.catch(()=>{});
-const unduck=()=>{bgm.volume=1};
+const unduck=()=>{bgm.volume=1},DUCK=.65; // 有人說話時音樂的大小(iPhone 不讓網頁調音量,一律是 1;所以音樂檔本身就比說話小很多)
+// 背景音樂從「醫師評估」一直播到終章,開場介紹、確認單不播。iPhone 一開始播有聲音的影片就會自動停掉音樂,所以每半秒看一次,被停掉就接回去
+let bgmWant=false;const bgmOn=()=>{bgmWant=true;if(bgm.paused)play(bgm)},bgmOff=()=>{bgmWant=false;bgm.pause()};
+setInterval(()=>{if(bgmWant&&bgm.paused&&!document.hidden)play(bgm)},500);
 const sayClip=()=>document.querySelector('#clip.say');
 // 台詞講完後一律停 SAY_GAP 秒才進下一個動作(出現題目、接播動畫、出現標籤);選好答案後停 PICK_GAP 秒才換畫面。這段時間換關、作答或重播就取消
 const SAY_GAP=3,PICK_GAP=2;let gap=0,gapDo=null,pick=null; // pick = 剛點的選項(停頓中)
@@ -926,10 +954,10 @@ const film=()=>{if(st.p===null)st.q=null;st.film=st.shown=st.s;heard.add(st.s);i
 const speak=(from=0)=>{setOver(false);
  const run=chapterRun;if(!S[st.s]||S[st.s].end)return;
  const c=sayClip();
- if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?x.h&&st.spot!==null?'-h'+(st.spot+1):'':'-'+(st.p+1)}.mp3`;voice.muted=muted;cap();bgm.volume=.4;voice.play().catch(e=>{if(run===chapterRun&&e.name!=='AbortError')voice.onended()});return}
+ if(!c){const x=S[st.s];if(!x||x.end)return;voice.src=`audio/${x.img}${st.p===null?x.h&&st.spot!==null?'-h'+(st.spot+1):'':'-'+(st.p+1)}.mp3`;voice.muted=muted;cap();bgm.volume=DUCK;voice.play().catch(e=>{if(run===chapterRun&&e.name!=='AbortError')voice.onended()});return}
  const loop=+c.dataset.loop||(c.matches('.fill')?LOOP:0); // 從第幾秒開始循環
  const d=DUB[c.getAttribute('src')];if(d&&from<d[1]){voice.src=d[0];voice.muted=muted;play(voice)}
- if(c.currentTime!==from)c.currentTime=from;c.muted=muted||held(c);bgm.volume=from?1:.4;
+ if(c.currentTime!==from)c.currentTime=from;c.muted=muted||held(c);bgm.volume=from?1:DUCK;
  c.ontimeupdate=()=>{cap();if(d)c.muted=muted||held(c);if(loop&&unseen()){if(!gapDo&&c.currentTime>(SAID[c.getAttribute('src')]??loop))rest(()=>{if(unseen())film()})}
   if(loop&&c.currentTime>loop-.5){unduck();if(!unseen()&&$('over').hidden)finish()}};
  c.onended=()=>{unduck();if(loop){c.currentTime=loop;play(c)}};
@@ -952,9 +980,9 @@ let idle;const wake=()=>{$('art').classList.remove('idle');clearTimeout(idle);id
 $('art').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')$('art').classList.add('act');wake()});
 $('art').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('art').classList.remove('act')}); // 手指離開螢幕也會觸發 pointerleave,按鈕要留 2 秒才按得到
 for(const e of ['pointerdown','focusin','keydown'])$('art').addEventListener(e,()=>{$('art').classList.add('act');wake()});
-const sync=()=>{const c=isFilm(),t=c.currentTime;if(c.matches('.say')){bgm.volume=c.paused?1:.4;return} // 無聲動畫的台詞是另一個音檔
- if(!c.paused&&t<(voice.duration||0)-.05){voice.currentTime=t;bgm.volume=.4;play(voice)}else{voice.pause();unduck()}};
-const toggle=()=>{const c=isFilm();if(c.paused){if(c.ended)c.currentTime=0;if(bgm.paused)play(bgm);play(c)}else c.pause();sync()};
+const sync=()=>{const c=isFilm(),t=c.currentTime;if(c.matches('.say')){bgm.volume=c.paused?1:DUCK;return} // 無聲動畫的台詞是另一個音檔
+ if(!c.paused&&t<(voice.duration||0)-.05){voice.currentTime=t;bgm.volume=DUCK;play(voice)}else{voice.pause();unduck()}};
+const toggle=()=>{const c=isFilm();if(c.paused){if(c.ended)c.currentTime=0;bgmOn();play(c)}else c.pause();sync()};
 tapFilm($('art'),x=>x.id==='clip'&&!!isFilm(),toggle);
 const seek=t=>{const c=isFilm(),end=c.ended;c.currentTime=Math.max(0,Math.min(t,(c.duration||0)-.05));if(end)play(c);sync();ctl()};
 for(const e of ['play','pause','timeupdate','ended','loadedmetadata','emptied'])document.addEventListener(e,x=>{if(x.target.id==='clip'){if(e==='play'){
@@ -972,14 +1000,14 @@ document.addEventListener('error',e=>{const x=e.target;if(!/^(IMG|VIDEO)$/.test(
 let cut=null,held0=null;
 // 開場:[開始秒數, 字幕]、HOWAT(操作說明開始的秒數),都照 tools/intro.sh 印出的數字
 const INTRO=[[2.2,'您好，我是花蓮慈濟醫院的麻醉專科護理師。'],[6.8,'接下來，由我陪您一起認識麻醉胃鏡和大腸鏡檢查。'],[14.4,'首先，麻醉科醫師會評估您的身體狀況。'],[20.8,'接著，我會說明檢查前要做好哪些準備。'],[27.2,'檢查當天，帶您看看麻醉是怎麼進行的。'],[33.7,'檢查結束後，也會提醒您回家要注意的事。'],[38,'現在，先來看看怎麼操作吧！'],[43.9,'請先打開聲音。'],[48.2,'看完動畫，用手指點選答案。'],[63.4,'選錯沒關係，可以再試一次。'],[75.3,'操作說明就到這裡。'],[78,'準備好了，請按下面的按鈕，我們一起開始吧！']],HOWAT=40.8,NUDGE=78,iv=$('intro-v'),ICON={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};let icon='';
-const introPlay=()=>{bgm.volume=.4;if(bgm.paused)play(bgm);iv.play().catch(e=>{if(!st.intro)return;if(e.name==='NotAllowedError'){iv.muted=true;play(iv)}else if(e.name!=='AbortError')introDone()})};
+const introPlay=()=>{iv.play().catch(e=>{if(!st.intro)return;if(e.name==='NotAllowedError'){iv.muted=true;play(iv)}else if(e.name!=='AbortError')introDone()})};
 const introOpen=(t=0)=>{st.intro=1;if(!iv.getAttribute('src'))iv.src='video/intro.mp4';draw();up();iv.currentTime=t;iv.muted=muted;introPlay();introSync();$('intro-skip').focus({preventScroll:true})};
 const introDone=()=>{if(!st.intro)return;st.intro=0;iv.pause();if(ahead(iv)!==Infinity){iv.removeAttribute('src');iv.load()}const k=st.back;st.back=null;if(k==null)heard.clear();go(k??0)};
 // 介紹還沒到操作說明:跳到操作說明;已經在操作說明:開始第一關,或回到剛才的章節
 const introSkip=()=>{if(iv.currentTime<HOWAT-.05){iv.currentTime=HOWAT;introPlay()}else introDone()};
 const introSeek=t=>{iv.currentTime=Math.max(0,Math.min((iv.duration||0)-.05,t));introSync()};
-const introToggle=()=>{if(iv.ended)iv.currentTime=st.back==null?0:HOWAT;if(iv.paused)introPlay();else{iv.pause();bgm.pause()}};
-const introSync=()=>{const t=iv.currentTime,x=INTRO.filter(x=>x[0]<=t+.1).pop()?.[1]||'',h=t>=HOWAT-.05,i=iv.ended?'again':iv.paused?'play':'pause',k=h?st.back==null?'我知道了，開始':'回到剛才的地方':'跳過介紹';
+const introToggle=()=>{if(iv.ended)iv.currentTime=st.back==null?0:HOWAT;if(iv.paused)introPlay();else iv.pause()};
+const introSync=()=>{const t=iv.currentTime;if(t>8)bgm.preload='auto';const x=INTRO.filter(x=>x[0]<=t+.1).pop()?.[1]||'',h=t>=HOWAT-.05,i=iv.ended?'again':iv.paused?'play':'pause',k=h?st.back==null?'我知道了，開始':'回到剛才的地方':'跳過介紹';
  const nt=$('intro-t').textContent!==x;if(nt)$('intro-t').textContent=x;if($('intro-skip').textContent!==k)$('intro-skip').textContent=k;$('intro').classList.toggle('how',h);$('intro').classList.toggle('end',iv.ended||t>=NUDGE);if(nt)fitIntro();
  if(icon!==i){icon=i;$('i-pp').innerHTML=i==='pause'?ICON.pause:ICON.play;$('i-pp').setAttribute('aria-label',{pause:'暫停',play:'播放',again:'再看一次'}[i])}
  if(iv.duration){$('i-seek').value=t/iv.duration*1000;$('i-seek').setAttribute('aria-valuetext',mmss(t));$('i-time').textContent=mmss(t)+' / '+mmss(iv.duration)}};
@@ -989,11 +1017,11 @@ let iIdle;const iWake=(show=1)=>{const x=$('intro').classList;x.remove('idle');i
 new ResizeObserver(()=>{const c=document.querySelector('#intro .cap').offsetHeight;if(c)$('intro').style.setProperty('--ih',c+'px')}).observe(document.querySelector('#intro .cap'));
 for(const e of ['timeupdate','play','pause','ended','seeked','loadedmetadata'])iv.addEventListener(e,introSync);iv.addEventListener('error',introDone);iv.onclick=introToggle;tapFilm(document.querySelector('#intro .stage'),x=>x===iv,introToggle);$('i-seek').oninput=e=>introSeek(e.target.value/1000*(iv.duration||0));
 let ivCut=false;
-document.addEventListener('visibilitychange',()=>{if(st.intro){if(document.hidden){ivCut=!iv.paused;iv.pause();bgm.pause()}else if(ivCut)introPlay();return}if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;held0=gapDo;bgm.pause();hush()}else if(st.s>=0&&!S[st.s].end){play(bgm);const c=cut;if(c&&!c.ended){bgm.volume=.4;play(c)}if(held0)rest(...held0);held0=null}});
+document.addEventListener('visibilitychange',()=>{if(st.intro){if(document.hidden){ivCut=!iv.paused;iv.pause()}else if(ivCut)introPlay();return}if(document.hidden){const c=sayClip();cut=c&&!c.paused?c:!voice.paused?voice:null;held0=gapDo;bgm.pause();hush()}else if(st.s>=0&&!S[st.s].end){bgmOn();const c=cut;if(c&&!c.ended){bgm.volume=DUCK;play(c)}if(held0)rest(...held0);held0=null}});
 // 題目的開場台詞每關只自動說一次:再選一次、上一步、點章節回來都不重播,想聽按「再看一次請點我」。香菸關要真的播到動畫才算;還沒播到就作答的,選項配音講完、按下一步或回到題目時補播。回封面或從頭開始會重新計算
 let heard=new Set();
 const quiet=()=>{if(S[st.s].solo){const c=sayClip();if(c){const run=chapterRun,e=()=>{if(run!==chapterRun||c!==sayClip())return;c.currentTime=/visit/.test(c.src)?c.duration-.3:15.5;setOver(true)};c.readyState?e():c.addEventListener('loadedmetadata',e,{once:true})}return}if(S[st.s].film&&!heard.has(st.s))film();else if(sayClip())speak(+sayClip().dataset.loop||LOOP)}; // 護理師動畫只留呼吸,不出聲
-const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;st.q=again?i:null;st.say=!again;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);st.spot=null;draw();plan(i);if(S[i].end){bgm.pause()}else{if(bgm.paused)play(bgm);again?quiet():speak()}up();$('talk').focus({preventScroll:true})};
+const go=i=>{leaveChapter();$('sheet').scrollTop=0;st.s=i;st.p=null;st.film=null;const again=heard.has(i);st.shown=again?i:null;st.q=again?i:null;st.say=!again;if(S[i].solo){st.film=st.shown=i;st.done[i]=1}if(!S[i].film||S[i].solo)heard.add(i);st.spot=null;draw();plan(i);if(S[i].end){bgmOff()}else{bgmOn();again?quiet():speak()}up();$('talk').focus({preventScroll:true})};
 const readForm=()=>{st.tick=T.map((_,i)=>$('tick-'+i).checked);for(const k of FKEYS)st.f[k]=$(k).value};
 const putForm=()=>{T.forEach((_,i)=>$('tick-'+i).checked=!!st.tick[i]);for(const k of FKEYS)$(k).value=st.f[k]||'';syncOut()};
 
@@ -1019,7 +1047,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.1   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.2   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
@@ -1046,16 +1074,17 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;beepReady();const d=b.dataset;
  if(d.close)$(d.close).close();
  else if(b.id==='menu')$('chap').showModal();
+ else if(b.id==='bar-up'||b.id==='bar-down'){const off=b.id==='bar-up';document.body.classList.toggle('nobar',off);fit();fitCap();fitQuiz();cam();$(off?'bar-down':'bar-up').focus({preventScroll:true})}
  else if(d.top){ // 從選單回封面或操作說明:填好的資料和看過的紀錄都留著;看完操作說明回到剛才的章節
-  $('chap').close();const from=st.s;leaveChapter();bgm.pause();st.s=-1;st.p=st.q=st.film=st.spot=null;st.back=d.top==='how'?from:null;
+  $('chap').close();const from=st.s;leaveChapter();bgmOff();st.s=-1;st.p=st.q=st.film=st.spot=null;st.back=d.top==='how'?from:null;
   if(d.top==='how')introOpen(HOWAT);else{draw();up()}}
  else if(d.s){$('chap').close();heard.delete(+d.s);heard.delete('a'+d.s);if(S[+d.s].h)st.seen=[];go(+d.s)}else if(d.go){if(st.p!==null&&+d.go>st.s&&unseen()){hush();film();up()}else go(+d.go)}
  else if(d.a){if(pick!==null)return;hush();pick=+d.a;b.classList.add('picked');hurry(S[st.s].a[pick]);$('choices').className='done';if(S[st.s].a[pick][1]){b.classList.add('right');ding.currentTime=0;ding.muted=muted;play(ding)}rest(()=>{if(pick!==null&&asking())answer(pick)},PICK_GAP)}
- else if(d.h){if(st.q!==st.s)return;hush();st.say=false;st.spot=+d.h;if(!st.seen.includes(st.spot))st.seen.push(st.spot);if(st.seen.length===3)st.done[st.s]=1;draw();if(bgm.paused)play(bgm);speak()}
+ else if(d.h){if(st.q!==st.s)return;hush();st.say=false;st.spot=+d.h;if(!st.seen.includes(st.spot))st.seen.push(st.spot);if(st.seen.length===3)st.done[st.s]=1;draw();bgmOn();speak()}
  else if(b.id==='save')makeShot();
  else if(b.id==='shot-save')saveShot();
  else if(b.id==='shot-close'){$('shot').close();const f=lack()[0];if(f)$(f[0]).closest('label,.f,.fill>div').scrollIntoView({block:'center'})}
- else if(b.id==='see'){hush();if(bgm.paused)play(bgm);film();up();$('talk').focus({preventScroll:true})}
+ else if(b.id==='see'){hush();bgmOn();film();up();$('talk').focus({preventScroll:true})}
  else if(b.id==='pp')toggle();
  else if(b.id==='back5')seek(isFilm().currentTime-5);
  else if(b.id==='fwd5')seek(isFilm().currentTime+5);
@@ -1065,16 +1094,15 @@ document.addEventListener('click',e=>{
  else if(b.id==='i-pp')introToggle();
  else if(b.id==='i-back')introSeek(iv.currentTime-5);
  else if(b.id==='i-fwd')introSeek(iv.currentTime+5);
- else if(b.id==='more'){const x=b.previousElementSibling;x.scrollBy({top:x.clientHeight*.8,behavior:'smooth'})}
- else if(b.id==='replay'&&S[st.s].h){hush();st.seen=[];st.q=null;st.say=true;draw();if(bgm.paused)play(bgm);speak()}
+ else if(b.id==='replay'&&S[st.s].h){hush();st.seen=[];st.q=null;st.say=true;draw();bgmOn();speak()}
  else if(b.id==='replay'&&S[st.s].film&&st.p===null&&st.shown===st.s&&!sayClip()){hush();film()}
- else if(b.id==='replay'){const c=$('clip');if(c&&!sayClip()){c.currentTime=0;play(c)}hush();if(bgm.paused)play(bgm);speak()}
- else if(b.id==='encore'){hush();if(bgm.paused)play(bgm);speak()}
+ else if(b.id==='replay'){const c=$('clip');if(c&&!sayClip()){c.currentTime=0;play(c)}hush();bgmOn();speak()}
+ else if(b.id==='encore'){hush();bgmOn();speak()}
  else if(b.id==='skip'){hush();ready()}
- else if(b.id==='rewatch'){hush();pick=null;if(bgm.paused)play(bgm);if(S[st.s].film)film();else{st.q=null;draw();speak()}up()}
+ else if(b.id==='rewatch'){hush();pick=null;bgmOn();if(S[st.s].film)film();else{st.q=null;draw();speak()}up()}
  else if(b.id==='retry'){hush();st.p=null;st.q=st.s;st.film=null;draw();quiet();up();$('talk').focus({preventScroll:true})}
  else if(b.id==='again')$('sure').showModal();
- else if(b.id==='again-ok'){$('sure').close();auto=false;heard.clear();leaveChapter();bgm.pause();bgm.currentTime=0;st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:st.big,f:{}};putForm();draw();up()}
+ else if(b.id==='again-ok'){$('sure').close();auto=false;heard.clear();leaveChapter();bgmOff();bgm.currentTime=0;st={s:-1,p:null,done:{},ans:{},seen:[],spot:null,tick:[],big:st.big,f:{}};putForm();draw();up()}
  else if(b.id==='big'){st.big=!st.big;draw()}
  else if(b.id==='mute'){muted=!muted;bgm.muted=voice.muted=ding.muted=muted;if(sayClip())sayClip().muted=muted||held(sayClip());b.setAttribute('aria-pressed',muted);b.title=muted?'打開聲音':'靜音'}
  unlock();
