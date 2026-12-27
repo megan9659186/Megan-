@@ -417,7 +417,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.5 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.6 · 2026/12/27</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -786,14 +786,17 @@ const nm=x=>(x||'').replace(/^(麻醉專科|麻醉科|麻醉|恢復室)(?=.)/,'$
 const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.h&&st.spot!==null?c.h[st.spot][5]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:((clip||voice).currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x){e.textContent=x;fitCap()}if(who&&b.textContent!==who){b.innerHTML=nm(who);fitCap()}};
 // 字幕:每一句都用同一個字級(CSS 的 --capfs),不縮字;一行放不下就先排滿第一行再換行,由 fillLine 排
 // 在詞和詞之間放可以換行的位置,第一行才能排滿,又不會把一個詞拆成兩半(舊瀏覽器沒有 Segmenter 時,逐字換行)
-const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/給藥|呼吸中止|抽菸|麻醉專科|護理師|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
+const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/(?:麻醉專科|恢復室)?護理師|麻醉科?醫師|給藥|呼吸中止|抽菸|麻醉專科|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
 const words=e=>{e.querySelectorAll('wbr.z').forEach(x=>x.remove());e.normalize();if(!SEG){e.style.wordBreak='normal';return}e.style.wordBreak='keep-all';const T=document.createTreeWalker(e,4),N=[];while(T.nextNode())N.push(T.currentNode);
  for(const n of N){const o=[],K=[...n.data.matchAll(KEEP)].map(m=>[m.index,m.index+m[0].length]);for(const {segment:x,isWordLike:k,index:i} of SEG.segment(n.data)){const p=o.at(-1);if(p&&(!k||K.some(([a,b])=>a<i&&i<b)||!HAN.test(p.at(-1))&&!HAN.test(x[0])))o[o.length-1]+=x;else o.push(x)}n.replaceWith(...o.flatMap((x,i)=>{if(!i)return[x];const z=document.createElement('wbr');z.className='z';return[z,x]}))}};
 // 第二行只剩四個字以內時,改在前面最近的標點後換行,不讓「吧！」這種尾巴自己一行
 const tail=e=>{const R=document.createRange();R.selectNodeContents(e);const q=[...R.getClientRects()].filter(r=>r.width>1),b=Math.max(...q.map(r=>r.bottom)),fs=parseFloat(getComputedStyle(e).fontSize),last=q.filter(r=>r.bottom>b-fs/2);if(!q.length||last.length===q.length||e.querySelector('.tp'))return;if(Math.max(...last.map(r=>r.right))-Math.min(...last.map(r=>r.left))>fs*4.6)return;
  const t=e.textContent,i=Math.max(...[...t.slice(0,-1).matchAll(/[，。！？；…～](?![，。！？；…～])/g)].map(m=>m.index),-1)+1;if(i<4||(t.length-i)*fs>e.clientWidth||i*fs>e.clientWidth*(e.offsetHeight>fs*2.6?2:1))return;e.replaceChildren(t.slice(0,i),document.createElement('br'),t.slice(i))};
+// 職稱(麻醉專科護理師等)不拆開之後,整句變成三行時,這一句的字縮小一點(最多 8%),維持兩行;還是不行就照原來的大小
+const rows=e=>{const R=document.createRange();R.selectNodeContents(e);return new Set([...R.getClientRects()].filter(r=>r.width>1).map(r=>Math.round(r.top))).size};
+const title2=(e,f0)=>{if(!/(麻醉專科|恢復室)護理師|麻醉科?醫師/.test(e.textContent)||rows(e)<3)return;e.style.setProperty('min-height',getComputedStyle(e).minHeight,'important');for(let f=f0*.99;f>=f0*.92;f-=f0*.01){e.style.setProperty('font-size',f+'px','important');if(rows(e)<3)return}e.style.removeProperty('font-size');e.style.removeProperty('min-height')};
 // 一句話能排一行就排一行(字最多縮到 k 倍、不小於 16px);還是放不下才換行,先把第一行排滿
-const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);tail(e);return false};
+const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();e.querySelectorAll('wbr.z').forEach(x=>x.remove());y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);if(k===1)title2(e,f0);tail(e);return false};
 const fitCap=()=>{const L=$('line'),e=L.querySelector('span');if(L.hidden||!e)return;$('main').style.setProperty('--cap',L.offsetHeight+'px');requestAnimationFrame(()=>$('main').style.setProperty('--cap',L.offsetHeight+'px'));const main=document.querySelector('main.full #talk .go>:is(.main,#skip)');$('main').style.setProperty('--bw',main?main.offsetWidth+16+'px':'0px');
  const y=e.style;y.cssText='';if(!e.textContent)return;
  fillLine(e,1)};
@@ -1069,7 +1072,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.5   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.6   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
