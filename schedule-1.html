@@ -2730,7 +2730,12 @@ function evDotsEl(key){
   const l=evOn(key).map(e=>e.kind).concat(evClosing(key).map(()=>'expo last'));if(!l.length)return null;
   const d=document.createElement('div');d.className='ev-dots';d.innerHTML=l.slice(0,4).map(c=>'<i class="'+c+'"></i>').join('');return d;
 }
-function lvIsOutDay(key){return key===lvC.nextOut;}
+/* 月曆標「出班表」：下次那天，加上之後每 4 週一次（跟 lvOutFor 同一套推算，改了下次日期會一起動） */
+function lvIsOutDay(key){
+  if(key<=lvC.nextOut)return key===lvC.nextOut;
+  const n=dayGap(addDaysK(lvC.nextTo,-27),key);
+  return n>=0&&n%28===0;
+}
 
 /* ── 新增／編輯 ── */
 let evCur=null,evDelArm=false;
