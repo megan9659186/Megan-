@@ -372,14 +372,20 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 .acts{display:flex;flex-direction:column;align-items:flex-start;gap:.9em;flex:none}.acts button{white-space:nowrap;flex:none}@media(max-height:640px) and (max-aspect-ratio:11/10){#cover .txt{padding-block:14px 26px!important;gap:.8em}#cover h1{font-size:clamp(28px,9vw,34px)}#cover .main{padding:.5em 1.2em}}@media(max-height:520px) and (min-aspect-ratio:11/10),(max-height:640px) and (max-aspect-ratio:11/10){.acts{flex-direction:row;align-items:center}}
 #wide{font-size:.92em;padding:.35em .9em;background:rgba(248,234,208,.55)}
 /* ===== 2026-12-27 V3.2 字幕全站同一個字級(橫式=寬度的 2.4%,直式=5%),長句換行、不縮字;開場也一樣 ===== */
-:root{--capfs:calc(clamp(16px,2.54vw,34px)*var(--z))}@media(max-aspect-ratio:11/10){:root{--capfs:calc(clamp(14px,4.7vw,30px)*var(--z))}}
-#line span,#line.cap span,.film #line span,main.show .film #line span,main.show #line span,#intro .cap #intro-t{font-size:var(--capfs)!important}
-#line b,main.show #line b,#intro .cap b{font-size:calc(var(--capfs)*.76)!important}
+/* V3.7 Android 的 LINE 等 App 內建瀏覽器會照手機「字型大小」把字放大 --tz 倍,但 em 寬度不會跟著變,名稱和字幕就疊在一起。--capfs 是實際看到的字高,放大最多到 --tx 倍;寫 font-size 時要除以 --tz */
+:root{--capfs:calc(clamp(16px,2.54vw,34px)*var(--z)*var(--tx,1))}@media(max-aspect-ratio:11/10){:root{--capfs:calc(clamp(14px,4.7vw,30px)*var(--z)*var(--tx,1))}}
+#line span,#line.cap span,.film #line span,main.show .film #line span,main.show #line span,#intro .cap #intro-t{font-size:calc(var(--capfs)/var(--tz,1))!important}
+#line b,main.show #line b,#intro .cap b{font-size:calc(var(--capfs)*.76/var(--tz,1))!important}
 /* ===== V3.4 橫式字幕:角色名稱在左邊一欄(長的稱呼排兩行),字幕錯開到右邊,字才能放大;字幕條固定留兩行高,換句時不跳動 ===== */
 @media(min-aspect-ratio:11/10){main.show #line:not(.bare),main.show .film #line:not(.bare),#intro .cap p:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(calc(var(--capfs)*2.44),auto);align-items:center;gap:0 calc(var(--capfs)*.45);min-height:0!important}main.show:not(.full) #line:not(.bare){padding-right:6px!important}
- main.show #line:not(.bare) b,#intro .cap p:first-child b{grid-area:1/1;width:4.05em;font-size:calc(var(--capfs)*.66)!important;line-height:1.3;word-break:keep-all;margin:0}
+ main.show #line:not(.bare) b,#intro .cap p:first-child b{grid-area:1/1;width:min-content;min-width:calc(var(--capfs)*2.673);font-size:calc(var(--capfs)*.66/var(--tz,1))!important;line-height:1.3;word-break:keep-all;margin:0}
  main.show #line:not(.bare) span,main.show .film #line:not(.bare) span,#intro .cap #intro-t{grid-area:1/2;align-self:center;min-height:0!important;line-height:1.22!important}
  main.show #line:not(:has(b)) span{grid-column:1/-1!important}main.full #line:not(.bare)::before{content:none!important}main.show #line:not(.bare){padding-block:.25em max(.3em,calc(var(--sb)*.55))}#intro .cap{padding-block:.25em max(.3em,calc(var(--sb)*.55))}}
+/* 字幕旁邊的按鈕也用同一個放大上限,才不會擠掉字幕的位置 */
+@media(min-aspect-ratio:11/10){main.full #talk .go :is(.main,#skip,#encore){font-size:calc(max(17px,1em)*var(--tx,1)/var(--tz,1))}#intro-skip{font-size:calc(1em*var(--tx,1)/var(--tz,1))}}
+/* 直式:上方列和最下面的按鈕也用同一個放大上限,「查看章節」才不會變直排、「再試一次」不拆成兩行 */
+@media(max-aspect-ratio:11/10){#intro .cap #turn span{font-size:calc(1em*var(--tx,1)/var(--tz,1))}main.show #talk .go .main{font-size:calc(1.1em*var(--tx,1)/var(--tz,1))}#step,.tools button{font-size:calc(17px*var(--tx,1)/var(--tz,1))}}
+@media(max-aspect-ratio:11/10) and (max-width:350px){#step{font-size:calc(15px*var(--tx,1)/var(--tz,1))}}
 #line .tp{display:block!important;margin:0!important}
 /* 橫式右側說明區:一次全部看得到。放不下時由 fit() 把整區的字和間距一起縮小(--pz),不用往下捲 */
 @media(min-aspect-ratio:11/10){#talk .body{font-size:calc(1em*var(--pz,1))}main.show:not(.full) #talk .body{gap:.55em;padding-block:clamp(8px,1.2vw,22px) .5em}main.show:not(.full) #talk .body>.safety{margin:0}main.show:not(.full) #talk .body>.sub{white-space:nowrap;padding-inline:.6em}main.show:not(.full) #see[hidden]{display:block!important;visibility:hidden}}.safety .nb{display:inline-block}
@@ -417,7 +423,7 @@ main.pts:not(.zoomed) #in>.spot:not(.seen){animation:ask 1.5s ease-in-out infini
 </header>
 <section id="cover">
  <div id="hosp" role="img" aria-label="花蓮慈濟醫院外觀"></div>
- <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.6 · 2026/12/27</span>
+ <div class="txt"><h1>無痛胃腸鏡<br>檢查前準備</h1><div class="acts"><button class="main" id="start">開始</button><button class="sub" id="wide" hidden>畫面要更大？</button></div></div><span class="version">V3.7 · 2026/12/30</span>
  <div id="duo"><img src="img/doctor-front.webp" alt="麻醉醫師，正面站立"><img src="img/nurse-front.webp" alt="麻醉專科護理師，正面站立"></div>
 </section>
 <!-- 按「開始」後:麻醉專科護理師帶路走過四個場景,最後示範怎麼操作(video/intro.mp4,見 tools/intro.sh) -->
@@ -784,24 +790,26 @@ const now=()=>{const c=S[st.s],a=c?.a?.[st.p];return filmOf()&&st.film===st.s?fi
 // 角色名稱太長時,只在職稱前換行(麻醉專科/護理師)
 const nm=x=>(x||'').replace(/^(麻醉專科|麻醉科|麻醉|恢復室)(?=.)/,'$1<wbr>');
 const cap=(frameTime)=>{const c=S[st.s],l=now()?now()[2]:c?.h&&st.spot!==null?c.h[st.spot][5]:c?.line;if(!Array.isArray(l))return;const clip=$('clip'),t=typeof frameTime==='number'?frameTime:((clip||voice).currentTime||0)+(clip?.getAttribute('src')==='video/eat-duo.mp4'?0:.12),[,x,who]=l.findLast(x=>x[0]<=t),e=$('line').querySelector('span'),b=$('line').querySelector('b');if(e.textContent!==x){e.textContent=x;fitCap()}if(who&&b.textContent!==who){b.innerHTML=nm(who);fitCap()}};
+// 手機把網頁文字放大幾倍(Android 的 LINE 等 App 內建瀏覽器會照系統「字型大小」放大;Chrome、iPhone、電腦都是 1)。字幕最多跟著放大到 CAPX 倍;差一點就能排一行的句子,可以縮回一般手機的大小
+let TZ=1;const CAPX=1.1,textZoom=()=>{const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;font-size:100px';document.body.append(d);TZ=parseFloat(getComputedStyle(d).fontSize)/100||1;d.remove();const y=document.documentElement.style;y.setProperty('--tz',TZ);y.setProperty('--tx',Math.min(TZ,CAPX))};textZoom();addEventListener('resize',textZoom);
 // 字幕:每一句都用同一個字級(CSS 的 --capfs),不縮字;一行放不下就先排滿第一行再換行,由 fillLine 排
 // 在詞和詞之間放可以換行的位置,第一行才能排滿,又不會把一個詞拆成兩半(舊瀏覽器沒有 Segmenter 時,逐字換行)
-const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/(?:麻醉專科|恢復室)?護理師|麻醉科?醫師|給藥|呼吸中止|抽菸|麻醉專科|離院|讓您|摔落去|不舒服|按怎辦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
+const SEG=window.Intl?.Segmenter?new Intl.Segmenter('zh-Hant',{granularity:'word'}):null,HAN=/[\u3000-\u9fff\uff00-\uffef]/,KEEP=/(?:麻醉專科|恢復室)?護理師|麻醉科?醫師|給藥|呼吸中止|抽菸|麻醉專科|離院|讓您|摔落去|不舒服|按怎辦|聊天哦|[^，。！？、；：][的嗎了著喔哦啦囉]/g; // KEEP:這些字要黏在一起,不可從中間換行
 const words=e=>{e.querySelectorAll('wbr.z').forEach(x=>x.remove());e.normalize();if(!SEG){e.style.wordBreak='normal';return}e.style.wordBreak='keep-all';const T=document.createTreeWalker(e,4),N=[];while(T.nextNode())N.push(T.currentNode);
  for(const n of N){const o=[],K=[...n.data.matchAll(KEEP)].map(m=>[m.index,m.index+m[0].length]);for(const {segment:x,isWordLike:k,index:i} of SEG.segment(n.data)){const p=o.at(-1);if(p&&(!k||K.some(([a,b])=>a<i&&i<b)||!HAN.test(p.at(-1))&&!HAN.test(x[0])))o[o.length-1]+=x;else o.push(x)}n.replaceWith(...o.flatMap((x,i)=>{if(!i)return[x];const z=document.createElement('wbr');z.className='z';return[z,x]}))}};
 // 第二行只剩四個字以內時,改在前面最近的標點後換行,不讓「吧！」這種尾巴自己一行
 const tail=e=>{const R=document.createRange();R.selectNodeContents(e);const q=[...R.getClientRects()].filter(r=>r.width>1),b=Math.max(...q.map(r=>r.bottom)),fs=parseFloat(getComputedStyle(e).fontSize),last=q.filter(r=>r.bottom>b-fs/2);if(!q.length||last.length===q.length||e.querySelector('.tp'))return;if(Math.max(...last.map(r=>r.right))-Math.min(...last.map(r=>r.left))>fs*4.6)return;
  const t=e.textContent,i=Math.max(...[...t.slice(0,-1).matchAll(/[，。！？；…～](?![，。！？；…～])/g)].map(m=>m.index),-1)+1;if(i<4||(t.length-i)*fs>e.clientWidth||i*fs>e.clientWidth*(e.offsetHeight>fs*2.6?2:1))return;e.replaceChildren(t.slice(0,i),document.createElement('br'),t.slice(i))};
-// 職稱(麻醉專科護理師等)不拆開之後,整句變成三行時,這一句的字縮小一點(最多 8%),維持兩行;還是不行就照原來的大小
+// 職稱(麻醉專科護理師等)不拆開之後,整句變成三行時,這一句的字縮小一點(最多 8%),維持兩行;還是不行就照原來的大小。手機把字放大時,每一句都這樣處理
 const rows=e=>{const R=document.createRange();R.selectNodeContents(e);return new Set([...R.getClientRects()].filter(r=>r.width>1).map(r=>Math.round(r.top))).size};
-const title2=(e,f0)=>{if(!/(麻醉專科|恢復室)護理師|麻醉科?醫師/.test(e.textContent)||rows(e)<3)return;e.style.setProperty('min-height',getComputedStyle(e).minHeight,'important');for(let f=f0*.99;f>=f0*.92;f-=f0*.01){e.style.setProperty('font-size',f+'px','important');if(rows(e)<3)return}e.style.removeProperty('font-size');e.style.removeProperty('min-height')};
+const title2=(e,f0)=>{if(TZ===1&&!/(麻醉專科|恢復室)護理師|麻醉科?醫師/.test(e.textContent)||rows(e)<3)return;e.style.setProperty('min-height',getComputedStyle(e).minHeight,'important');for(let f=f0*.99;f>=f0*.92/Math.min(TZ,CAPX);f-=f0*.01){e.style.setProperty('font-size',f/TZ+'px','important');if(rows(e)<3)return}e.style.removeProperty('font-size');e.style.removeProperty('min-height')};
 // 一句話能排一行就排一行(字最多縮到 k 倍、不小於 16px);還是放不下才換行,先把第一行排滿
-const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();e.querySelectorAll('wbr.z').forEach(x=>x.remove());y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.fontSize=f+'px';return true}y.whiteSpace='normal';words(e);if(k===1)title2(e,f0);tail(e);return false};
+const fillLine=(e,k)=>{const y=e.style,px=()=>parseFloat(getComputedStyle(e).fontSize),f0=px();e.querySelectorAll('wbr.z').forEach(x=>x.remove());y.whiteSpace='nowrap';const n=e.scrollWidth,w=e.clientWidth;if(n<=w)return true;const f=f0*w/n*.99;if(f>=Math.max(Math.min(16,f0),f0*k)){y.setProperty('font-size',f/TZ+'px','important');return true}y.whiteSpace='normal';words(e);if(k>.9)title2(e,f0);tail(e);return false};
 const fitCap=()=>{const L=$('line'),e=L.querySelector('span');if(L.hidden||!e)return;$('main').style.setProperty('--cap',L.offsetHeight+'px');requestAnimationFrame(()=>$('main').style.setProperty('--cap',L.offsetHeight+'px'));const main=document.querySelector('main.full #talk .go>:is(.main,#skip)');$('main').style.setProperty('--bw',main?main.offsetWidth+16+'px':'0px');
  const y=e.style;y.cssText='';if(!e.textContent)return;
- fillLine(e,1)};
+ fillLine(e,1/Math.min(TZ,CAPX))};
 addEventListener('resize',()=>{fit();fitCap();fitIntro()});document.fonts?.ready.then(()=>{fitCap();fitIntro()});
-const fitIntro=()=>{const e=$('intro-t');if($('intro').hidden||!e.textContent)return;e.style.cssText='';fillLine(e,1)};
+const fitIntro=()=>{const e=$('intro-t');if($('intro').hidden||!e.textContent)return;e.style.cssText='';fillLine(e,1/Math.min(TZ,CAPX))};
 // 橫式右側說明區一次全部顯示:放不下就把整區等比例縮小,剛好放得下為止
 const fit=()=>{document.documentElement.classList.toggle('low',document.body.clientHeight<=310);const b=document.querySelector('#talk .body');if(!b)return;b.style.removeProperty('--pz');if(innerWidth/innerHeight<1.1||$('main').matches('.full'))return;for(let k=1;b.scrollHeight>b.clientHeight+1&&k>.7;)b.style.setProperty('--pz',(k-=.02).toFixed(2))};document.fonts?.ready.then(()=>fit());document.addEventListener('toggle',e=>{if(e.target.id==='rev')fit()},true);
 new ResizeObserver(()=>{$('main').style.setProperty('--lh',getComputedStyle($('line')).position==='absolute'?$('line').offsetHeight+'px':'0px');fit();cam()}).observe($('line'));
@@ -1072,7 +1080,7 @@ const makeShot=async()=>{
    g.lineWidth=5;g.strokeStyle=g.fillStyle='#4d5429';if(on)g.fillRect(P,y-8,52,52);g.strokeRect(P,y-8,52,52);
    if(on){g.strokeStyle='#fff';g.lineWidth=7;g.beginPath();g.moveTo(P+12,y+19);g.lineTo(P+23,y+31);g.lineTo(P+41,y+6);g.stroke()}
    g.fillStyle='#2a211c';ls.forEach((x,j)=>g.fillText(x,P+84,y+33+j*56));y+=ls.length*56+34});
-  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.6   2026/12/27']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
+  g.font='400 36px '+sans;g.fillStyle='#5d4a3e';for(const line of [full()?'自我確認完成，仍須醫護人員評估。':'尚未完成，請補齊並重新儲存。','本衛教教材不取代醫護人員說明。','時間依通知單。誤食請立即聯絡檢查單位，說明時間、種類和量。','花蓮慈院總機 03-8561825，請轉檢查單位。','呼吸困難或叫不醒，立即撥 119。','劇烈或加重的胸腹痛、吐血或大量血便，立即急診。','V3.7   2026/12/30']){for(const row of wrap(line,W-2*P)){g.fillText(row,P,y+40);y+=52}}return y+60};
  v.width=W;v.height=10;const h=paint();v.height=h;paint();
  const url=v.toDataURL('image/png'),bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
  shot={url,file:new File([u],'無痛胃腸鏡確認單.png',{type:'image/png'})};
